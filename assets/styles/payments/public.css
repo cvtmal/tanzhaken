@@ -1,0 +1,169 @@
+/* The next pass as a student sees it: the card after a check-in and the payment page /p/{token}. Tokens only.
+   The thank-you and message pages use error-page.css. */
+.pay-card {
+    width: 100%;
+    margin-top: var(--space-20);
+    padding: var(--space-20);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-20);
+    background: var(--color-card);
+    box-shadow: var(--shadow-card-lift);
+    text-align: center;
+}
+
+.pay-card__title {
+    color: var(--color-ink-2);
+    font-size: var(--text-13);
+    font-weight: var(--weight-semibold);
+}
+
+.pay-amount {
+    margin-top: var(--space-4);
+    font-family: var(--font-serif);
+    font-size: var(--display-32);
+    line-height: var(--leading-display);
+}
+
+.pay-card__what {
+    margin-top: var(--space-4);
+    font-size: var(--text-15);
+    overflow-wrap: anywhere;
+}
+
+.pay-card__lead,
+.pay-card__caption {
+    margin-top: var(--space-8);
+    color: var(--color-ink-2);
+    font-size: var(--text-14);
+}
+
+.pay-card__caption {
+    margin-top: 0;
+}
+
+.pay-card .pay-save {
+    margin-bottom: var(--space-8);
+}
+
+/* The code. Pure white in every colour scheme: the quiet zone is part of the symbol. The drawing brings
+   4 modules of it, the padding adds to them. 18 rem leaves the 46 mm of a printed Swiss code (174 px)
+   well behind, so a second phone reads it from a comfortable distance. */
+.pay-code {
+    width: min(100%, 18rem);
+    margin: var(--space-16) auto;
+    padding: var(--space-4);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-12);
+    background: #fff;
+    color-scheme: only light;
+    forced-color-adjust: none;
+}
+
+.pay-code svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.pay-save__hint {
+    margin-top: var(--space-10);
+    color: var(--color-ink-2);
+    font-size: var(--text-14);
+}
+
+/* Payment page */
+.pay-page {
+    padding-bottom: var(--space-24);
+}
+
+.pay-page__head {
+    overflow-wrap: anywhere;
+}
+
+.pay-page__what {
+    margin-top: var(--space-6);
+    color: var(--color-ink-2);
+    font-size: var(--text-15);
+}
+
+.pay-section {
+    margin-top: var(--space-32);
+}
+
+.pay-section__heading {
+    margin-bottom: var(--space-12);
+    font-size: var(--text-17);
+    font-weight: var(--weight-semibold);
+}
+
+.pay-section__note {
+    margin-top: var(--space-12);
+    color: var(--color-ink-2);
+    font-size: var(--text-14);
+}
+
+.pay-section__heading + .pay-section__note {
+    margin-top: 0;
+}
+
+.pay-section__note + .btn {
+    margin-top: var(--space-16);
+}
+
+/* Values: label over text, the copy button at the right. */
+.pay-values {
+    margin: 0;
+    padding: 0 var(--space-14);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-18);
+    background: var(--color-card);
+}
+
+.pay-value {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: center;
+    align-items: center;
+    column-gap: var(--space-8);
+    padding: var(--space-12) 0;
+}
+
+.pay-value + .pay-value {
+    border-top: 1px solid var(--color-line);
+}
+
+.pay-value__label {
+    color: var(--color-ink-3);
+    font-size: var(--text-13);
+    font-weight: var(--weight-semibold);
+}
+
+.pay-value__text {
+    grid-row: 2;
+    margin: 0;
+    font-size: var(--text-15);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+    user-select: all;
+}
+
+.pay-value__action {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    margin: 0;
+}
+
+/* Narrow enough that an IBAN stays on one line at 390 px. */
+.pay-value__action .btn {
+    --btn-pad: var(--space-12);
+    --btn-font: var(--text-14);
+    --btn-height: var(--control-min);
+
+    min-width: 4.25rem;
+}
+
+/* Thank you */
+.pay-paid__icon {
+    background: var(--color-success-bg);
+    color: var(--color-success-text);
+}

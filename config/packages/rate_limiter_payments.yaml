@@ -1,0 +1,9 @@
+# Throttle of the public payment page. Payments\Service\PaymentThrottle receives it as
+# $paymentsIpLimiter; /p/{token} and its picture call it.
+framework:
+    rate_limiter:
+        # Per client IP. A whole class shares the studio Wi-Fi, and each student loads a page and a picture.
+        payments_ip:
+            policy: sliding_window
+            limit: 200
+            interval: '5 minutes'

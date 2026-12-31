@@ -57,12 +57,20 @@ Multiple teachers may sign up on the same hosted application, but each teacher's
 ### 4.4 Credits / 10-lesson passes
 
 - Teacher may add a credit entry to a **student enrollment in a specific course**, with a positive integer quantity (default 10), effective date, and optional internal note (e.g. “10er-Abo, cash received”).
-- This is **manual bookkeeping only**: no checkout, online payments, invoicing, prices, tax accounting, or automatic billing.
+- Adding credits by hand is bookkeeping only. Payments for passes are § 4.4a; there is no checkout, invoicing, tax accounting, or automatic billing.
 - **Balance = sum of credits issued to the enrollment − count of its `present` attendances at non-cancelled lessons.**
 - Attendance consumes one credit conceptually. Do **not** maintain a mutable balance counter, allocate check-ins to specific physical passes, or implement credit-expiration rules in MVP.
 - Check-in remains possible at zero or negative balance; the teacher sees `Renewal needed` / outstanding lessons. Example: credits 10, attendances 11 → balance **−1**. Adding a new pack of 10 → balance **9**.
 - A teacher can correct or void an incorrectly added credit entry. Changes must be auditable.
 - Balances are isolated per enrollment/course; no credit sharing between courses in MVP.
+
+### 4.4a Pass renewal by bank transfer (owner decision, 2026-12-31)
+
+- Off until the teacher enters an account and a pass price. No money passes through TanzHaken: it shows a payment code and reads a file.
+- When a student's pass has run out, the check-in result shows a code for the next pass: a Swiss QR-bill for an account in Switzerland or Liechtenstein, an EPC GiroCode for one in Germany or Austria. Its reference identifies the student and the course.
+- The teacher uploads the bank's statement file (camt.053/054 or CSV). Matching payments add the pass; everything uncertain is a question to the teacher. A wrong credit is worse than a question.
+- The teacher sees who still owes a pass.
+- Neither the statement file nor income that has nothing to do with passes is stored.
 
 ### 4.5 QR-code self-check-in — primary feature
 
@@ -209,7 +217,7 @@ The following model is guidance, not a mandate for a particular ORM mapping. Use
 
 - Student registration, login, passwords, account recovery, personal dashboards.
 - Student-initiated course booking, seat reservations, cancellations, waiting lists.
-- Stripe/TWINT integration, e-commerce, automatic payment collection, invoicing, VAT, accounting.
+- Stripe/TWINT integration, e-commerce, direct debits and any payment that passes through TanzHaken (bank transfers for passes: § 4.4a), invoicing, VAT, accounting.
 - Notifications, push messages, calendar integrations, marketing emails, messaging/chat.
 - Multiple teacher roles per studio, team permissions, franchises, white-labeling.
 - Offline synchronization, native iOS/Android apps, required PWA installation.

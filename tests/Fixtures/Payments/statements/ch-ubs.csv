@@ -1,0 +1,17 @@
+﻿Kontonummer:;0299 00100040.01;
+IBAN:;CH69 0899 9299 0010 0040 1;
+Von:;2026-01-14;
+Bis:;2026-01-17;
+Anfangssaldo:;5000.00;
+Schlusssaldo:;4814.50;
+Bewertet in:;CHF;
+Anzahl Transaktionen in diesem Zeitraum:;5;
+
+Abschlussdatum;Abschlusszeit;Buchungsdatum;Valutadatum;Währung;Belastung;Gutschrift;Einzelbetrag;Saldo;Transaktions-Nr.;Beschreibung1;Beschreibung2;Beschreibung3;Fussnoten;
+2026-01-17;09:12:44;;;CHF;;280.00;;;9999017ZC0000001;"Mirjam Tschudin, Seegasse 9, 3999 Musterlingen";"Gutschrift";"";;
+2026-01-16;;2026-01-16;2026-01-16;CHF;;280.00;;4814.50;9999016ZC2021435;"Lena Vogelsang,Lindenweg 4, 3999 Musterlingen, CH";"Gutschrift";"Zahlungsgrund: RF27TH7K2M0143 Salsa Abo, Konto-Nr. IBAN: CH73 0899 9700 0000 0001 1, Kosten: Gutschrift Inland, Transaktions-Nr. 9999016ZC2021435";;
+2026-01-16;;2026-01-16;2026-01-16;CHF;;600.00;;4534.50;9999016PH0004021;"Sammelgutschrift";"Gutschrift QR-Referenz";"Konto-Nr. IBAN: CH28 3199 9700 0000 0007 7, Transaktions-Nr. 9999016PH0004021";;
+;;;;CHF;;;280.00;;9999016PH0004021;"QRR: 21 00000 00000 00714 30000 01438";"";"";;
+;;;;CHF;;;320.00;;9999016PH0004021;"QRR: 21 00000 00000 00449 10000 01435";"";"";;
+2026-01-15;;2026-01-15;2026-01-15;CHF;;180.00;;3934.50;9999015ZC1993612;"Jonas Abplanalp,Dorfstrasse 1, 3999 Musterlingen, CH";"Gutschrift";"Zahlungsgrund: Tanzkurs Januar, Konto-Nr. IBAN: CH89 0899 9700 0000 0001 4, Kosten: Gutschrift Inland, Transaktions-Nr. 9999015ZC1993612";;
+2026-01-14;;2026-01-14;2026-01-14;CHF;-1245.50;;;3754.50;9999014TO5879030;"Saalvermietung Morgenrot GmbH,Saalplatz 1, 3999 Musterlingen";"e-banking-Vergutungsauftrag";"Zahlungsgrund: Miete Januar, Konto-Nr. IBAN: CH25 0899 9700 0000 0009 9, Kosten: E-Banking CHF Inland, Transaktions-Nr. 9999014TO5879030";;

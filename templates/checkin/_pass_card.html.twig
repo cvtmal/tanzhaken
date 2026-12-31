@@ -1,6 +1,7 @@
 {# The student's pass after a check-in (H2/H3, S9): lessons left (or owed), the dots, and the state copy.
    Variables: balance (int, this enrollment only; may be negative), renewal (App\Credits\ReadModel\RenewalState of balance),
-   teacher (string, the teacher's display name). #}
+   teacher (string, the teacher's display name), has_next_pass (bool, default false: the payment card below says
+   what comes next, so the state line of an empty pass is left out). #}
 {% if balance < 0 %}
     {% set tone = 'owed' %}
 {% elseif renewal.value == 'renewal_needed' %}
@@ -24,9 +25,9 @@
     </div>
     {% if tone == 'low' %}
         <p class="checkin-pass__note">{{ 'pass.state.low'|trans({teacher: teacher}, 'checkin') }}</p>
-    {% elseif tone == 'zero' %}
+    {% elseif tone == 'zero' and not has_next_pass|default(false) %}
         <p class="checkin-pass__note">{{ 'pass.state.zero'|trans({}, 'checkin') }}</p>
-    {% elseif tone == 'owed' %}
+    {% elseif tone == 'owed' and not has_next_pass|default(false) %}
         <p class="checkin-pass__note">{{ 'pass.state.owed'|trans({}, 'checkin') }}</p>
     {% endif %}
 </section>

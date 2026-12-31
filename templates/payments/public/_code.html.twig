@@ -1,0 +1,6 @@
+{# The payment code in its white box: white on every background, so the quiet zone never goes dark.
+   Params: code (App\Payments\Service\Code\PaymentCode), code_svg (string, from PaymentCodeImage::svg(), which draws
+   nothing but shapes, hence |raw), lessons (int), amount (string, formatted with its currency). #}
+<div class="pay-code" role="img" aria-label="{{ 'public.code.label'|trans({lessons: lessons, amount: amount, holder: code.holder}, 'payments') }}">
+    {{- code_svg|raw -}}
+</div>

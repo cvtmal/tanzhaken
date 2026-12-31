@@ -16,8 +16,9 @@ use Symfony\Component\Process\Process;
 final class MigrationTest extends TestCase
 {
     private const TABLES = [
-        'attendance', 'audit_event', 'check_in_window', 'course', 'credit_grant',
-        'doctrine_migration_versions', 'enrollment', 'lesson_session', 'password_reset_request', 'student', 'teacher',
+        'attendance', 'audit_event', 'bank_payment', 'check_in_window', 'course', 'course_pass_price', 'credit_grant',
+        'doctrine_migration_versions', 'enrollment', 'lesson_session', 'pass_request', 'password_reset_request', 'payment_profile',
+        'statement_import', 'student', 'teacher',
     ];
 
     private string $databaseFile;

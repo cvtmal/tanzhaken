@@ -13,9 +13,9 @@ final class IconSpriteTest extends TestCase
     private const IDS = [
         'add', 'arrow-back', 'arrow-forward', 'calendar-month', 'calendar-today', 'check', 'check-circle',
         'chevron-right', 'close', 'confirmation-number', 'edit', 'error', 'expand-more', 'fullscreen', 'group',
-        'history', 'home', 'info', 'location-on', 'lock', 'more-horiz', 'person', 'person-add', 'qr-code-2',
+        'history', 'home', 'info', 'location-on', 'lock', 'more-horiz', 'payments', 'person', 'person-add', 'qr-code-2',
         'remove', 'repeat', 'schedule', 'search', 'timer', 'undo', 'visibility', 'warning',
-        'home-fill', 'calendar-month-fill', 'group-fill', 'person-fill', 'check-circle-fill',
+        'home-fill', 'calendar-month-fill', 'group-fill', 'payments-fill', 'person-fill', 'check-circle-fill',
     ];
 
     public function test_sprite_holds_every_expected_symbol_with_the_material_view_box(): void

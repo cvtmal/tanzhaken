@@ -1,0 +1,12 @@
+"Umsatzauskunft - gebuchte Umsätze"
+"Name";"Studio Wirbelwind"
+"BLZ";"99900010"
+"Kontonummer";"1000200030"
+"IBAN";"DE79999000101000200030"
+"Aktueller Kontostand";"¤ 3.114,50"
+
+"Buchungstag";"Wertstellung";"Umsatzart";"Buchungsdetails";"Auftraggeber";"Empfänger";"Betrag (¤)";"Saldo (¤)"
+"14.05.2021";"14.05.2021";"Gutschrift";"RF27TH7K2M0143 Salsa 10er-Karte";"Lena Vogelsang";"Studio Wirbelwind";"¤ 95,00";"¤ 3.114,50"
+"12.05.2021";"12.05.2021";"Gutschrift";"Tanzkurs Mai";"Jonas Dreiblatt";"Studio Wirbelwind";"¤ 60,00";"¤ 3.019,50"
+"11.05.2021";"11.05.2021";"Lastschrift";"Miete Mai";"Studio Wirbelwind";"Saalvermietung Morgenrot GmbH";"¤ -1.245,50";"¤ 2.959,50"
+"10.05.2021";"10.05.2021";"Gutschrift";"RF74 THM5 VA03 11";"Tanzgruppe Beispiel e.V.";"Studio Wirbelwind";"¤ 1.045,00";"¤ 4.205,00"

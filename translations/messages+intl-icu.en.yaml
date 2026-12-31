@@ -5,6 +5,7 @@ layout:
         today: Today
         courses: Courses
         students: Students
+        payments: Payments
         account: Account
     footer:
         privacy: Privacy

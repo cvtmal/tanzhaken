@@ -33,7 +33,7 @@ final class LayoutTest extends WebTestCase
         self::assertSelectorExists('a[href="/privacy"]');
 
         foreach (['nav.tab-bar', 'nav.sidebar'] as $nav) {
-            foreach (['/dashboard', '/courses', '/students', '/account'] as $href) {
+            foreach (['/dashboard', '/courses', '/students', '/payments', '/account'] as $href) {
                 self::assertSelectorExists(\sprintf('%s a[href="%s"]', $nav, $href));
             }
         }

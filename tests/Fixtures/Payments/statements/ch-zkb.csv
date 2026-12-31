@@ -1,0 +1,8 @@
+﻿"Datum";"Buchungstext";"Whg";"Betrag Detail";"ZKB-Referenz";"Referenznummer";"Belastung CHF";"Gutschrift CHF";"Valuta";"Saldo CHF";"Zahlungszweck";"Details"
+"11.02.2026";"Gutschrift Auftraggeber";"";"";"Z260411000001";"";"";"280.00";"11.02.2026";"9874.50";"RF27TH7K2M0143 Salsa Abo";"Lena Vogelsang, Musterlingen"
+"10.02.2026";"Belastungen (2)";"";"";"Z260410000002";"";"500.00";"";"10.02.2026";"9594.50";"";""
+"";"Druckerei Beispiel AG";"CHF";"300.00";"";"";"";"";"";"";"";""
+"";"Verein Tanzboden";"CHF";"200.00";"";"";"";"";"";"";"";""
+"10.02.2026";"Gutschrift Auftraggeber";"";"";"Z260410000003";"";"";"240.00";"10.02.2026";"10094.50";"Tanzkurs";"Jonas Abplanalp, Musterlingen"
+"09.02.2026";"Einkauf ZKB Visa Debit Card Nr. xxxx 0000, Muster Papeterie";"";"";"Z260409000004";"";"45.50";"";"08.02.2026";"9854.50";"";""
+"09.02.2026";"Gutschrift Auftraggeber";"";"";"Z260409000005";"";"";"1200.00";"09.02.2026";"9900.00";"RF77 TH8Q RT02 07";"Tanzgruppe Muster, Musterlingen"

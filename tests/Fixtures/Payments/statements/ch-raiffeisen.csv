@@ -1,0 +1,10 @@
+IBAN;Booked At;Text;Credit/Debit Amount;Balance;Valuta Date
+CH4508999100200300501;2026-03-26 00:00:00.0;Gutschrift Lena Vogelsang;280;4301.45;2026-03-26 00:00:00.0
+;;Lindenweg 4 3999 Musterlingen RF27TH7K2M0143 Salsa Abo CHF 280.00;;;
+CH4508999100200300501;2026-03-27 00:00:00.0;E-Banking Auftrag Saalvermietung Morgenrot GmbH;-1245.5;3055.95;2026-03-27 00:00:00.0
+;;Saalplatz 1 3999 Musterlingen Miete CHF 1'245.50;;;
+CH4508999100200300501;2026-03-28 00:00:00.0;Gutschrift Jonas Abplanalp;180.5;3236.45;2026-03-28 00:00:00.0
+;;Dorfstrasse 1 3999 Musterlingen Tanzkurs Maerz CHF 180.50;;;
+CH4508999100200300501;2026-03-30 00:00:00.0;Gutschrift Mirjam Tschudin;280;3516.45;2026-03-30 00:00:00.0
+;;Seegasse 9 3999 Musterlingen RF61 TH4D 9P01 43 CHF 280.00;;;
+CH4508999100200300501;2026-03-31 00:00:00.0;Kontoführung;-9.5;3506.95;2026-03-31 00:00:00.0

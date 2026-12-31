@@ -1,7 +1,10 @@
 {# Public check-in result (H2/H3, QR-5): "checked in" or "already checked in" with this student's pass. Rendered on the POST, no redirect.
    Variables: state ('recorded'|'already'), check_in (App\CheckIn\Service\ValidCheckIn), label (string, the public check-in label),
-   balance (int), renewal (App\Credits\ReadModel\RenewalState). #}
+   balance (int), renewal (App\Credits\ReadModel\RenewalState), next_pass (App\CheckIn\Service\NextPassCard|null: the pass
+   has run out and can be paid by bank transfer). #}
 {% extends 'checkin/_base.html.twig' %}
+
+{% set page_scripts = next_pass ? ['save-picture'] : [] %}
 
 {% block title %}{{ ('result.' ~ state ~ '.title')|trans({}, 'checkin') }} · {{ brand_name }}{% endblock %}
 
@@ -15,7 +18,10 @@
         <span class="checkin-result__tick" aria-hidden="true">{{ icon('check', null, 'checkin-result__tick-icon') }}</span>
         <h1 class="checkin-result__heading">{{ ('result.' ~ state ~ '.heading')|trans({label: label}, 'checkin') }}</h1>
         <p class="checkin-result__lesson">{{ 'lesson.summary'|trans({course: check_in.courseName, when: when}, 'checkin') }}</p>
-        {% include 'checkin/_pass_card.html.twig' with {balance: balance, renewal: renewal, teacher: check_in.teacherName} only %}
+        {% include 'checkin/_pass_card.html.twig' with {balance: balance, renewal: renewal, teacher: check_in.teacherName, has_next_pass: next_pass is not null} only %}
+        {% if next_pass %}
+            {% include 'payments/public/_card.html.twig' with {offer: next_pass.offer, code: next_pass.code, code_svg: next_pass.codeSvg, is_owed: balance < 0} only %}
+        {% endif %}
         <p class="checkin-result__footer">{{ 'result.footer'|trans({}, 'checkin') }}</p>
     </div>
 {% endblock %}

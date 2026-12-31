@@ -16,7 +16,11 @@ enum ReviewReason: string
     /** A pass was added by hand after the code was shown; the money may be for that pass. */
     case PassAddedByHand = 'pass_added_by_hand';
     case UnknownReference = 'unknown_reference';
+    /** The date lies in the future: the money may not have arrived. */
+    case NotBookedYet = 'not_booked_yet';
     case NotActive = 'not_active';
     /** The bank took a credited payment back. */
     case Returned = 'returned';
+    /** The teacher took a credit back. */
+    case Undone = 'undone';
 }

@@ -12,6 +12,7 @@ use App\CheckIn\ReadModel\CheckInRoster;
 use App\CheckIn\Repository\CheckInWindowRepository;
 use App\CheckIn\Service\CheckInTokens;
 use App\CheckIn\Service\CheckInWindows;
+use App\CheckIn\Service\NextPass;
 use App\CheckIn\Service\PublicCheckIn;
 use App\CheckIn\Service\RosterLabeller;
 use App\Courses\Entity\Enrollment;
@@ -70,6 +71,8 @@ trait BuildsCheckInServices
     {
         $teachers = self::getContainer()->get(TeacherRepository::class);
         self::assertInstanceOf(TeacherRepository::class, $teachers);
+        $nextPass = self::getContainer()->get(NextPass::class);
+        self::assertInstanceOf(NextPass::class, $nextPass);
 
         return new PublicCheckIn(
             self::windows(),
@@ -78,6 +81,7 @@ trait BuildsCheckInServices
             new CheckInRecorder(self::connection(), self::clock()),
             new Balances(self::connection()),
             $teachers,
+            $nextPass,
         );
     }
 

@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ns0:Document xmlns:ns0="urn:iso:std:iso:20022:tech:xsd:camt.053.001.08" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="urn:iso:std:iso:20022:tech:xsd:camt.053.001.08 camt.053.001.08.xsd">
+  <ns0:BkToCstmrStmt>
+    <ns0:GrpHdr><ns0:MsgId>SAMPLE-053-08</ns0:MsgId><ns0:CreDtTm>2026-01-31T05:13:06</ns0:CreDtTm><ns0:MsgPgntn><ns0:PgNb>1</ns0:PgNb><ns0:LastPgInd>true</ns0:LastPgInd></ns0:MsgPgntn></ns0:GrpHdr>
+    <ns0:Stmt>
+      <ns0:Id>SAMPLE-1</ns0:Id>
+      <ns0:ElctrncSeqNb>1</ns0:ElctrncSeqNb>
+      <ns0:CreDtTm>2026-01-31T05:13:06</ns0:CreDtTm>
+      <ns0:Acct><ns0:Id><ns0:IBAN>DE79999000101000200030</ns0:IBAN></ns0:Id><ns0:Ccy>EUR</ns0:Ccy></ns0:Acct>
+      <ns0:Bal><ns0:Tp><ns0:CdOrPrtry><ns0:Cd>OPBD</ns0:Cd></ns0:CdOrPrtry></ns0:Tp><ns0:Amt Ccy="EUR">2000.00</ns0:Amt><ns0:CdtDbtInd>CRDT</ns0:CdtDbtInd><ns0:Dt><ns0:Dt>2026-01-01</ns0:Dt></ns0:Dt></ns0:Bal>
+      <ns0:Bal><ns0:Tp><ns0:CdOrPrtry><ns0:Cd>CLBD</ns0:Cd></ns0:CdOrPrtry></ns0:Tp><ns0:Amt Ccy="EUR">1194.50</ns0:Amt><ns0:CdtDbtInd>CRDT</ns0:CdtDbtInd><ns0:Dt><ns0:Dt>2026-01-31</ns0:Dt></ns0:Dt></ns0:Bal>
+      <ns0:Ntry>
+        <ns0:Amt Ccy="EUR">95.00</ns0:Amt>
+        <ns0:CdtDbtInd>CRDT</ns0:CdtDbtInd>
+        <ns0:Sts><ns0:Cd>BOOK</ns0:Cd></ns0:Sts>
+        <ns0:BookgDt><ns0:Dt>2026-01-12</ns0:Dt></ns0:BookgDt>
+        <ns0:ValDt><ns0:Dt>2026-01-12</ns0:Dt></ns0:ValDt>
+        <ns0:AcctSvcrRef>20260010583450000</ns0:AcctSvcrRef>
+        <ns0:BkTxCd><ns0:Domn><ns0:Cd>PMNT</ns0:Cd><ns0:Fmly><ns0:Cd>RCDT</ns0:Cd><ns0:SubFmlyCd>ESCT</ns0:SubFmlyCd></ns0:Fmly></ns0:Domn><ns0:Prtry><ns0:Cd>NTRF+166+0931+000</ns0:Cd><ns0:Issr>DK</ns0:Issr></ns0:Prtry></ns0:BkTxCd>
+        <ns0:NtryDtls>
+          <ns0:TxDtls>
+            <ns0:Refs><ns0:EndToEndId>NOTPROVIDED</ns0:EndToEndId></ns0:Refs>
+            <ns0:Amt Ccy="EUR">95.00</ns0:Amt>
+            <ns0:CdtDbtInd>CRDT</ns0:CdtDbtInd>
+            <ns0:RltdPties><ns0:Dbtr><ns0:Pty><ns0:Nm>Lena Vogelsang</ns0:Nm></ns0:Pty></ns0:Dbtr><ns0:DbtrAcct><ns0:Id><ns0:IBAN>DE41999000107000000011</ns0:IBAN></ns0:Id></ns0:DbtrAcct><ns0:Cdtr><ns0:Pty><ns0:Nm>Studio Wirbelwind</ns0:Nm></ns0:Pty></ns0:Cdtr><ns0:CdtrAcct><ns0:Id><ns0:IBAN>DE79999000101000200030</ns0:IBAN></ns0:Id></ns0:CdtrAcct></ns0:RltdPties>
+            <ns0:RmtInf><ns0:Ustrd>RF27TH7K2M0143 Salsa 10er-Karte</ns0:Ustrd></ns0:RmtInf>
+          </ns0:TxDtls>
+        </ns0:NtryDtls>
+        <ns0:AddtlNtryInf>GUTSCHR. UEBERWEISUNG</ns0:AddtlNtryInf>
+      </ns0:Ntry>
+      <ns0:Ntry>
+        <ns0:Amt Ccy="EUR">95.00</ns0:Amt>
+        <ns0:CdtDbtInd>CRDT</ns0:CdtDbtInd>
+        <ns0:Sts><ns0:Cd>BOOK</ns0:Cd></ns0:Sts>
+        <ns0:BookgDt><ns0:Dt>2026-01-12</ns0:Dt></ns0:BookgDt>
+        <ns0:ValDt><ns0:Dt>2026-01-12</ns0:Dt></ns0:ValDt>
+        <ns0:AcctSvcrRef>NONREF</ns0:AcctSvcrRef>
+        <ns0:BkTxCd><ns0:Domn><ns0:Cd>PMNT</ns0:Cd><ns0:Fmly><ns0:Cd>RCDT</ns0:Cd><ns0:SubFmlyCd>ESCT</ns0:SubFmlyCd></ns0:Fmly></ns0:Domn><ns0:Prtry><ns0:Cd>NTRF+166+0931+000</ns0:Cd><ns0:Issr>DK</ns0:Issr></ns0:Prtry></ns0:BkTxCd>
+        <ns0:NtryDtls>
+          <ns0:TxDtls>
+            <ns0:Refs><ns0:EndToEndId>NOTPROVIDED</ns0:EndToEndId></ns0:Refs>
+            <ns0:Amt Ccy="EUR">95.00</ns0:Amt>
+            <ns0:CdtDbtInd>CRDT</ns0:CdtDbtInd>
+            <ns0:RltdPties><ns0:Dbtr><ns0:Pty><ns0:Nm>Mirjam Köster</ns0:Nm></ns0:Pty></ns0:Dbtr><ns0:DbtrAcct><ns0:Id><ns0:IBAN>DE14999000107000000012</ns0:IBAN></ns0:Id></ns0:DbtrAcct><ns0:Cdtr><ns0:Pty><ns0:Nm>Studio Wirbelwind</ns0:Nm></ns0:Pty></ns0:Cdtr><ns0:CdtrAcct><ns0:Id><ns0:IBAN>DE79999000101000200030</ns0:IBAN></ns0:Id></ns0:CdtrAcct></ns0:RltdPties>
+            <ns0:RmtInf><ns0:Strd><ns0:CdtrRefInf><ns0:Tp><ns0:CdOrPrtry><ns0:Cd>SCOR</ns0:Cd></ns0:CdOrPrtry></ns0:Tp><ns0:Ref>RF61TH4D9P0143</ns0:Ref></ns0:CdtrRefInf></ns0:Strd></ns0:RmtInf>
+          </ns0:TxDtls>
+        </ns0:NtryDtls>
+        <ns0:AddtlNtryInf>GUTSCHR. UEBERWEISUNG</ns0:AddtlNtryInf>
+      </ns0:Ntry>
+      <ns0:Ntry>
+        <ns0:Amt Ccy="EUR">190.00</ns0:Amt>
+        <ns0:CdtDbtInd>CRDT</ns0:CdtDbtInd>
+        <ns0:Sts><ns0:Cd>BOOK</ns0:Cd></ns0:Sts>
+        <ns0:BookgDt><ns0:Dt>2026-01-13</ns0:Dt></ns0:BookgDt>
+        <ns0:ValDt><ns0:Dt>2026-01-13</ns0:Dt></ns0:ValDt>
+        <ns0:AcctSvcrRef>20260210583450000</ns0:AcctSvcrRef>
+        <ns0:BkTxCd><ns0:Domn><ns0:Cd>PMNT</ns0:Cd><ns0:Fmly><ns0:Cd>RCDT</ns0:Cd><ns0:SubFmlyCd>ESCT</ns0:SubFmlyCd></ns0:Fmly></ns0:Domn><ns0:Prtry><ns0:Cd>NTRF+166+0931+000</ns0:Cd><ns0:Issr>DK</ns0:Issr></ns0:Prtry></ns0:BkTxCd>
+        <ns0:NtryDtls>
+          <ns0:TxDtls>
+            <ns0:Refs><ns0:EndToEndId>NOTPROVIDED</ns0:EndToEndId></ns0:Refs>
+            <ns0:Amt Ccy="EUR">190.00</ns0:Amt>
+            <ns0:CdtDbtInd>CRDT</ns0:CdtDbtInd>
+            <ns0:RltdPties><ns0:Dbtr><ns0:Pty><ns0:Nm>Tanzgruppe Beispiel e.V.</ns0:Nm></ns0:Pty></ns0:Dbtr><ns0:DbtrAcct><ns0:Id><ns0:IBAN>DE30999000107000000015</ns0:IBAN></ns0:Id></ns0:DbtrAcct><ns0:Cdtr><ns0:Pty><ns0:Nm>Studio Wirbelwind</ns0:Nm></ns0:Pty></ns0:Cdtr><ns0:CdtrAcct><ns0:Id><ns0:IBAN>DE79999000101000200030</ns0:IBAN></ns0:Id></ns0:CdtrAcct></ns0:RltdPties>
+            <ns0:RmtInf><ns0:Ustrd>Bachata Kurs für zwei Personen, Januar bis März, immer dienstags um acht Uhr abends im grossen Saal, bitte Quittung mitbringen, Ref RF77TH8Q</ns0:Ustrd><ns0:Ustrd>RT0207 Danke</ns0:Ustrd></ns0:RmtInf>
+          </ns0:TxDtls>
+        </ns0:NtryDtls>
+        <ns0:AddtlNtryInf>ECHTZEIT-GUTSCHRIFT</ns0:AddtlNtryInf>
+      </ns0:Ntry>
+      <ns0:Ntry>
+        <ns0:Amt Ccy="EUR">60.00</ns0:Amt>
+        <ns0:CdtDbtInd>CRDT</ns0:CdtDbtInd>
+        <ns0:Sts><ns0:Cd>BOOK</ns0:Cd></ns0:Sts>
+        <ns0:BookgDt><ns0:Dt>2026-01-14</ns0:Dt></ns0:BookgDt>
+        <ns0:ValDt><ns0:Dt>2026-01-14</ns0:Dt></ns0:ValDt>
+        <ns0:AcctSvcrRef>NONREF</ns0:AcctSvcrRef>
+        <ns0:BkTxCd><ns0:Domn><ns0:Cd>PMNT</ns0:Cd><ns0:Fmly><ns0:Cd>RCDT</ns0:Cd><ns0:SubFmlyCd>ESCT</ns0:SubFmlyCd></ns0:Fmly></ns0:Domn><ns0:Prtry><ns0:Cd>NTRF+166+0931+000</ns0:Cd><ns0:Issr>DK</ns0:Issr></ns0:Prtry></ns0:BkTxCd>
+        <ns0:NtryDtls>
+          <ns0:TxDtls>
+            <ns0:Refs><ns0:EndToEndId>NOTPROVIDED</ns0:EndToEndId></ns0:Refs>
+            <ns0:Amt Ccy="EUR">60.00</ns0:Amt>
+            <ns0:CdtDbtInd>CRDT</ns0:CdtDbtInd>
+            <ns0:RltdPties><ns0:Dbtr><ns0:Pty><ns0:Nm>Jonas Dreiblatt</ns0:Nm></ns0:Pty></ns0:Dbtr><ns0:DbtrAcct><ns0:Id><ns0:IBAN>DE57999000107000000014</ns0:IBAN></ns0:Id></ns0:DbtrAcct><ns0:Cdtr><ns0:Pty><ns0:Nm>Studio Wirbelwind</ns0:Nm></ns0:Pty></ns0:Cdtr><ns0:CdtrAcct><ns0:Id><ns0:IBAN>DE79999000101000200030</ns0:IBAN></ns0:Id></ns0:CdtrAcct></ns0:RltdPties>
+            <ns0:RmtInf><ns0:Ustrd>Tanzkurs Januar</ns0:Ustrd></ns0:RmtInf>
+          </ns0:TxDtls>
+        </ns0:NtryDtls>
+        <ns0:AddtlNtryInf>GUTSCHR. UEBERWEISUNG</ns0:AddtlNtryInf>
+      </ns0:Ntry>
+      <ns0:Ntry>
+        <ns0:Amt Ccy="EUR">1245.50</ns0:Amt>
+        <ns0:CdtDbtInd>DBIT</ns0:CdtDbtInd>
+        <ns0:Sts><ns0:Cd>BOOK</ns0:Cd></ns0:Sts>
+        <ns0:BookgDt><ns0:Dt>2026-01-15</ns0:Dt></ns0:BookgDt>
+        <ns0:ValDt><ns0:Dt>2026-01-15</ns0:Dt></ns0:ValDt>
+        <ns0:AcctSvcrRef>20260410583450000</ns0:AcctSvcrRef>
+        <ns0:BkTxCd><ns0:Domn><ns0:Cd>PMNT</ns0:Cd><ns0:Fmly><ns0:Cd>ICDT</ns0:Cd><ns0:SubFmlyCd>ESCT</ns0:SubFmlyCd></ns0:Fmly></ns0:Domn><ns0:Prtry><ns0:Cd>NTRF+116+0997+000</ns0:Cd><ns0:Issr>DK</ns0:Issr></ns0:Prtry></ns0:BkTxCd>
+        <ns0:NtryDtls>
+          <ns0:TxDtls>
+            <ns0:Refs><ns0:EndToEndId>NOTPROVIDED</ns0:EndToEndId></ns0:Refs>
+            <ns0:Amt Ccy="EUR">1245.50</ns0:Amt>
+            <ns0:CdtDbtInd>DBIT</ns0:CdtDbtInd>
+            <ns0:RltdPties><ns0:Dbtr><ns0:Pty><ns0:Nm>Studio Wirbelwind</ns0:Nm></ns0:Pty></ns0:Dbtr><ns0:DbtrAcct><ns0:Id><ns0:IBAN>DE79999000101000200030</ns0:IBAN></ns0:Id></ns0:DbtrAcct><ns0:Cdtr><ns0:Pty><ns0:Nm>Saalvermietung Morgenrot GmbH</ns0:Nm></ns0:Pty></ns0:Cdtr><ns0:CdtrAcct><ns0:Id><ns0:IBAN>DE90999000107000000099</ns0:IBAN></ns0:Id></ns0:CdtrAcct></ns0:RltdPties>
+            <ns0:RmtInf><ns0:Ustrd>Miete Januar</ns0:Ustrd></ns0:RmtInf>
+          </ns0:TxDtls>
+        </ns0:NtryDtls>
+        <ns0:AddtlNtryInf>DAUERAUFTRAG</ns0:AddtlNtryInf>
+      </ns0:Ntry>
+    </ns0:Stmt>
+  </ns0:BkToCstmrStmt>
+</ns0:Document>

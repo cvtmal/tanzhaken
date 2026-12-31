@@ -1,0 +1,3 @@
+Kontonummer;Datum/Zeit;Buchungstag;Wertstellung;Soll/Haben;Buchungsschlüssel;Buchungsart;Empfänger/Auftraggeber Name;Empfänger/Auftraggeber IBAN;Empfänger/Auftraggeber BIC;Glaeubiger-ID;Mandatsreferenz;Mandatsdatum;Vwz.0;Vwz.1;Vwz.2;End-to-End-Identifikation
+1234;05.01.2026 10:00:00;05.01.2026;05.01.2026;150,00;1;Gutschrift;Anna;DE41999000107000000011;X;;;;Salsa;;;
+1234;04.01.2026 10:00:00;04.01.2026;04.01.2026;-20,00;1;Lastschrift;Shop;;X;;;;x;;;

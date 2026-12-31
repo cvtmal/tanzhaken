@@ -1,0 +1,31 @@
+{# Confirm undoing a decision about a payment (payments_undo). Variable: payment (PaymentRow, credited or dismissed). #}
+{% extends 'layout/teacher.html.twig' %}
+{% trans_default_domain 'payments' %}
+
+{% block title %}{{ 'undo.title'|trans }} · {{ brand_name }}{% endblock %}
+
+{% block main %}
+    <div class="payments-page">
+        {% include 'components/_page_header.html.twig' with {
+            title: 'undo.title'|trans,
+            subtitle: (payment.amount / 100)|format_currency(payment.currency) ~ ' · ' ~ payment.bookedOn|format_date('medium', timezone: false) ~ (payment.payerName ? ' · ' ~ payment.payerName : ''),
+            back_href: path('payments_index'),
+            back_label: 'index.back'|trans,
+        } only %}
+        {% if payment.status.value == 'credited' %}
+            <p>{{ 'undo.credited'|trans }}</p>
+            <ul class="payments-page__names">{% for name in payment.credits %}<li>{{ name }}</li>{% endfor %}</ul>
+            <p>{{ 'undo.after'|trans }}</p>
+        {% else %}
+            <p>{{ 'undo.dismissed'|trans }}</p>
+        {% endif %}
+        <form method="post" action="{{ path('payments_undo_save', {id: payment.id}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('payments') }}">
+            <input type="hidden" name="state" value="{{ payment.state }}">
+            <div class="payments-page__pair">
+                {% include 'components/_link_button.html.twig' with {label: 'undo.cancel'|trans, href: path('payments_index'), variant: 'secondary', size: 'lg'} only %}
+                {% include 'components/_button.html.twig' with {label: 'undo.submit'|trans, type: 'submit', size: 'lg'} only %}
+            </div>
+        </form>
+    </div>
+{% endblock %}

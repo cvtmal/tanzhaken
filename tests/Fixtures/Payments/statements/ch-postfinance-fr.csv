@@ -1,0 +1,15 @@
+﻿Date de début:;="01.02.2026"
+Date de fin:;="28.02.2026"
+Catégorie:;="Toutes"
+Compte:;="CH2908999100200300401"
+Monnaie:;="CHF"
+
+Date;Type de transaction;Texte de notification;Crédit en CHF;Débit en CHF;Label;Catégorie
+
+03.02.2026;Enregistrement comptable;"CRÉDIT CH9408999700000000021 EXPÉDITEUR: CLAIRE DUBOSSON RUE DU LAC 3 1999 EXEMPLEVILLE COMMUNICATIONS: RF74THB3XW0207 COURS DE SALSA RÉFÉRENCES: NOTPROVIDED";280;;;
+02.02.2026;Enregistrement comptable;"CRÉDIT CH6708999700000000022 EXPÉDITEUR: YANN PERROUD CHEMIN VERT 8 1999 EXEMPLEVILLE COMMUNICATIONS: COURS FEVRIER RÉFÉRENCES: NOTPROVIDED";140;;;
+02.02.2026;Enregistrement comptable;"ACHAT/PRESTATION DU 02.02.2026 CARTE N° XXXX0000 IMPRIMERIE EXEMPLE";;-150.5;;
+01.02.2026;Enregistrement comptable;"PRIX POUR PAQUET BANCAIRE";;-5;;
+
+Disclaimer:
+Le contenu du document a été généré par des filtres.

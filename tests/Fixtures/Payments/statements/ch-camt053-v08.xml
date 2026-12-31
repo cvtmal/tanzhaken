@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.053.001.08" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="urn:iso:std:iso:20022:tech:xsd:camt.053.001.08 camt.053.001.08.xsd">
+  <BkToCstmrStmt>
+    <GrpHdr><MsgId>SAMPLE-053-08</MsgId><CreDtTm>2026-01-31T05:13:06</CreDtTm><MsgPgntn><PgNb>1</PgNb><LastPgInd>true</LastPgInd></MsgPgntn><AddtlInf>SPS/2.1/PROD</AddtlInf></GrpHdr>
+    <Stmt>
+      <Id>SAMPLE-1</Id>
+      <ElctrncSeqNb>1</ElctrncSeqNb>
+      <CreDtTm>2026-01-31T05:13:06</CreDtTm>
+      <Acct><Id><IBAN>CH2908999100200300401</IBAN></Id><Ccy>CHF</Ccy></Acct>
+      <Bal><Tp><CdOrPrtry><Cd>OPBD</Cd></CdOrPrtry></Tp><Amt Ccy="CHF">2000.00</Amt><CdtDbtInd>CRDT</CdtDbtInd><Dt><Dt>2026-01-01</Dt></Dt></Bal>
+      <Bal><Tp><CdOrPrtry><Cd>CLBD</Cd></CdOrPrtry></Tp><Amt Ccy="CHF">2094.50</Amt><CdtDbtInd>CRDT</CdtDbtInd><Dt><Dt>2026-01-31</Dt></Dt></Bal>
+      <Ntry>
+        <Amt Ccy="CHF">280.00</Amt>
+        <CdtDbtInd>CRDT</CdtDbtInd>
+        <RvslInd>false</RvslInd>
+        <Sts><Cd>BOOK</Cd></Sts>
+        <BookgDt><Dt>2026-01-12</Dt></BookgDt>
+        <ValDt><Dt>2026-01-12</Dt></ValDt>
+        <AcctSvcrRef>0121200082N3KPKK</AcctSvcrRef>
+        <BkTxCd><Domn><Cd>PMNT</Cd><Fmly><Cd>RCDT</Cd><SubFmlyCd>VCOM</SubFmlyCd></Fmly></Domn></BkTxCd>
+        <NtryDtls>
+          <Btch><NbOfTxs>1</NbOfTxs></Btch>
+          <TxDtls>
+            <Refs><AcctSvcrRef>0121200082N3KPKK-1</AcctSvcrRef><EndToEndId>NOTPROVIDED</EndToEndId></Refs>
+            <Amt Ccy="CHF">280.00</Amt>
+            <CdtDbtInd>CRDT</CdtDbtInd>
+            <RltdPties><Dbtr><Pty><Nm>Lena Vogelsang</Nm></Pty></Dbtr><DbtrAcct><Id><IBAN>CH7308999700000000011</IBAN></Id></DbtrAcct><CdtrAcct><Id><IBAN>CH2908999100200300401</IBAN></Id></CdtrAcct></RltdPties>
+            <RmtInf><Strd><CdtrRefInf><Tp><CdOrPrtry><Cd>SCOR</Cd></CdOrPrtry></Tp><Ref>RF27TH7K2M0143</Ref></CdtrRefInf><AddtlRmtInf>?REJECT?0</AddtlRmtInf><AddtlRmtInf>?ERROR?000</AddtlRmtInf></Strd></RmtInf>
+          </TxDtls>
+        </NtryDtls>
+        <AddtlNtryInf>GUTSCHRIFT CH7308999700000000011 ABSENDER: Lena Vogelsang Lindenweg 4 3999 Musterlingen REFERENZEN: RF27TH7K2M0143</AddtlNtryInf>
+      </Ntry>
+      <Ntry>
+        <NtryRef>CH9031999100200300402</NtryRef>
+        <Amt Ccy="CHF">880.00</Amt>
+        <CdtDbtInd>CRDT</CdtDbtInd>
+        <RvslInd>false</RvslInd>
+        <Sts><Cd>BOOK</Cd></Sts>
+        <BookgDt><Dt>2026-01-13</Dt></BookgDt>
+        <ValDt><Dt>2026-01-13</Dt></ValDt>
+        <AcctSvcrRef>2026013PH0003127</AcctSvcrRef>
+        <BkTxCd><Domn><Cd>PMNT</Cd><Fmly><Cd>RCDT</Cd><SubFmlyCd>VCOM</SubFmlyCd></Fmly></Domn></BkTxCd>
+        <NtryDtls>
+          <Btch><NbOfTxs>3</NbOfTxs></Btch>
+          <TxDtls>
+            <Refs><AcctSvcrRef>2026013PH0003127-1</AcctSvcrRef><EndToEndId>NOTPROVIDED</EndToEndId></Refs>
+            <Amt Ccy="CHF">280.00</Amt>
+            <CdtDbtInd>CRDT</CdtDbtInd>
+            <RltdPties><Dbtr><Pty><Nm>Mirjam Tschudin</Nm></Pty></Dbtr><DbtrAcct><Id><IBAN>CH4608999700000000012</IBAN></Id></DbtrAcct><UltmtDbtr><Pty><Nm>Nils Tschudin</Nm></Pty></UltmtDbtr><CdtrAcct><Id><IBAN>CH9031999100200300402</IBAN></Id></CdtrAcct></RltdPties>
+            <RmtInf><Strd><CdtrRefInf><Tp><CdOrPrtry><Prtry>QRR</Prtry></CdOrPrtry></Tp><Ref>210000000000007143000001438</Ref></CdtrRefInf></Strd></RmtInf>
+          </TxDtls>
+          <TxDtls>
+            <Refs><AcctSvcrRef>2026013PH0003127-2</AcctSvcrRef><EndToEndId>NOTPROVIDED</EndToEndId></Refs>
+            <Amt Ccy="CHF">320.00</Amt>
+            <CdtDbtInd>CRDT</CdtDbtInd>
+            <RltdPties><Dbtr><Pty><Nm>Jonas Abplanalp</Nm></Pty></Dbtr><DbtrAcct><Id><IBAN>CH8908999700000000014</IBAN></Id></DbtrAcct><CdtrAcct><Id><IBAN>CH9031999100200300402</IBAN></Id></CdtrAcct></RltdPties>
+            <RmtInf><Ustrd>Bachata Abo</Ustrd><Strd><CdtrRefInf><Tp><CdOrPrtry><Prtry>QRR</Prtry></CdOrPrtry></Tp><Ref>210000000000004491000001435</Ref></CdtrRefInf></Strd></RmtInf>
+          </TxDtls>
+          <TxDtls>
+            <Refs><AcctSvcrRef>2026013PH0003127-3</AcctSvcrRef><EndToEndId>NOTPROVIDED</EndToEndId></Refs>
+            <Amt Ccy="CHF">280.00</Amt>
+            <CdtDbtInd>CRDT</CdtDbtInd>
+            <RltdPties><CdtrAcct><Id><IBAN>CH9031999100200300402</IBAN></Id></CdtrAcct></RltdPties>
+            <RmtInf><Strd><CdtrRefInf><Tp><CdOrPrtry><Prtry>QRR</Prtry></CdOrPrtry></Tp><Ref>210000000000002036000002079</Ref></CdtrRefInf></Strd></RmtInf>
+          </TxDtls>
+        </NtryDtls>
+        <AddtlNtryInf>SAMMELGUTSCHRIFT FÜR QR-REFERENZ</AddtlNtryInf>
+      </Ntry>
+      <Ntry>
+        <Amt Ccy="CHF">280.00</Amt>
+        <CdtDbtInd>CRDT</CdtDbtInd>
+        <RvslInd>false</RvslInd>
+        <Sts><Cd>BOOK</Cd></Sts>
+        <BookgDt><Dt>2026-01-14</Dt></BookgDt>
+        <ValDt><Dt>2026-01-14</Dt></ValDt>
+        <AcctSvcrRef>0141200012P8KKWK</AcctSvcrRef>
+        <BkTxCd><Domn><Cd>PMNT</Cd><Fmly><Cd>RCDT</Cd><SubFmlyCd>VCOM</SubFmlyCd></Fmly></Domn></BkTxCd>
+        <NtryDtls>
+          <Btch><NbOfTxs>1</NbOfTxs></Btch>
+          <TxDtls>
+            <Refs><AcctSvcrRef>0141200012P8KKWK-1</AcctSvcrRef><EndToEndId>NOTPROVIDED</EndToEndId></Refs>
+            <Amt Ccy="CHF">280.00</Amt>
+            <CdtDbtInd>CRDT</CdtDbtInd>
+            <RltdPties><Dbtr><Pty><Nm>Felix Oberholzer</Nm></Pty></Dbtr><DbtrAcct><Id><IBAN>CH1908999700000000013</IBAN></Id></DbtrAcct><CdtrAcct><Id><IBAN>CH2908999100200300401</IBAN></Id></CdtrAcct></RltdPties>
+            <RmtInf><Ustrd>Salsa RF77 TH8Q RT02 07</Ustrd></RmtInf>
+          </TxDtls>
+        </NtryDtls>
+      </Ntry>
+      <Ntry>
+        <Amt Ccy="CHF">1245.50</Amt>
+        <CdtDbtInd>DBIT</CdtDbtInd>
+        <RvslInd>false</RvslInd>
+        <Sts><Cd>BOOK</Cd></Sts>
+        <BookgDt><Dt>2026-01-15</Dt></BookgDt>
+        <ValDt><Dt>2026-01-15</Dt></ValDt>
+        <AcctSvcrRef>0151200022EP259K</AcctSvcrRef>
+        <BkTxCd><Domn><Cd>PMNT</Cd><Fmly><Cd>ICDT</Cd><SubFmlyCd>AUTT</SubFmlyCd></Fmly></Domn></BkTxCd>
+        <NtryDtls>
+          <TxDtls>
+            <Refs><AcctSvcrRef>0151200022EP259K-1</AcctSvcrRef><EndToEndId>NOTPROVIDED</EndToEndId></Refs>
+            <Amt Ccy="CHF">1245.50</Amt>
+            <CdtDbtInd>DBIT</CdtDbtInd>
+            <RltdPties><Cdtr><Pty><Nm>Saalvermietung Morgenrot GmbH</Nm></Pty></Cdtr><CdtrAcct><Id><IBAN>CH2508999700000000099</IBAN></Id></CdtrAcct></RltdPties>
+            <RmtInf><Ustrd>Miete Januar</Ustrd></RmtInf>
+          </TxDtls>
+        </NtryDtls>
+        <AddtlNtryInf>LASTSCHRIFT Saalvermietung Morgenrot GmbH Miete Januar</AddtlNtryInf>
+      </Ntry>
+      <Ntry>
+        <Amt Ccy="CHF">180.00</Amt>
+        <CdtDbtInd>CRDT</CdtDbtInd>
+        <RvslInd>false</RvslInd>
+        <Sts><Cd>BOOK</Cd></Sts>
+        <BookgDt><Dt>2026-01-16</Dt></BookgDt>
+        <ValDt><Dt>2026-01-16</Dt></ValDt>
+        <AcctSvcrRef>0161200022EP2AAA</AcctSvcrRef>
+        <BkTxCd><Domn><Cd>PMNT</Cd><Fmly><Cd>RCDT</Cd><SubFmlyCd>VCOM</SubFmlyCd></Fmly></Domn></BkTxCd>
+        <NtryDtls>
+          <Btch><NbOfTxs>1</NbOfTxs></Btch>
+          <TxDtls>
+            <Refs><AcctSvcrRef>0161200022EP2AAA-1</AcctSvcrRef><EndToEndId>NOTPROVIDED</EndToEndId></Refs>
+            <Amt Ccy="CHF">180.00</Amt>
+            <CdtDbtInd>CRDT</CdtDbtInd>
+            <RltdPties><Dbtr><Pty><Nm>Paula Rietmann</Nm></Pty></Dbtr><DbtrAcct><Id><IBAN>CH3508999700000000016</IBAN></Id></DbtrAcct><CdtrAcct><Id><IBAN>CH2908999100200300401</IBAN></Id></CdtrAcct></RltdPties>
+            <RmtInf><Ustrd>Tanzkurs Januar</Ustrd></RmtInf>
+          </TxDtls>
+        </NtryDtls>
+      </Ntry>
+      <Ntry>
+        <Amt Ccy="CHF">280.00</Amt>
+        <CdtDbtInd>DBIT</CdtDbtInd>
+        <RvslInd>true</RvslInd>
+        <Sts><Cd>BOOK</Cd></Sts>
+        <BookgDt><Dt>2026-01-17</Dt></BookgDt>
+        <ValDt><Dt>2026-01-17</Dt></ValDt>
+        <AcctSvcrRef>0171200022EP2BBB</AcctSvcrRef>
+        <BkTxCd><Domn><Cd>PMNT</Cd><Fmly><Cd>ICDT</Cd><SubFmlyCd>AUTT</SubFmlyCd></Fmly></Domn></BkTxCd>
+        <NtryDtls>
+          <Btch><NbOfTxs>1</NbOfTxs></Btch>
+          <TxDtls>
+            <Refs><AcctSvcrRef>0171200022EP2BBB-1</AcctSvcrRef><EndToEndId>NOTPROVIDED</EndToEndId></Refs>
+            <Amt Ccy="CHF">280.00</Amt>
+            <CdtDbtInd>DBIT</CdtDbtInd>
+            <RltdPties><Dbtr><Pty><Nm>Mirjam Tschudin</Nm></Pty></Dbtr><DbtrAcct><Id><IBAN>CH4608999700000000012</IBAN></Id></DbtrAcct><CdtrAcct><Id><IBAN>CH2908999100200300401</IBAN></Id></CdtrAcct></RltdPties>
+            <RmtInf><Strd><CdtrRefInf><Tp><CdOrPrtry><Prtry>QRR</Prtry></CdOrPrtry></Tp><Ref>210000000000007143000001438</Ref></CdtrRefInf></Strd></RmtInf>
+            <RtrInf><Rsn><Cd>NARR</Cd></Rsn></RtrInf>
+          </TxDtls>
+        </NtryDtls>
+        <AddtlNtryInf>RÜCKBUCHUNG</AddtlNtryInf>
+      </Ntry>
+    </Stmt>
+  </BkToCstmrStmt>
+</Document>

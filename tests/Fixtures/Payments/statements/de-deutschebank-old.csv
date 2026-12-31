@@ -1,0 +1,11 @@
+Umsätze Persönliches Konto (00);;;Kundennummer: 100 0200030
+01.11.2023 - 30.11.2023
+Letzter Kontostand;;;;11.478,60;EUR
+Vorgemerkte und noch nicht gebuchte Umsätze sind nicht Bestandteil dieser Übersicht.
+Buchungstag;Wert;Umsatzart;Begünstigter / Auftraggeber;Verwendungszweck;IBAN;BIC;Kundenreferenz;Mandatsreferenz ;Gläubiger ID;Fremde Gebühren;Betrag;Abweichender Empfänger;Abweichender Auftraggeber;Anzahl der Aufträge;Anzahl der Schecks;Soll;Haben;Währung
+05.11.2023;05.11.2023;"SEPA-Überweisung von";Lena Vogelsang;RF27TH7K2M0143 Salsa 10er-Karte;DE41999000107000000011;TESTDE00XXX;;;;;;;;;;;95,00;EUR
+04.11.2023;04.11.2023;"SEPA-Überweisung von";Jonas Dreiblatt;Tanzkurs Maerz;DE57999000107000000014;TESTDE00XXX;;;;;;;;;;;60,00;EUR
+03.11.2023;03.11.2023;"SEPA-Dauerauftrag an";Saalvermietung Morgenrot GmbH;Miete Maerz;DE90999000107000000099;TESTDE00XXX;;;;;;;;;;-1.245,50;;EUR
+02.11.2023;02.11.2023;"SEPA-Überweisung von";Mirjam Köster;;DE14999000107000000012;TESTDE00XXX;RF41TH1NZC0311;;;;;;;;;;95,50;EUR
+01.11.2023;01.11.2023;"Kontoabrechnung";;Kontoabrechnung;;;;;;;;;;;;-12,90;;EUR
+Kontostand;30.11.2023;;;10.362,70;EUR

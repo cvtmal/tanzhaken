@@ -1,0 +1,6 @@
+﻿Bezeichnung Auftragskonto;IBAN Auftragskonto;BIC Auftragskonto;Bankname Auftragskonto;Buchungstag;Valutadatum;Name Zahlungsbeteiligter;IBAN Zahlungsbeteiligter;BIC (SWIFT-Code) Zahlungsbeteiligter;Buchungstext;Verwendungszweck;Betrag;Waehrung;Saldo nach Buchung;Bemerkung;Gekennzeichneter Umsatz;Glaeubiger ID;Mandatsreferenz
+VR-Giro Direkt;DE79999000101000200030;TESTDE00XXX;VOLKSBANK BEISPIEL;15.01.2026;15.01.2026;Lena Vogelsang;DE41999000107000000011;TESTDE00XXX;Überweisungsgutschr.;RF27TH7K2M0143 Salsa 10er-Karte;95;EUR;3120,4;;;;
+VR-Giro Direkt;DE79999000101000200030;TESTDE00XXX;VOLKSBANK BEISPIEL;14.01.2026;14.01.2026;Jonas Dreiblatt;DE57999000107000000014;TESTDE00XXX;Echtzeitüberweisung;Tanzkurs Januar;60;EUR;3025,4;;;;
+VR-Giro Direkt;DE79999000101000200030;TESTDE00XXX;VOLKSBANK BEISPIEL;13.01.2026;13.01.2026;Saalvermietung Morgenrot GmbH;DE90999000107000000099;TESTDE00XXX;Basislastschrift;Miete Januar;-1245,5;EUR;2965,4;;;;
+VR-Giro Direkt;DE79999000101000200030;TESTDE00XXX;VOLKSBANK BEISPIEL;12.01.2026;12.01.2026;Mirjam Köster;DE14999000107000000012;TESTDE00XXX;Dauerauftragsgutschr;RF61 TH4D 9P01 43 Bachata;95;EUR;4210,9;;;;
+VR-Giro Direkt;DE79999000101000200030;TESTDE00XXX;VOLKSBANK BEISPIEL;10.01.2026;10.01.2026;;;;Abschluss;Abschluss per 31.12.2025;-19,2;EUR;4115,9;;;;

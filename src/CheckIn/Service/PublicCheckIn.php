@@ -6,6 +6,7 @@ namespace App\CheckIn\Service;
 
 use App\Account\Repository\TeacherRepository;
 use App\Attendance\Exception\InvalidAttendance;
+use App\Attendance\Service\CheckInOutcome;
 use App\Attendance\Service\CheckInRecorder;
 use App\CheckIn\ReadModel\CheckInRoster;
 use App\CheckIn\ReadModel\RosterEntry;
@@ -26,6 +27,7 @@ final class PublicCheckIn
         private readonly CheckInRecorder $recorder,
         private readonly Balances $balances,
         private readonly TeacherRepository $teachers,
+        private readonly NextPass $nextPass,
     ) {
     }
 
@@ -76,7 +78,12 @@ final class PublicCheckIn
             throw new \LogicException('An enrollment on the roster has a balance for its teacher.');
         }
 
-        return new CheckInConfirmation($outcome, self::label($this->labeller->label($entries), $enrollmentId), $balance->balance);
+        return new CheckInConfirmation(
+            $outcome,
+            self::label($this->labeller->label($entries), $enrollmentId),
+            $balance->balance,
+            CheckInOutcome::MarkedByTeacher === $outcome ? null : $this->nextPass->cardFor($teacher, $enrollmentId, $balance->balance),
+        );
     }
 
     /**

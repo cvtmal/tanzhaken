@@ -1,0 +1,3 @@
+"Date","Payee","Account number","Transaction type","Payment reference","Amount (EUR)","Amount (Foreign Currency)","Type Foreign Currency","Exchange Rate"
+"2026-01-05","Anna","DE41999000107000000011","Income","Salsa","150.0","","",""
+"2026-01-04","Shop","","MasterCard Payment","","-20.0","-20.0","EUR","1.0"

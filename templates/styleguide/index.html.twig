@@ -25,15 +25,16 @@
 {% set icon_ids = [
     'add', 'arrow-back', 'arrow-forward', 'calendar-month', 'calendar-today', 'check', 'check-circle', 'chevron-right',
     'close', 'confirmation-number', 'edit', 'error', 'expand-more', 'fullscreen', 'group', 'history', 'home', 'info',
-    'location-on', 'lock', 'more-horiz', 'person', 'person-add', 'qr-code-2', 'remove', 'repeat', 'schedule', 'search',
+    'location-on', 'lock', 'more-horiz', 'payments', 'person', 'person-add', 'qr-code-2', 'remove', 'repeat', 'schedule', 'search',
     'timer', 'undo', 'visibility', 'warning',
-    'home-fill', 'calendar-month-fill', 'group-fill', 'person-fill', 'check-circle-fill',
+    'home-fill', 'calendar-month-fill', 'group-fill', 'payments-fill', 'person-fill', 'check-circle-fill',
 ] %}
 
 {% set sample_tabs = [
     {route: 'dashboard', label: 'layout.nav.today'|trans({}, 'messages'), icon: 'home', prefixes: ['dashboard']},
     {route: 'course_index', label: 'layout.nav.courses'|trans({}, 'messages'), icon: 'calendar-month', prefixes: ['course_']},
     {route: 'student_index', label: 'layout.nav.students'|trans({}, 'messages'), icon: 'group', prefixes: ['student_']},
+    {route: 'payments_index', label: 'layout.nav.payments'|trans({}, 'messages'), icon: 'payments', prefixes: ['payments_']},
     {route: 'account', label: 'layout.nav.account'|trans({}, 'messages'), icon: 'person', prefixes: ['account']},
 ] %}
 {% set roster = [

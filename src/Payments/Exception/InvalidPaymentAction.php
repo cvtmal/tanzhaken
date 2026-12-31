@@ -17,6 +17,8 @@ final class InvalidPaymentAction extends \DomainException
     public const NOT_SET_UP = 'not_set_up';
     /** The pass granted for the payment was voided or corrected by hand since. */
     public const GRANT_CHANGED = 'grant_changed';
+    /** Lessons were added or used since the page was shown. */
+    public const BALANCE_CHANGED = 'balance_changed';
 
     public function __construct(public readonly string $reason)
     {

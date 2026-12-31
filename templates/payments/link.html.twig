@@ -1,0 +1,33 @@
+{# The payment link of one student, ready to send (payments_link). Variable: row (OpenPassRow, with a token).
+   Both fields can be selected and copied by hand; payment-link.js un-hides the button. #}
+{% extends 'layout/teacher.html.twig' %}
+{% trans_default_domain 'payments' %}
+{% set page_scripts = ['payment-link'] %}
+
+{% block title %}{{ 'link.title'|trans }} · {{ brand_name }}{% endblock %}
+
+{% block main %}
+    {% set url = url('payments_public', {token: row.token}) %}
+    {% set message = 'link.message'|trans({name: row.firstName, course: row.courseName, url: url}) %}
+    <div class="payments-page">
+        {% include 'components/_page_header.html.twig' with {
+            title: 'link.title'|trans,
+            subtitle: 'link.subtitle'|trans({name: row.firstName ~ ' ' ~ row.lastName, course: row.courseName}),
+            back_href: path('payments_index'),
+            back_label: 'index.back'|trans,
+        } only %}
+        <p>{{ 'link.text'|trans }}</p>
+        <div class="field">
+            <label class="field__label" for="payment-message">{{ 'link.message_label'|trans }}</label>
+            <textarea class="input input--textarea" id="payment-message" rows="5" readonly>{{ message }}</textarea>
+        </div>
+        {% include 'components/_button.html.twig' with {
+            label: 'link.copy'|trans, size: 'lg', full_width: true, attr: {hidden: 'hidden'},
+            data: {'copy': message, 'share': message, 'copied-label': 'link.copied'|trans, 'share-label': 'link.send'|trans},
+        } only %}
+        <div class="field">
+            <label class="field__label" for="payment-url">{{ 'link.url_label'|trans }}</label>
+            <input class="input" id="payment-url" type="text" value="{{ url }}" readonly>
+        </div>
+    </div>
+{% endblock %}

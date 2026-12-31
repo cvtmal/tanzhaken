@@ -1,0 +1,18 @@
+Umsatzanzeige;Datei erstellt am: 16.01.2026 12:00
+;Letztes Update: aktuell
+
+IBAN;DE79 9990 0010 1000 2000 30
+Kontoname;Girokonto
+Bank;ING
+Kunde;Studio Wirbelwind
+Zeitraum;01.01.2026 - 16.01.2026
+Saldo;5.000,00;EUR
+
+In der CSV-Datei finden Sie alle bereits gebuchten Umsätze. Die vorgemerkten Umsätze werden nicht aufgenommen, auch wenn sie in Ihrem Internetbanking angezeigt werden.
+
+Buchung;Wertstellungsdatum;Auftraggeber/Empfänger;Buchungstext;Verwendungszweck;Saldo;Währung;Betrag;Währung
+15.01.2026;15.01.2026;Lena Vogelsang;Gutschrift;RF27TH7K2M0143 Salsa 10er-Karte;5.000,00;EUR;95,00;EUR
+14.01.2026;14.01.2026;Jonas Dreiblatt;Gutschrift aus Echtzeitüberweisung;Tanzkurs Januar;4.905,00;EUR;60,00;EUR
+13.01.2026;13.01.2026;Saalvermietung Morgenrot GmbH;Dauerauftrag/Terminueberweisung;Miete Januar;4.845,00;EUR;-1.245,50;EUR
+12.01.2026;12.01.2026;Mirjam Köster;Gutschrift;RF61 TH4D 9P01 43;6.090,50;EUR;95,00;EUR
+10.01.2026;10.01.2026;VISA MUSTER PAPETERIE;Lastschrift;NR XXXX 0000 BEISPIELSTADT KAUFUMSATZ 08.01;5.995,50;EUR;-9,99;EUR

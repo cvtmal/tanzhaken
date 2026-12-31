@@ -1,0 +1,14 @@
+﻿Umsätze
+Konto;Filial-/Kontonummer;IBAN;Währung
+Postbank Business Giro;100 0200030 00;DE79999000101000200030;EUR
+
+1.3.2026 - 31.3.2026
+Letzter Kontostand;;;;2.123,8;EUR
+Vorgemerkte und noch nicht gebuchte Umsätze sind nicht Bestandteil dieser Übersicht.
+Buchungstag;Wert;Umsatzart;Begünstigter / Auftraggeber;Verwendungszweck;IBAN / Kontonummer;BIC;Kundenreferenz;Mandatsreferenz;Gläubiger ID;Fremde Gebühren;Betrag;Abweichender Empfänger;Anzahl der Aufträge;Anzahl der Schecks;Soll;Haben;Währung
+5.3.2026;5.3.2026;SEPA-Überweisung von;Lena Vogelsang;RF27TH7K2M0143 Salsa 10er-Karte;DE41999000107000000011;TESTDE00XXX;;;;;95;;;;;95;EUR
+4.3.2026;4.3.2026;SEPA-Überweisung von;Jonas Dreiblatt;Tanzkurs Maerz;DE57999000107000000014;TESTDE00XXX;;;;;60;;;;;60;EUR
+3.3.2026;3.3.2026;SEPA-Dauerauftrag an;Saalvermietung Morgenrot GmbH;Miete Maerz;DE90999000107000000099;TESTDE00XXX;;;;;-1.245,5;;;;-1.245,5;;EUR
+2.3.2026;2.3.2026;SEPA-Überweisung von;Mirjam Köster;;DE14999000107000000012;TESTDE00XXX;RF41TH1NZC0311;;;;95,5;;;;;95,5;EUR
+1.3.2026;1.3.2026;Kontoabrechnung;;Kontoabrechnung;;;;;;;-12,9;;;;-12,9;;EUR
+Kontostand;31.3.2026;;;1.115,9;EUR

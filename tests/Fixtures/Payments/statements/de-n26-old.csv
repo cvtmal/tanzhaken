@@ -1,0 +1,6 @@
+"Datum","Empfänger","Kontonummer","Transaktionstyp","Verwendungszweck","Kategorie","Betrag (EUR)","Betrag (Fremdwährung)","Fremdwährung","Wechselkurs"
+"2022-01-15","Lena Vogelsang","DE41999000107000000011","Gutschrift","RF27TH7K2M0143 Salsa 10er-Karte","Einkommen","95.00","","",""
+"2022-01-14","Jonas Dreiblatt","DE57999000107000000014","Gutschrift","Tanzkurs Januar","Einkommen","60.00","","",""
+"2022-01-13","Saalvermietung Morgenrot GmbH","DE90999000107000000099","Überweisung","Miete, Januar","Einkommen","-1245.50","","",""
+"2022-01-12","Muster Papeterie","","MasterCard Zahlung","","Einkommen","-9.99","","",""
+"2022-01-11","Mirjam Köster","DE14999000107000000012","Gutschrift","","Einkommen","95.00","","",""

@@ -1,0 +1,45 @@
+{# Passes added by bank payments, and payments put aside; each can be undone. Params: credited, dismissed (list<PaymentRow>). #}
+{% trans_default_domain 'payments' %}
+{% import _self as history %}
+{% macro credit(payment) %}
+    {% set names = payment.credits is empty ? [payment.payerName ?? 'review.unknown_payer'|trans({}, 'payments')] : payment.credits %}
+    <li class="payment-line">
+        <div class="payment-line__text">
+            {% for name in names %}<p class="payment-line__title">{{ name }}</p>{% endfor %}
+            <p class="payments__meta">{{ (payment.amount / 100)|format_currency(payment.currency) }} · {{ payment.bookedOn|format_date('medium', timezone: false) }}</p>
+            {% if payment.basis %}<p class="payments__meta">{{ ('credited.basis.' ~ payment.basis.value)|trans({}, 'payments') }}</p>{% endif %}
+        </div>
+        {% include 'components/_link_button.html.twig' with {label: 'credited.undo'|trans({}, 'payments'), href: path('payments_undo', {id: payment.id}), variant: 'text', size: 'pill', attr: {class: 'payments__tap', 'aria-label': 'credited.undo_label'|trans({name: names|join(', ')}, 'payments')}} only %}
+    </li>
+{% endmacro %}
+<section class="payments__history" aria-labelledby="payments-credited">
+    <h2 class="payments__heading" id="payments-credited">{{ 'credited.title'|trans }}</h2>
+    {% if credited is empty %}
+        <p class="payments__meta">{{ 'credited.none'|trans }}</p>
+    {% else %}
+        <ul class="list">{% for payment in credited|slice(0, 5) %}{{ history.credit(payment) }}{% endfor %}</ul>
+        {% if credited|length > 5 %}
+            <details class="payments-more">
+                <summary class="payments-more__toggle">{{ 'credited.more'|trans({count: credited|length - 5}) }}</summary>
+                <ul class="list">{% for payment in credited|slice(5) %}{{ history.credit(payment) }}{% endfor %}</ul>
+            </details>
+        {% endif %}
+    {% endif %}
+    {% if dismissed is not empty %}
+        <details class="payments-more">
+            <summary class="payments-more__toggle">{{ 'dismissed.title'|trans({count: dismissed|length}) }}</summary>
+            <ul class="list">
+                {% for payment in dismissed %}
+                    {% set date = payment.bookedOn|format_date('medium', timezone: false) %}
+                    <li class="payment-line">
+                        <div class="payment-line__text">
+                            <p class="payment-line__title">{{ payment.payerName ?? 'review.unknown_payer'|trans }}</p>
+                            <p class="payments__meta">{{ (payment.amount / 100)|format_currency(payment.currency) }} · {{ date }}</p>
+                        </div>
+                        {% include 'components/_link_button.html.twig' with {label: 'credited.undo'|trans, href: path('payments_undo', {id: payment.id}), variant: 'text', size: 'pill', attr: {class: 'payments__tap', 'aria-label': 'dismissed.undo_label'|trans({date: date})}} only %}
+                    </li>
+                {% endfor %}
+            </ul>
+        </details>
+    {% endif %}
+</section>

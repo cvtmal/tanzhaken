@@ -92,3 +92,29 @@ credits:
     void:
         reason:
             too_long: This reason is too long.
+payments:
+    settings:
+        lessons:
+            out_of_range: 'Enter a number of lessons between {min} and {max}.'
+        price:
+            blank: Enter the price of a pass.
+            invalid: Enter a price like 180 or 180.00, up to 5000.
+        currency:
+            blank: Choose a currency.
+            eur_only: An account outside Switzerland and Liechtenstein only takes euros. Choose EUR.
+            qr_iban: A QR-IBAN only takes francs. Choose CHF, or enter your ordinary IBAN for euros.
+        holder:
+            blank: Enter the name of the account holder.
+        iban:
+            blank: Enter your IBAN.
+            invalid: This IBAN is not right. Compare it with your bank card.
+            country: The account must be in Switzerland, Liechtenstein, Germany or Austria.
+        country:
+            blank: Choose a country.
+        address_blank: The Swiss QR-bill needs this.
+        latin: Please write this in Latin letters.
+        too_long: This is too long.
+    upload:
+        none: Choose a file first.
+        too_many: 'Choose {limit, plural, one {# file} other {# files}} at most.'
+        too_large: This file is too large. Download a shorter period from your bank and try again.

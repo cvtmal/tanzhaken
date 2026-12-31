@@ -7,6 +7,8 @@ namespace App\Dashboard\Controller;
 use App\Account\Entity\Teacher;
 use App\Credits\ReadModel\Balances;
 use App\Dashboard\ReadModel\TodaysLessons;
+use App\Payments\ReadModel\Payments;
+use App\Payments\Service\PaymentSettings;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\Response;
@@ -23,6 +25,8 @@ final class DashboardController extends AbstractController
     public function __construct(
         private readonly TodaysLessons $lessons,
         private readonly Balances $balances,
+        private readonly PaymentSettings $paymentSettings,
+        private readonly Payments $payments,
         private readonly ClockInterface $clock,
     ) {
     }
@@ -36,6 +40,8 @@ final class DashboardController extends AbstractController
         return $this->render('dashboard/index.html.twig', [
             'board' => $this->lessons->forTeacher($teacher),
             'renewals' => $this->balances->renewalNeeded($teacher),
+            // null while payments are off: the page then says nothing about them.
+            'payments_to_check' => null === $this->paymentSettings->enabledProfile($teacher) ? null : $this->payments->countToReview($teacher),
             'teacher_timezone' => $teacher->getTimezone(),
             'greeting' => self::greeting($now, $teacher->getTimezone()),
             'now' => $now,

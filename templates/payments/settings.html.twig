@@ -1,0 +1,69 @@
+{# Payment settings (payments_settings; payments_course_prices on an invalid course price). Variables: the class
+   docblock of App\Payments\Controller\PaymentSettingsController. #}
+{% extends 'layout/teacher.html.twig' %}
+{% trans_default_domain 'payments' %}
+
+{% block title %}{{ 'settings.title'|trans }} · {{ brand_name }}{% endblock %}
+
+{% block main %}
+    {% set is_on = profile and profile.isEnabled %}
+    <div class="payments-page">
+        {% include 'components/_page_header.html.twig' with {title: 'settings.title'|trans, subtitle: 'settings.intro'|trans, back_href: path('payments_index'), back_label: 'index.back'|trans} only %}
+
+        {{ form_start(form) }}
+            {{ form_errors(form) }}
+            <section class="card payments-settings">
+                <h2 class="payments__heading">{{ 'settings.pass'|trans }}</h2>
+                <div class="payments-settings__row">
+                    {{ form_row(form.price) }}
+                    {{ form_row(form.currency, {attr: {class: 'segmented'}}) }}
+                </div>
+                {{ form_row(form.lessons) }}
+            </section>
+            <section class="card payments-settings">
+                <h2 class="payments__heading">{{ 'settings.account'|trans }}</h2>
+                {{ form_row(form.iban) }}
+                {{ form_row(form.holder) }}
+            </section>
+            <section class="card payments-settings payments-settings__address">
+                <h2 class="payments__heading">{{ 'settings.address'|trans }}</h2>
+                <p class="payments__meta">{{ 'settings.address_why'|trans }}</p>
+                <div class="payments-settings__row payments-settings__row--wide-first">
+                    {{ form_row(form.street) }}
+                    {{ form_row(form.houseNumber) }}
+                </div>
+                <div class="payments-settings__row payments-settings__row--wide-last">
+                    {{ form_row(form.postalCode) }}
+                    {{ form_row(form.town) }}
+                </div>
+                {{ form_row(form.country) }}
+            </section>
+            {% include 'components/_button.html.twig' with {label: (is_on ? 'settings.submit' : 'settings.submit_on')|trans, type: 'submit', size: 'lg', full_width: true} only %}
+        {{ form_end(form) }}
+
+        {% if prices_form %}
+            {% set own = prices_form.courses.children|filter(c => c.price.vars.value or c.lessons.vars.value or c.price.vars.errors|length or c.lessons.vars.errors|length) %}
+            <details class="card payments-settings payments-more"{{ own is not empty ? ' open' }}>
+                <summary class="payments-more__toggle">{{ 'settings.courses.title'|trans }}</summary>
+                <p class="payments__meta">{{ 'settings.courses.intro'|trans }}</p>
+                {{ form_start(prices_form) }}
+                    {{ form_errors(prices_form) }}
+                    {% for course in prices_form.courses %}
+                        <fieldset class="course-price">
+                            <legend class="course-price__name">{{ course.vars.data.courseName }}</legend>
+                            <div class="payments-settings__row">
+                                {{ form_row(course.price) }}
+                                {{ form_row(course.lessons) }}
+                            </div>
+                        </fieldset>
+                    {% endfor %}
+                    {% include 'components/_button.html.twig' with {label: 'settings.courses.submit'|trans, type: 'submit', variant: 'secondary', full_width: true} only %}
+                {{ form_end(prices_form) }}
+            </details>
+        {% endif %}
+
+        {% if is_on %}
+            {% include 'components/_link_button.html.twig' with {label: 'settings.off.link'|trans, href: path('payments_switch_off'), variant: 'text', full_width: true} only %}
+        {% endif %}
+    </div>
+{% endblock %}

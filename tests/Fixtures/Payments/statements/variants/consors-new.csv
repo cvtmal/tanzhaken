@@ -1,0 +1,4 @@
+Umsatzübersicht;;
+Buchung;Valuta;Sender / Empfänger;IBAN / Konto-Nr.;BIC / BLZ;Buchungstext;Verwendungszweck;Kategorie;Stichwörter;Umsatz geteilt;Betrag in EUR
+05.01.2026;05.01.2026;Anna;DE41999000107000000011;X;Gutschrift;Salsa;;;;150,00
+04.01.2026;04.01.2026;Shop;;;Lastschrift;x;;;;-20,00

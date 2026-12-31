@@ -65,6 +65,7 @@ final class PrivacyPageTest extends WebTestCase
             'Lessons',
             'Enrollments',
             'Passes and credits',
+            'Payments',
             'Attendance',
             'Change log',
             'Check-in and reset links',

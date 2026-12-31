@@ -1,0 +1,17 @@
+Buchungsdatum;Valutadatum;Auftragsart;Text;Belastungsbetrag (CHF);Gutschriftsbetrag (CHF);Saldo (CHF)
+21.10.2025;21.10.2025;Zahlungseingang;"Lena Vogelsang
+Lindenweg 4
+3999 Musterlingen
+RF27TH7K2M0143 Salsa Abo";;280.00;4214.50
+20.10.2025;20.10.2025;Zahlungseingang;"Mirjam Tschudin
+Seegasse 9
+3999 Musterlingen
+Pers. Ref.: 21 00000 00000 00885 00000 02079";;280.00;3934.50
+20.10.2025;20.10.2025;Zahlungsauftrag;"Saalvermietung Morgenrot GmbH
+Saalplatz 1
+3999 Musterlingen
+Miete Oktober";1245.50;;3654.50
+18.10.2025;18.10.2025;Zahlungseingang;"Jonas Abplanalp
+Dorfstrasse 1
+3999 Musterlingen
+Tanzkurs";;180.00;4900.00

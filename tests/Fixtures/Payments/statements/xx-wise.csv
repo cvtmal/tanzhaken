@@ -1,0 +1,5 @@
+"TransferWise ID",Date,"Date Time",Amount,Currency,Description,"Payment Reference","Running Balance","Exchange From","Exchange To","Exchange Rate","Payer Name","Payee Name","Payee Account Number",Merchant,"Card Last Four Digits","Card Holder Full Name",Attachment,"Total fees","Exchange To Amount","Transaction Type","Transaction Details Type"
+TRANSFER-100000000,15-01-2026,"15-01-2026 09:30:00.000",95.00,EUR,"Received money from Lena Vogelsang with reference RF27TH7K2M0143 Salsa","RF27TH7K2M0143 Salsa",3000.00,,,,"Lena Vogelsang","",,,,,,0.00,,CREDIT,DEPOSIT
+TRANSFER-100000001,14-01-2026,"14-01-2026 09:30:01.000",60.00,EUR,"Received money from Jonas Dreiblatt with reference","",2905.00,,,,"Jonas Dreiblatt","",,,,,,0.00,,CREDIT,DEPOSIT
+TRANSFER-100000002,13-01-2026,"13-01-2026 09:30:02.000",-1245.50,EUR,"Sent money to Saalvermietung Morgenrot GmbH","Miete",2845.00,,,,"","Saalvermietung Morgenrot GmbH",DE90999000107000000099,,,,,0.00,,DEBIT,TRANSFER
+CARD-100000003,12-01-2026,"12-01-2026 09:30:03.000",-9.99,EUR,"Card transaction of 9.99 EUR issued by Muster Papeterie","",4090.50,,,,"","",,Muster Papeterie,,,,0.00,,DEBIT,CARD

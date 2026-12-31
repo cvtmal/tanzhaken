@@ -7,6 +7,10 @@ namespace App\Tests\Integration\Account;
 use App\Account\Entity\PasswordResetRequest;
 use App\Account\Entity\Teacher;
 use App\Account\Service\AccountDeletion;
+use App\Payments\Entity\BankPayment;
+use App\Payments\Entity\CoursePassPrice;
+use App\Payments\Entity\ReviewReason;
+use App\Payments\Entity\StatementImport;
 use App\Tests\Factory\AttendanceFactory;
 use App\Tests\Factory\AuditEventFactory;
 use App\Tests\Factory\CheckInWindowFactory;
@@ -14,6 +18,8 @@ use App\Tests\Factory\CourseFactory;
 use App\Tests\Factory\CreditGrantFactory;
 use App\Tests\Factory\EnrollmentFactory;
 use App\Tests\Factory\LessonSessionFactory;
+use App\Tests\Factory\PassRequestFactory;
+use App\Tests\Factory\PaymentProfileFactory;
 use App\Tests\Factory\StudentFactory;
 use App\Tests\Factory\TeacherFactory;
 use App\Tests\Integration\DbalRows;
@@ -24,7 +30,7 @@ use Symfony\Component\Uid\Uuid;
 use Zenstruck\Foundry\Attribute\ResetDatabase;
 
 /**
- * ACC-6 / #18 Done-when: AccountDeletion removes every row of the teacher in all ten tables and
+ * ACC-6 / #18 Done-when: AccountDeletion removes every row of the teacher in all fifteen tables and
  * leaves another teacher's rows untouched. A new teacher-owned table belongs in TABLES and graph().
  */
 #[ResetDatabase]
@@ -35,6 +41,7 @@ final class AccountDeletionTest extends KernelTestCase
     private const TABLES = [
         'teacher', 'audit_event', 'student', 'course', 'enrollment', 'lesson_session',
         'credit_grant', 'attendance', 'check_in_window', 'password_reset_request',
+        'payment_profile', 'course_pass_price', 'pass_request', 'statement_import', 'bank_payment',
     ];
 
     public function test_it_removes_every_row_of_the_teacher_and_nothing_else(): void
@@ -87,6 +94,14 @@ final class AccountDeletionTest extends KernelTestCase
         $em = self::getContainer()->get(EntityManagerInterface::class);
         self::assertInstanceOf(EntityManagerInterface::class, $em);
         $em->persist($reset);
+        $profile = PaymentProfileFactory::createOne(['teacher' => $teacher]);
+        $request = PassRequestFactory::createOne(['enrollment' => $enrollment]);
+        $em->persist($price = new CoursePassPrice($course, 5, 9000));
+        $em->persist($import = new StatementImport($teacher, 'camt.053', $now));
+        $em->persist($payment = new BankPayment($import, $now, 18000, 'CHF', 'Anna Muster', null, 'Abo', null, str_repeat($hashChar, 64), 1));
+        $payment->review(ReviewReason::NoReference, $enrollment);
+        $em->flush();
+        $request->pay($payment, $grant, $now);
         $em->flush();
 
         return array_map(static fn (Uuid $id): string => $id->toRfc4122(), [
@@ -100,6 +115,11 @@ final class AccountDeletionTest extends KernelTestCase
             'attendance' => $attendance->getId(),
             'check_in_window' => $window->getId(),
             'password_reset_request' => $reset->getId(),
+            'payment_profile' => $profile->getId(),
+            'course_pass_price' => $price->getId(),
+            'pass_request' => $request->getId(),
+            'statement_import' => $import->getId(),
+            'bank_payment' => $payment->getId(),
         ]);
     }
 

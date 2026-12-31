@@ -1,0 +1,8 @@
+Date from:;="01.01.2026"
+Account:;="CH2908999100200300401"
+Currency:;="CHF"
+
+Date;Type of transaction;Notification text;Credit in CHF;Debit in CHF;Tag;Category
+
+05.01.2026;Booking entry;"CREDIT";150;;;
+04.01.2026;Booking entry;"PURCHASE";;-20;;

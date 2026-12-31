@@ -1,0 +1,3 @@
+Data;Data valuta;Numero di ordine;Tipo di ordine;Testo di contabilizzazione;Addebiti (CHF);Accrediti (CHF);Saldo (CHF)
+05.01.2026;05.01.2026;1;Accredito;Anna;;1’150.00;2’130.00
+04.01.2026;04.01.2026;2;Addebito;Shop;20.00;;980.00

@@ -1,0 +1,2352 @@
+{
+    "ch-postfinance.csv": {
+        "format": "CSV (PostFinance)",
+        "account": "CH2908999100200300401",
+        "lines": [
+            {
+                "date": "2026-01-15",
+                "amount": 28000,
+                "currency": "CHF",
+                "name": "LENA VOGELSANG",
+                "iban": "CH7308999700000000011",
+                "remittance": "RF27TH7K2M0143 SALSA ABO 10",
+                "reference": "RF27TH7K2M0143"
+            },
+            {
+                "date": "2026-01-14",
+                "amount": 18000,
+                "currency": "CHF",
+                "name": "ABPLANALP, JONAS",
+                "remittance": "TANZKURS JANUAR"
+            },
+            {
+                "date": "2026-01-13",
+                "amount": -124550,
+                "currency": "CHF"
+            },
+            {
+                "date": "2026-01-12",
+                "amount": 28000,
+                "currency": "CHF",
+                "name": "MIRJAM TSCHUDIN",
+                "iban": "CH4608999700000000012",
+                "remittance": "RF61 TH4D 9P01 43",
+                "reference": "RF61TH4D9P0143"
+            },
+            {
+                "date": "2026-01-10",
+                "amount": -500,
+                "currency": "CHF"
+            },
+            {
+                "date": "2026-01-09",
+                "amount": 28000,
+                "currency": "CHF",
+                "name": "FELIX OBERHOLZER",
+                "iban": "CH1908999700000000013"
+            }
+        ]
+    },
+    "ch-postfinance-valuta-saldo.csv": {
+        "format": "CSV (PostFinance)",
+        "account": "CH2908999100200300401",
+        "lines": [
+            {
+                "date": "2026-01-15",
+                "amount": 28000,
+                "currency": "CHF",
+                "name": "LENA VOGELSANG",
+                "iban": "CH7308999700000000011",
+                "remittance": "RF27TH7K2M0143 SALSA ABO 10",
+                "reference": "RF27TH7K2M0143"
+            },
+            {
+                "date": "2026-01-14",
+                "amount": 18000,
+                "currency": "CHF",
+                "name": "ABPLANALP, JONAS",
+                "remittance": "TANZKURS JANUAR"
+            },
+            {
+                "date": "2026-01-13",
+                "amount": -124550,
+                "currency": "CHF"
+            },
+            {
+                "date": "2026-01-09",
+                "amount": 28000,
+                "currency": "CHF",
+                "name": "FELIX OBERHOLZER",
+                "iban": "CH1908999700000000013"
+            }
+        ]
+    },
+    "ch-postfinance-fr.csv": {
+        "format": "CSV (PostFinance)",
+        "account": "CH2908999100200300401",
+        "lines": [
+            {
+                "date": "2026-02-03",
+                "amount": 28000,
+                "currency": "CHF",
+                "name": "CLAIRE DUBOSSON",
+                "iban": "CH9408999700000000021",
+                "remittance": "RF74THB3XW0207 COURS DE SALSA",
+                "reference": "RF74THB3XW0207"
+            },
+            {
+                "date": "2026-02-02",
+                "amount": 14000,
+                "currency": "CHF",
+                "name": "YANN PERROUD",
+                "iban": "CH6708999700000000022",
+                "remittance": "COURS FEVRIER"
+            },
+            {
+                "date": "2026-02-02",
+                "amount": -15050,
+                "currency": "CHF"
+            },
+            {
+                "date": "2026-02-01",
+                "amount": -500,
+                "currency": "CHF"
+            }
+        ]
+    },
+    "ch-ubs.csv": {
+        "format": "CSV (UBS)",
+        "account": "CH6908999299001000401",
+        "lines": [
+            {
+                "date": "2026-01-16",
+                "amount": 28000,
+                "currency": "CHF",
+                "name": "Lena Vogelsang",
+                "iban": "CH7308999700000000011",
+                "remittance": "RF27TH7K2M0143 Salsa Abo",
+                "reference": "RF27TH7K2M0143"
+            },
+            {
+                "date": "2026-01-16",
+                "amount": 28000,
+                "currency": "CHF",
+                "reference": "210000000000007143000001438"
+            },
+            {
+                "date": "2026-01-16",
+                "amount": 32000,
+                "currency": "CHF",
+                "reference": "210000000000004491000001435"
+            },
+            {
+                "date": "2026-01-15",
+                "amount": 18000,
+                "currency": "CHF",
+                "name": "Jonas Abplanalp",
+                "iban": "CH8908999700000000014",
+                "remittance": "Tanzkurs Januar"
+            },
+            {
+                "date": "2026-01-14",
+                "amount": -124550,
+                "currency": "CHF",
+                "name": "Saalvermietung Morgenrot GmbH",
+                "iban": "CH2508999700000000099",
+                "remittance": "Miete Januar"
+            }
+        ]
+    },
+    "ch-ubs-old.csv": {
+        "format": "CSV (UBS)",
+        "account": "CH6908999299001000401",
+        "lines": [
+            {
+                "date": "2021-01-15",
+                "amount": 28000,
+                "currency": "CHF",
+                "name": "LENA VOGELSANG",
+                "remittance": "RF27TH7K2M0143",
+                "reference": "RF27TH7K2M0143"
+            },
+            {
+                "date": "2021-01-14",
+                "amount": 112000,
+                "currency": "CHF",
+                "name": "TANZGRUPPE MUSTER",
+                "remittance": "PAUSCHALE JANUAR"
+            },
+            {
+                "date": "2021-01-13",
+                "amount": -124550,
+                "currency": "CHF",
+                "name": "SAALVERMIETUNG MORGENROT GMBH",
+                "remittance": "MIETE"
+            },
+            {
+                "date": "2021-01-12",
+                "amount": -350,
+                "currency": "CHF"
+            }
+        ]
+    },
+    "ch-zkb.csv": {
+        "format": "CSV (ZKB)",
+        "account": null,
+        "lines": [
+            {
+                "date": "2026-02-11",
+                "amount": 28000,
+                "currency": "CHF",
+                "name": "Lena Vogelsang, Musterlingen",
+                "remittance": "RF27TH7K2M0143 Salsa Abo",
+                "reference": "RF27TH7K2M0143"
+            },
+            {
+                "date": "2026-02-10",
+                "amount": -30000,
+                "currency": "CHF",
+                "name": "Druckerei Beispiel AG"
+            },
+            {
+                "date": "2026-02-10",
+                "amount": -20000,
+                "currency": "CHF",
+                "name": "Verein Tanzboden"
+            },
+            {
+                "date": "2026-02-10",
+                "amount": 24000,
+                "currency": "CHF",
+                "name": "Jonas Abplanalp, Musterlingen",
+                "remittance": "Tanzkurs"
+            },
+            {
+                "date": "2026-02-09",
+                "amount": -4550,
+                "currency": "CHF"
+            },
+            {
+                "date": "2026-02-09",
+                "amount": 120000,
+                "currency": "CHF",
+                "name": "Tanzgruppe Muster, Musterlingen",
+                "remittance": "RF77 TH8Q RT02 07",
+                "reference": "RF77TH8QRT0207"
+            }
+        ]
+    },
+    "ch-zkb-old.csv": {
+        "format": "CSV (ZKB)",
+        "account": null,
+        "lines": [
+            {
+                "date": "2020-02-11",
+                "amount": 28000,
+                "currency": "CHF",
+                "name": "LENA VOGELSANG",
+                "remittance": "RF27TH7K2M0143",
+                "reference": "RF27TH7K2M0143"
+            },
+            {
+                "date": "2020-02-10",
+                "amount": 135000,
+                "currency": "CHF",
+                "name": "TANZGRUPPE MUSTER",
+                "remittance": "PAUSCHALE"
+            },
+            {
+                "date": "2020-02-09",
+                "amount": -124550,
+                "currency": "CHF",
+                "name": "SAALVERMIETUNG MORGENROT GMBH",
+                "remittance": "MIETE FEBRUAR"
+            },
+            {
+                "date": "2020-02-08",
+                "amount": -2000,
+                "currency": "CHF"
+            }
+        ]
+    },
+    "ch-raiffeisen.csv": {
+        "format": "CSV (Raiffeisen)",
+        "account": "CH4508999100200300501",
+        "lines": [
+            {
+                "date": "2026-03-26",
+                "amount": 28000,
+                "currency": "CHF",
+                "name": "Lena Vogelsang",
+                "remittance": "RF27TH7K2M0143 Salsa Abo",
+                "reference": "RF27TH7K2M0143"
+            },
+            {
+                "date": "2026-03-27",
+                "amount": -124550,
+                "currency": "CHF",
+                "name": "Saalvermietung Morgenrot GmbH",
+                "remittance": "Miete"
+            },
+            {
+                "date": "2026-03-28",
+                "amount": 18050,
+                "currency": "CHF",
+                "name": "Jonas Abplanalp",
+                "remittance": "Tanzkurs Maerz"
+            },
+            {
+                "date": "2026-03-30",
+                "amount": 28000,
+                "currency": "CHF",
+                "name": "Mirjam Tschudin",
+                "remittance": "RF61 TH4D 9P01 43",
+                "reference": "RF61TH4D9P0143"
+            },
+            {
+                "date": "2026-03-31",
+                "amount": -950,
+                "currency": "CHF"
+            }
+        ]
+    },
+    "ch-raiffeisen-details.csv": {
+        "format": "CSV (Raiffeisen)",
+        "account": "CH4508999100200300501",
+        "lines": [
+            {
+                "date": "2026-03-26",
+                "amount": 28000,
+                "currency": "CHF",
+                "name": "Lena Vogelsang",
+                "remittance": "RF27TH7K2M0143 Salsa Abo",
+                "reference": "RF27TH7K2M0143"
+            },
+            {
+                "date": "2026-03-27",
+                "amount": -124550,
+                "currency": "CHF",
+                "name": "Saalvermietung Morgenrot GmbH",
+                "remittance": "Miete"
+            },
+            {
+                "date": "2026-03-28",
+                "amount": 18050,
+                "currency": "CHF",
+                "name": "Jonas Abplanalp",
+                "remittance": "Tanzkurs Maerz"
+            },
+            {
+                "date": "2026-03-30",
+                "amount": 28000,
+                "currency": "CHF",
+                "name": "Mirjam Tschudin",
+                "remittance": "RF61 TH4D 9P01 43",
+                "reference": "RF61TH4D9P0143"
+            },
+            {
+                "date": "2026-03-31",
+                "amount": -950,
+                "currency": "CHF"
+            }
+        ]
+    },
+    "ch-migrosbank.csv": {
+        "format": "CSV (Migros Bank)",
+        "account": "CH6108999100200300601",
+        "lines": [
+            {
+                "date": "2026-02-20",
+                "amount": 28000,
+                "currency": "CHF",
+                "name": "Lena Vogelsang",
+                "iban": "CH7308999700000000011",
+                "remittance": "RF27TH7K2M0143",
+                "reference": "RF27TH7K2M0143"
+            },
+            {
+                "date": "2026-02-20",
+                "amount": 28000,
+                "currency": "CHF",
+                "name": "Mirjam Tschudin",
+                "iban": "CH4608999700000000012",
+                "reference": "210000000000002036000002079"
+            },
+            {
+                "date": "2026-02-23",
+                "amount": -124550,
+                "currency": "CHF",
+                "name": "Saalvermietung Morgenrot GmbH",
+                "iban": "CH2508999700000000099",
+                "remittance": "Miete Februar"
+            },
+            {
+                "date": "2026-02-24",
+                "amount": 18000,
+                "currency": "CHF",
+                "name": "Jonas Abplanalp",
+                "iban": "CH8908999700000000014",
+                "remittance": "Tanzkurs Februar"
+            },
+            {
+                "date": "2026-02-25",
+                "amount": -500,
+                "currency": "CHF"
+            }
+        ]
+    },
+    "ch-migrosbank-old.csv": {
+        "format": "CSV",
+        "account": null,
+        "lines": [
+            {
+                "date": "2023-09-01",
+                "amount": 28000,
+                "currency": "CHF",
+                "name": "Lena Vogelsang"
+            },
+            {
+                "date": "2023-09-01",
+                "amount": -124550,
+                "currency": "CHF",
+                "name": "Saalvermietung Morgenrot GmbH"
+            },
+            {
+                "date": "2023-08-30",
+                "amount": 18000,
+                "currency": "CHF",
+                "name": "Jonas Abplanalp"
+            },
+            {
+                "date": "2023-08-29",
+                "amount": 28000,
+                "currency": "CHF",
+                "name": "Mirjam Tschudin",
+                "remittance": "RF61TH4D9P0143",
+                "reference": "RF61TH4D9P0143"
+            }
+        ]
+    },
+    "ch-valiant.csv": {
+        "format": "CSV",
+        "account": null,
+        "lines": [
+            {
+                "date": "2023-09-01",
+                "amount": 28000,
+                "currency": "CHF",
+                "name": "Lena Vogelsang"
+            },
+            {
+                "date": "2023-09-01",
+                "amount": -124550,
+                "currency": "CHF",
+                "name": "Saalvermietung Morgenrot GmbH"
+            },
+            {
+                "date": "2023-08-30",
+                "amount": 18000,
+                "currency": "CHF",
+                "name": "Jonas Abplanalp"
+            },
+            {
+                "date": "2023-08-29",
+                "amount": 28000,
+                "currency": "CHF",
+                "name": "Mirjam Tschudin",
+                "remittance": "RF61TH4D9P0143",
+                "reference": "RF61TH4D9P0143"
+            }
+        ]
+    },
+    "ch-valiant-fr.csv": {
+        "format": "CSV",
+        "account": null,
+        "lines": [
+            {
+                "date": "2024-01-31",
+                "amount": -269920,
+                "currency": "CHF"
+            },
+            {
+                "date": "2024-01-30",
+                "amount": 28000,
+                "currency": "CHF"
+            },
+            {
+                "date": "2024-01-30",
+                "amount": -5500,
+                "currency": "CHF"
+            },
+            {
+                "date": "2024-01-29",
+                "amount": 28000,
+                "currency": "CHF",
+                "remittance": "RF74THB3XW0207",
+                "reference": "RF74THB3XW0207"
+            }
+        ]
+    },
+    "ch-bcv.csv": {
+        "format": "CSV",
+        "account": "CH7708999100200300701",
+        "lines": [
+            {
+                "date": "2026-01-30",
+                "amount": 28000,
+                "currency": "CHF",
+                "remittance": "RF74THB3XW0207",
+                "reference": "RF74THB3XW0207"
+            },
+            {
+                "date": "2026-01-29",
+                "amount": -135000,
+                "currency": "CHF"
+            },
+            {
+                "date": "2026-01-28",
+                "amount": 425000,
+                "currency": "CHF"
+            },
+            {
+                "date": "2026-01-27",
+                "amount": -9600,
+                "currency": "CHF"
+            }
+        ]
+    },
+    "ch-cler-bkb.csv": {
+        "format": "CSV (Bank Cler / BKB)",
+        "account": null,
+        "lines": [
+            {
+                "date": "2025-10-21",
+                "amount": 28000,
+                "currency": "CHF",
+                "name": "Lena Vogelsang",
+                "remittance": "RF27TH7K2M0143 Salsa Abo",
+                "reference": "RF27TH7K2M0143"
+            },
+            {
+                "date": "2025-10-20",
+                "amount": 28000,
+                "currency": "CHF",
+                "name": "Mirjam Tschudin",
+                "reference": "210000000000008850000002079"
+            },
+            {
+                "date": "2025-10-20",
+                "amount": -124550,
+                "currency": "CHF",
+                "name": "Saalvermietung Morgenrot GmbH",
+                "remittance": "Miete Oktober"
+            },
+            {
+                "date": "2025-10-18",
+                "amount": 18000,
+                "currency": "CHF",
+                "name": "Jonas Abplanalp",
+                "remittance": "Tanzkurs"
+            }
+        ]
+    },
+    "ch-bekb.csv": {
+        "format": "CSV (BEKB)",
+        "account": null,
+        "lines": [
+            {
+                "date": "2026-02-20",
+                "amount": 28000,
+                "currency": "CHF",
+                "name": "Lena Vogelsang",
+                "iban": "CH7308999700000000011",
+                "remittance": "RF27TH7K2M0143",
+                "reference": "RF27TH7K2M0143"
+            },
+            {
+                "date": "2026-02-19",
+                "amount": -124550,
+                "currency": "CHF",
+                "name": "Saalvermietung Morgenrot GmbH",
+                "remittance": "Miete"
+            },
+            {
+                "date": "2026-02-18",
+                "amount": 18000,
+                "currency": "CHF",
+                "name": "Jonas Abplanalp",
+                "iban": "CH8908999700000000014",
+                "remittance": "Tanzkurs Februar"
+            },
+            {
+                "date": "2026-02-17",
+                "amount": -5330,
+                "currency": "CHF",
+                "name": "Muster Papeterie"
+            }
+        ]
+    },
+    "ch-neon.csv": {
+        "format": "CSV (Neon)",
+        "account": null,
+        "lines": [
+            {
+                "date": "2026-01-15",
+                "amount": 28000,
+                "currency": "CHF",
+                "name": "Lena Vogelsang",
+                "remittance": "RF27TH7K2M0143 Salsa Abo",
+                "reference": "RF27TH7K2M0143"
+            },
+            {
+                "date": "2026-01-14",
+                "amount": 18000,
+                "currency": "CHF",
+                "name": "Jonas Abplanalp",
+                "remittance": "Tanzkurs Januar"
+            },
+            {
+                "date": "2026-01-13",
+                "amount": -124550,
+                "currency": "CHF",
+                "name": "Saalvermietung Morgenrot GmbH",
+                "remittance": "Miete"
+            },
+            {
+                "date": "2026-01-12",
+                "amount": 28000,
+                "currency": "CHF",
+                "name": "Mirjam Tschudin"
+            },
+            {
+                "date": "2026-01-10",
+                "amount": -5000,
+                "currency": "CHF",
+                "name": "Muster Papeterie"
+            }
+        ]
+    },
+    "ch-yuh.csv": {
+        "format": "CSV (Yuh)",
+        "account": null,
+        "lines": [
+            {
+                "date": "2026-02-04",
+                "amount": 28000,
+                "currency": "CHF",
+                "name": "LENA VOGELSANG"
+            },
+            {
+                "date": "2026-02-05",
+                "amount": -1250,
+                "currency": "CHF",
+                "name": "Muster Papeterie"
+            },
+            {
+                "date": "2026-02-06",
+                "amount": 18000,
+                "currency": "CHF",
+                "name": "JONAS ABPLANALP"
+            },
+            {
+                "date": "2026-02-07",
+                "amount": 28000,
+                "currency": "CHF",
+                "name": "MIRJAM TSCHUDIN",
+                "remittance": "RF61TH4D9P0143",
+                "reference": "RF61TH4D9P0143"
+            },
+            {
+                "date": "2026-02-08",
+                "amount": -100000,
+                "currency": "CHF",
+                "name": "SAALVERMIETUNG MORGENROT GMBH"
+            }
+        ]
+    },
+    "ch-creditsuisse-old.csv": {
+        "format": "CSV (Credit Suisse)",
+        "account": "CH9308999100200300801",
+        "lines": [
+            {
+                "date": "2023-09-05",
+                "amount": 28000,
+                "currency": "CHF",
+                "remittance": "RF27TH7K2M0143",
+                "reference": "RF27TH7K2M0143"
+            },
+            {
+                "date": "2023-09-04",
+                "amount": -124550,
+                "currency": "CHF",
+                "remittance": "Miete September"
+            },
+            {
+                "date": "2023-09-04",
+                "amount": 18000,
+                "currency": "CHF",
+                "remittance": "Tanzkurs"
+            },
+            {
+                "date": "2023-09-01",
+                "amount": -4995,
+                "currency": "CHF"
+            }
+        ]
+    },
+    "de-sparkasse-camt.csv": {
+        "format": "CSV (Sparkasse)",
+        "account": "DE79999000101000200030",
+        "lines": [
+            {
+                "date": "2026-01-15",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Lena Vogelsang",
+                "iban": "DE41999000107000000011",
+                "remittance": "RF27TH7K2M0143 Salsa 10er-Karte",
+                "reference": "RF27TH7K2M0143"
+            },
+            {
+                "date": "2026-01-14",
+                "amount": 6000,
+                "currency": "EUR",
+                "name": "Jonas Dreiblatt",
+                "iban": "DE57999000107000000014",
+                "remittance": "Tanzkurs Januar"
+            },
+            {
+                "date": "2026-01-13",
+                "amount": -124550,
+                "currency": "EUR",
+                "name": "Saalvermietung Morgenrot GmbH",
+                "iban": "DE90999000107000000099",
+                "remittance": "Miete Januar"
+            },
+            {
+                "date": "2026-01-12",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Mirjam Köster",
+                "iban": "DE14999000107000000012",
+                "reference": "RF41TH1NZC0311"
+            },
+            {
+                "date": "2026-01-10",
+                "amount": -495,
+                "currency": "EUR",
+                "remittance": "Entgeltabrechnung"
+            }
+        ]
+    },
+    "de-sparkasse-mt940.csv": {
+        "format": "CSV (Sparkasse)",
+        "account": null,
+        "lines": [
+            {
+                "date": "2026-01-15",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Lena Vogelsang",
+                "iban": "DE41999000107000000011",
+                "remittance": "RF27TH7K2M0143 Salsa 10er-Karte",
+                "reference": "RF27TH7K2M0143"
+            },
+            {
+                "date": "2026-01-14",
+                "amount": 6000,
+                "currency": "EUR",
+                "name": "Jonas Dreiblatt",
+                "iban": "DE57999000107000000014",
+                "remittance": "Tanzkurs Januar"
+            },
+            {
+                "date": "2026-01-13",
+                "amount": -124550,
+                "currency": "EUR",
+                "name": "Saalvermietung Morgenrot GmbH",
+                "iban": "DE90999000107000000099",
+                "remittance": "Miete Januar"
+            },
+            {
+                "date": "2026-01-12",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Mirjam Köster",
+                "iban": "DE14999000107000000012",
+                "reference": "RF41TH1NZC0311"
+            },
+            {
+                "date": "2026-01-10",
+                "amount": -495,
+                "currency": "EUR",
+                "remittance": "Entgeltabrechnung"
+            }
+        ]
+    },
+    "de-volksbank.csv": {
+        "format": "CSV (Volksbank Raiffeisenbank)",
+        "account": "DE79999000101000200030",
+        "lines": [
+            {
+                "date": "2026-01-15",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Lena Vogelsang",
+                "iban": "DE41999000107000000011",
+                "remittance": "RF27TH7K2M0143 Salsa 10er-Karte",
+                "reference": "RF27TH7K2M0143"
+            },
+            {
+                "date": "2026-01-14",
+                "amount": 6000,
+                "currency": "EUR",
+                "name": "Jonas Dreiblatt",
+                "iban": "DE57999000107000000014",
+                "remittance": "Tanzkurs Januar"
+            },
+            {
+                "date": "2026-01-13",
+                "amount": -124550,
+                "currency": "EUR",
+                "name": "Saalvermietung Morgenrot GmbH",
+                "iban": "DE90999000107000000099",
+                "remittance": "Miete Januar"
+            },
+            {
+                "date": "2026-01-12",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Mirjam Köster",
+                "iban": "DE14999000107000000012",
+                "remittance": "RF61 TH4D 9P01 43 Bachata",
+                "reference": "RF61TH4D9P0143"
+            },
+            {
+                "date": "2026-01-10",
+                "amount": -1920,
+                "currency": "EUR",
+                "remittance": "Abschluss per 31.12.2025"
+            }
+        ]
+    },
+    "de-volksbank-old.csv": {
+        "format": "CSV (Volksbank)",
+        "account": null,
+        "lines": [
+            {
+                "date": "2020-06-24",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "LENA VOGELSANG",
+                "iban": "DE41999000107000000011",
+                "remittance": "RF27TH7K2M0143 SALSA 10ER-KARTE",
+                "reference": "RF27TH7K2M0143"
+            },
+            {
+                "date": "2020-06-23",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "MIRJAM KOESTER",
+                "iban": "DE14999000107000000012",
+                "remittance": "BACHATA KURS JUNI RF61TH4D9P0143",
+                "reference": "RF61TH4D9P0143"
+            },
+            {
+                "date": "2020-06-22",
+                "amount": 6000,
+                "currency": "EUR",
+                "name": "JONAS DREIBLATT",
+                "iban": "DE57999000107000000014",
+                "remittance": "TANZKURS"
+            },
+            {
+                "date": "2020-06-19",
+                "amount": -124550,
+                "currency": "EUR",
+                "name": "SAALVERMIETUNG MORGENROT GMBH",
+                "iban": "DE90999000107000000099",
+                "remittance": "MIETE JUNI"
+            }
+        ]
+    },
+    "de-gls-old.csv": {
+        "format": "CSV (GLS)",
+        "account": null,
+        "lines": [
+            {
+                "date": "2017-10-10",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Lena Vogelsang",
+                "remittance": "Salsa Zehnerkarte Okt RF27TH7K2M0143",
+                "reference": "RF27TH7K2M0143"
+            },
+            {
+                "date": "2017-10-10",
+                "amount": -9876,
+                "currency": "EUR",
+                "name": "Beispiel Mobilfunk AG",
+                "remittance": "B4658645 Rechnung"
+            },
+            {
+                "date": "2017-10-09",
+                "amount": 6000,
+                "currency": "EUR",
+                "name": "Jonas Dreiblatt",
+                "remittance": "Tanzkurs"
+            },
+            {
+                "date": "2017-10-06",
+                "amount": -124550,
+                "currency": "EUR",
+                "name": "Saalvermietung Morgenrot GmbH",
+                "remittance": "Miete Oktober"
+            }
+        ]
+    },
+    "de-dkb.csv": {
+        "format": "CSV (DKB)",
+        "account": "DE79999000101000200030",
+        "lines": [
+            {
+                "date": "2026-04-28",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Lena Vogelsang",
+                "iban": "DE41999000107000000011",
+                "remittance": "RF27TH7K2M0143 Salsa 10er-Karte",
+                "reference": "RF27TH7K2M0143"
+            },
+            {
+                "date": "2026-04-27",
+                "amount": 6000,
+                "currency": "EUR",
+                "name": "Jonas Dreiblatt",
+                "iban": "DE57999000107000000014",
+                "remittance": "Tanzkurs April"
+            },
+            {
+                "date": "2026-04-25",
+                "amount": -124550,
+                "currency": "EUR",
+                "name": "Saalvermietung Morgenrot GmbH",
+                "iban": "DE90999000107000000099",
+                "remittance": "Miete April"
+            },
+            {
+                "date": "2026-04-24",
+                "amount": -1518,
+                "currency": "EUR",
+                "name": "Muster Papeterie",
+                "iban": "DE20999000107000000098",
+                "remittance": "VISA Debitkartenumsatz"
+            },
+            {
+                "date": "2026-04-23",
+                "amount": 95000,
+                "currency": "EUR",
+                "name": "Tanzgruppe Beispiel e.V.",
+                "iban": "DE30999000107000000015",
+                "remittance": "RF74 THM5 VA03 11 Gruppe",
+                "reference": "RF74THM5VA0311"
+            }
+        ]
+    },
+    "de-dkb-old.csv": {
+        "format": "CSV (DKB (old export))",
+        "account": "DE79999000101000200030",
+        "lines": [
+            {
+                "date": "2022-04-28",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Lena Vogelsang",
+                "iban": "DE41999000107000000011",
+                "remittance": "RF27TH7K2M0143 Salsa 10er-Karte",
+                "reference": "RF27TH7K2M0143"
+            },
+            {
+                "date": "2022-04-27",
+                "amount": 6000,
+                "currency": "EUR",
+                "name": "Jonas Dreiblatt",
+                "iban": "DE57999000107000000014",
+                "remittance": "Tanzkurs April"
+            },
+            {
+                "date": "2022-04-25",
+                "amount": -124550,
+                "currency": "EUR",
+                "name": "Saalvermietung Morgenrot GmbH",
+                "iban": "DE90999000107000000099",
+                "remittance": "Miete April"
+            },
+            {
+                "date": "2022-04-23",
+                "amount": 95000,
+                "currency": "EUR",
+                "name": "Tanzgruppe Beispiel e.V.",
+                "iban": "DE30999000107000000015",
+                "remittance": "RF74 THM5 VA03 11 Gruppe",
+                "reference": "RF74THM5VA0311"
+            }
+        ]
+    },
+    "de-ing.csv": {
+        "format": "CSV (ING)",
+        "account": "DE79999000101000200030",
+        "lines": [
+            {
+                "date": "2026-01-15",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Lena Vogelsang",
+                "remittance": "RF27TH7K2M0143 Salsa 10er-Karte",
+                "reference": "RF27TH7K2M0143"
+            },
+            {
+                "date": "2026-01-14",
+                "amount": 6000,
+                "currency": "EUR",
+                "name": "Jonas Dreiblatt",
+                "remittance": "Tanzkurs Januar"
+            },
+            {
+                "date": "2026-01-13",
+                "amount": -124550,
+                "currency": "EUR",
+                "name": "Saalvermietung Morgenrot GmbH",
+                "remittance": "Miete Januar"
+            },
+            {
+                "date": "2026-01-12",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Mirjam Köster",
+                "remittance": "RF61 TH4D 9P01 43",
+                "reference": "RF61TH4D9P0143"
+            },
+            {
+                "date": "2026-01-10",
+                "amount": -999,
+                "currency": "EUR",
+                "name": "VISA MUSTER PAPETERIE",
+                "remittance": "NR XXXX 0000 BEISPIELSTADT KAUFUMSATZ 08.01"
+            }
+        ]
+    },
+    "de-comdirect.csv": {
+        "format": "CSV (comdirect)",
+        "account": null,
+        "lines": [
+            {
+                "date": "2026-01-15",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Lena Vogelsang",
+                "remittance": "RF27TH7K2M0143 Salsa 10er-Karte",
+                "reference": "RF27TH7K2M0143"
+            },
+            {
+                "date": "2026-01-15",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Paul Wiesengrund",
+                "remittance": "Tanzschule Wirbelwind Jan RF61TH4D9P0143",
+                "reference": "RF61TH4D9P0143"
+            },
+            {
+                "date": "2026-01-14",
+                "amount": 6000,
+                "currency": "EUR",
+                "name": "Jonas Dreiblatt",
+                "remittance": "Tanzkurs Januar"
+            },
+            {
+                "date": "2026-01-13",
+                "amount": -124550,
+                "currency": "EUR",
+                "name": "Saalvermietung Morgenrot GmbH",
+                "iban": "DE90999000107000000099",
+                "remittance": "Miete Januar"
+            },
+            {
+                "date": "2026-01-12",
+                "amount": -2372,
+                "currency": "EUR",
+                "name": "Beispiel Zahlungsdienst S.A.",
+                "remittance": "Ihr Einkauf bei Muster"
+            }
+        ]
+    },
+    "de-commerzbank-old.csv": {
+        "format": "CSV (Commerzbank)",
+        "account": "DE79999000101000200030",
+        "lines": [
+            {
+                "date": "2026-01-15",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Lena Vogelsang",
+                "remittance": "RF27TH7K2M0143 Salsa 10er-Karte",
+                "reference": "RF27TH7K2M0143"
+            },
+            {
+                "date": "2026-01-14",
+                "amount": 6000,
+                "currency": "EUR",
+                "name": "Jonas Dreiblatt",
+                "remittance": "Tanzkurs Januar"
+            },
+            {
+                "date": "2026-01-13",
+                "amount": -124550,
+                "currency": "EUR",
+                "name": "Saalvermietung Morgenrot GmbH",
+                "remittance": "Miete Januar"
+            },
+            {
+                "date": "2026-01-12",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Mirjam Köster",
+                "reference": "RF41TH1NZC0311"
+            },
+            {
+                "date": "2026-01-10",
+                "amount": -1290,
+                "currency": "EUR",
+                "remittance": "Kontoführungsentgelt"
+            }
+        ]
+    },
+    "de-commerzbank.csv": {
+        "format": "CSV (Commerzbank (new export))",
+        "account": "DE79999000101000200030",
+        "lines": [
+            {
+                "date": "2026-01-15",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Lena Vogelsang",
+                "remittance": "RF27TH7K2M0143 Salsa 10er-Karte",
+                "reference": "RF27TH7K2M0143"
+            },
+            {
+                "date": "2026-01-14",
+                "amount": 6000,
+                "currency": "EUR",
+                "name": "Jonas Dreiblatt",
+                "remittance": "Tanzkurs Januar"
+            },
+            {
+                "date": "2026-01-13",
+                "amount": -124550,
+                "currency": "EUR",
+                "name": "Saalvermietung Morgenrot GmbH",
+                "remittance": "Miete Januar"
+            },
+            {
+                "date": "2026-01-12",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Mirjam Köster",
+                "reference": "RF41TH1NZC0311"
+            },
+            {
+                "date": "2026-01-10",
+                "amount": -1290,
+                "currency": "EUR",
+                "remittance": "Kontoführungsentgelt"
+            }
+        ]
+    },
+    "de-postbank.csv": {
+        "format": "CSV (Deutsche Bank / Postbank)",
+        "account": "DE79999000101000200030",
+        "lines": [
+            {
+                "date": "2026-03-05",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Lena Vogelsang",
+                "iban": "DE41999000107000000011",
+                "remittance": "RF27TH7K2M0143 Salsa 10er-Karte",
+                "reference": "RF27TH7K2M0143"
+            },
+            {
+                "date": "2026-03-04",
+                "amount": 6000,
+                "currency": "EUR",
+                "name": "Jonas Dreiblatt",
+                "iban": "DE57999000107000000014",
+                "remittance": "Tanzkurs Maerz"
+            },
+            {
+                "date": "2026-03-03",
+                "amount": -124550,
+                "currency": "EUR",
+                "name": "Saalvermietung Morgenrot GmbH",
+                "iban": "DE90999000107000000099",
+                "remittance": "Miete Maerz"
+            },
+            {
+                "date": "2026-03-02",
+                "amount": 9550,
+                "currency": "EUR",
+                "name": "Mirjam Köster",
+                "iban": "DE14999000107000000012",
+                "reference": "RF41TH1NZC0311"
+            },
+            {
+                "date": "2026-03-01",
+                "amount": -1290,
+                "currency": "EUR",
+                "remittance": "Kontoabrechnung"
+            }
+        ]
+    },
+    "de-deutschebank.csv": {
+        "format": "CSV (Deutsche Bank / Postbank)",
+        "account": "DE79999000101000200030",
+        "lines": [
+            {
+                "date": "2026-03-05",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Lena Vogelsang",
+                "iban": "DE41999000107000000011",
+                "remittance": "RF27TH7K2M0143 Salsa 10er-Karte",
+                "reference": "RF27TH7K2M0143"
+            },
+            {
+                "date": "2026-03-04",
+                "amount": 6000,
+                "currency": "EUR",
+                "name": "Jonas Dreiblatt",
+                "iban": "DE57999000107000000014",
+                "remittance": "Tanzkurs Maerz"
+            },
+            {
+                "date": "2026-03-03",
+                "amount": -124550,
+                "currency": "EUR",
+                "name": "Saalvermietung Morgenrot GmbH",
+                "iban": "DE90999000107000000099",
+                "remittance": "Miete Maerz"
+            },
+            {
+                "date": "2026-03-02",
+                "amount": 9550,
+                "currency": "EUR",
+                "name": "Mirjam Köster",
+                "iban": "DE14999000107000000012",
+                "reference": "RF41TH1NZC0311"
+            },
+            {
+                "date": "2026-03-01",
+                "amount": -1290,
+                "currency": "EUR",
+                "remittance": "Kontoabrechnung"
+            }
+        ]
+    },
+    "de-deutschebank-old.csv": {
+        "format": "CSV (Deutsche Bank / Postbank)",
+        "account": null,
+        "lines": [
+            {
+                "date": "2023-11-05",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Lena Vogelsang",
+                "iban": "DE41999000107000000011",
+                "remittance": "RF27TH7K2M0143 Salsa 10er-Karte",
+                "reference": "RF27TH7K2M0143"
+            },
+            {
+                "date": "2023-11-04",
+                "amount": 6000,
+                "currency": "EUR",
+                "name": "Jonas Dreiblatt",
+                "iban": "DE57999000107000000014",
+                "remittance": "Tanzkurs Maerz"
+            },
+            {
+                "date": "2023-11-03",
+                "amount": -124550,
+                "currency": "EUR",
+                "name": "Saalvermietung Morgenrot GmbH",
+                "iban": "DE90999000107000000099",
+                "remittance": "Miete Maerz"
+            },
+            {
+                "date": "2023-11-02",
+                "amount": 9550,
+                "currency": "EUR",
+                "name": "Mirjam Köster",
+                "iban": "DE14999000107000000012",
+                "reference": "RF41TH1NZC0311"
+            },
+            {
+                "date": "2023-11-01",
+                "amount": -1290,
+                "currency": "EUR",
+                "remittance": "Kontoabrechnung"
+            }
+        ]
+    },
+    "de-postbank-old.csv": {
+        "format": "CSV (Postbank (old export))",
+        "account": "DE79999000101000200030",
+        "lines": [
+            {
+                "date": "2021-05-14",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Lena Vogelsang",
+                "remittance": "RF27TH7K2M0143 Salsa 10er-Karte",
+                "reference": "RF27TH7K2M0143"
+            },
+            {
+                "date": "2021-05-12",
+                "amount": 6000,
+                "currency": "EUR",
+                "name": "Jonas Dreiblatt",
+                "remittance": "Tanzkurs Mai"
+            },
+            {
+                "date": "2021-05-11",
+                "amount": -124550,
+                "currency": "EUR",
+                "name": "Saalvermietung Morgenrot GmbH",
+                "remittance": "Miete Mai"
+            },
+            {
+                "date": "2021-05-10",
+                "amount": 104500,
+                "currency": "EUR",
+                "name": "Tanzgruppe Beispiel e.V.",
+                "remittance": "RF74 THM5 VA03 11",
+                "reference": "RF74THM5VA0311"
+            }
+        ]
+    },
+    "de-n26.csv": {
+        "format": "CSV (N26)",
+        "account": null,
+        "lines": [
+            {
+                "date": "2026-01-15",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Lena Vogelsang",
+                "iban": "DE41999000107000000011",
+                "remittance": "RF27TH7K2M0143 Salsa 10er-Karte",
+                "reference": "RF27TH7K2M0143"
+            },
+            {
+                "date": "2026-01-14",
+                "amount": 6000,
+                "currency": "EUR",
+                "name": "Jonas Dreiblatt",
+                "iban": "DE57999000107000000014",
+                "remittance": "Tanzkurs Januar"
+            },
+            {
+                "date": "2026-01-13",
+                "amount": -124550,
+                "currency": "EUR",
+                "name": "Saalvermietung Morgenrot GmbH",
+                "iban": "DE90999000107000000099",
+                "remittance": "Miete, Januar"
+            },
+            {
+                "date": "2026-01-12",
+                "amount": -999,
+                "currency": "EUR",
+                "name": "Muster Papeterie"
+            },
+            {
+                "date": "2026-01-11",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Mirjam Köster",
+                "iban": "DE14999000107000000012"
+            }
+        ]
+    },
+    "de-n26-old.csv": {
+        "format": "CSV (N26 (old export))",
+        "account": null,
+        "lines": [
+            {
+                "date": "2022-01-15",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Lena Vogelsang",
+                "iban": "DE41999000107000000011",
+                "remittance": "RF27TH7K2M0143 Salsa 10er-Karte",
+                "reference": "RF27TH7K2M0143"
+            },
+            {
+                "date": "2022-01-14",
+                "amount": 6000,
+                "currency": "EUR",
+                "name": "Jonas Dreiblatt",
+                "iban": "DE57999000107000000014",
+                "remittance": "Tanzkurs Januar"
+            },
+            {
+                "date": "2022-01-13",
+                "amount": -124550,
+                "currency": "EUR",
+                "name": "Saalvermietung Morgenrot GmbH",
+                "iban": "DE90999000107000000099",
+                "remittance": "Miete, Januar"
+            },
+            {
+                "date": "2022-01-12",
+                "amount": -999,
+                "currency": "EUR",
+                "name": "Muster Papeterie"
+            },
+            {
+                "date": "2022-01-11",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Mirjam Köster",
+                "iban": "DE14999000107000000012"
+            }
+        ]
+    },
+    "de-consorsbank-old.csv": {
+        "format": "CSV (Consorsbank)",
+        "account": null,
+        "lines": [
+            {
+                "date": "2016-10-24",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Lena Vogelsang",
+                "iban": "DE41999000107000000011",
+                "remittance": "RF27TH7K2M0143 Salsa 10er-Karte",
+                "reference": "RF27TH7K2M0143"
+            },
+            {
+                "date": "2016-10-21",
+                "amount": 6000,
+                "currency": "EUR",
+                "name": "Jonas Dreiblatt",
+                "iban": "DE57999000107000000014",
+                "remittance": "Tanzkurs"
+            },
+            {
+                "date": "2016-10-20",
+                "amount": -124550,
+                "currency": "EUR",
+                "name": "Saalvermietung Morgenrot GmbH",
+                "iban": "DE90999000107000000099",
+                "remittance": "Miete Oktober"
+            },
+            {
+                "date": "2016-09-30",
+                "amount": 220,
+                "currency": "EUR"
+            }
+        ]
+    },
+    "at-erste-george.csv": {
+        "format": "CSV (Erste Bank)",
+        "account": "AT319999910020003000",
+        "lines": [
+            {
+                "date": "2026-08-15",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Lena Vogelsang",
+                "iban": "AT769999970000000011",
+                "remittance": "RF27TH7K2M0143",
+                "reference": "RF27TH7K2M0143"
+            },
+            {
+                "date": "2026-08-14",
+                "amount": 6000,
+                "currency": "EUR",
+                "name": "Jonas Dreiblatt",
+                "iban": "AT929999970000000014",
+                "remittance": "Tanzkurs August"
+            },
+            {
+                "date": "2026-08-13",
+                "amount": -124550,
+                "currency": "EUR",
+                "name": "Saalvermietung Morgenrot GmbH",
+                "iban": "AT289999970000000099",
+                "remittance": "Miete August"
+            },
+            {
+                "date": "2026-08-12",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Mirjam Köster",
+                "iban": "AT499999970000000012",
+                "remittance": "RF61 TH4D 9P01 43 Bachata",
+                "reference": "RF61TH4D9P0143"
+            },
+            {
+                "date": "2026-08-11",
+                "amount": -4532,
+                "currency": "EUR",
+                "name": "MUSTER PAPETERIE",
+                "remittance": "POS 45,32 AT K1 10.08. 10:00 MUSTER PAPETERIE"
+            }
+        ]
+    },
+    "at-erste-george-short.csv": {
+        "format": "CSV (Erste Bank)",
+        "account": null,
+        "lines": [
+            {
+                "date": "2026-08-15",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Lena Vogelsang",
+                "iban": "AT769999970000000011",
+                "remittance": "RF27TH7K2M0143",
+                "reference": "RF27TH7K2M0143"
+            },
+            {
+                "date": "2026-08-14",
+                "amount": 6000,
+                "currency": "EUR",
+                "name": "Jonas Dreiblatt",
+                "iban": "AT929999970000000014",
+                "remittance": "Tanzkurs August"
+            },
+            {
+                "date": "2026-08-13",
+                "amount": -124550,
+                "currency": "EUR",
+                "name": "Saalvermietung Morgenrot GmbH",
+                "iban": "AT289999970000000099",
+                "remittance": "Miete August"
+            },
+            {
+                "date": "2026-08-12",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Mirjam Köster",
+                "iban": "AT499999970000000012",
+                "remittance": "RF61 TH4D 9P01 43 Bachata",
+                "reference": "RF61TH4D9P0143"
+            },
+            {
+                "date": "2026-08-11",
+                "amount": -4532,
+                "currency": "EUR",
+                "name": "MUSTER PAPETERIE",
+                "remittance": "POS 45,32 AT K1 10.08. 10:00 MUSTER PAPETERIE"
+            }
+        ]
+    },
+    "at-raiffeisen-elba.csv": {
+        "format": "CSV (Raiffeisen ELBA)",
+        "account": null,
+        "lines": [
+            {
+                "date": "2026-03-03",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Lena Vogelsang",
+                "iban": "AT769999970000000011",
+                "remittance": "RF27TH7K2M0143",
+                "reference": "RF27TH7K2M0143"
+            },
+            {
+                "date": "2026-03-03",
+                "amount": -460,
+                "currency": "EUR",
+                "remittance": "POS           4,60 AT  K2   28.02. 08:24"
+            },
+            {
+                "date": "2026-03-04",
+                "amount": 6000,
+                "currency": "EUR",
+                "name": "Jonas Dreiblatt",
+                "iban": "AT929999970000000014",
+                "remittance": "Tanzkurs März"
+            },
+            {
+                "date": "2026-03-05",
+                "amount": -124550,
+                "currency": "EUR",
+                "name": "Saalvermietung Morgenrot GmbH",
+                "iban": "AT289999970000000099",
+                "remittance": "Miete März"
+            },
+            {
+                "date": "2026-03-06",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Mirjam Köster",
+                "iban": "AT499999970000000012",
+                "remittance": "Bachata RF61 TH4D 9P01 43",
+                "reference": "RF61TH4D9P0143"
+            }
+        ]
+    },
+    "at-raiffeisen-elba-2018.csv": {
+        "format": "CSV (Raiffeisen ELBA)",
+        "account": null,
+        "lines": [
+            {
+                "date": "2018-03-03",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Lena Vogelsang",
+                "iban": "AT769999970000000011",
+                "remittance": "RF27TH7K2M0143",
+                "reference": "RF27TH7K2M0143"
+            },
+            {
+                "date": "2018-03-03",
+                "amount": -460,
+                "currency": "EUR",
+                "remittance": "POS           4,60 AT  K2   28.02. 08:24"
+            },
+            {
+                "date": "2018-03-04",
+                "amount": 6000,
+                "currency": "EUR",
+                "name": "Jonas Dreiblatt",
+                "iban": "AT929999970000000014",
+                "remittance": "Tanzkurs März"
+            },
+            {
+                "date": "2018-03-05",
+                "amount": -124550,
+                "currency": "EUR",
+                "name": "Saalvermietung Morgenrot GmbH",
+                "iban": "AT289999970000000099",
+                "remittance": "Miete März"
+            },
+            {
+                "date": "2018-03-06",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Mirjam Köster",
+                "iban": "AT499999970000000012",
+                "remittance": "Bachata RF61 TH4D 9P01 43",
+                "reference": "RF61TH4D9P0143"
+            }
+        ]
+    },
+    "at-easybank.csv": {
+        "format": "CSV (BAWAG / easybank)",
+        "account": "AT319999910020003000",
+        "lines": [
+            {
+                "date": "2026-01-15",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Lena Vogelsang",
+                "iban": "AT769999970000000011",
+                "remittance": "RF27TH7K2M0143 Salsa",
+                "reference": "RF27TH7K2M0143"
+            },
+            {
+                "date": "2026-01-14",
+                "amount": 6000,
+                "currency": "EUR",
+                "name": "Jonas Dreiblatt",
+                "iban": "AT929999970000000014",
+                "remittance": "Tanzkurs Jaenner"
+            },
+            {
+                "date": "2026-01-13",
+                "amount": -124550,
+                "currency": "EUR",
+                "name": "Saalvermietung Morgenrot GmbH",
+                "iban": "AT289999970000000099",
+                "remittance": "Miete Jaenner"
+            },
+            {
+                "date": "2026-01-12",
+                "amount": 109500,
+                "currency": "EUR",
+                "name": "Mirjam Köster",
+                "iban": "AT499999970000000012",
+                "remittance": "Bachata Kurs Jaenner 2026 RF61TH4D9P0143 Danke",
+                "reference": "RF61TH4D9P0143"
+            },
+            {
+                "date": "2026-01-10",
+                "amount": -42,
+                "currency": "EUR",
+                "remittance": "Einbehaltene KESt"
+            }
+        ]
+    },
+    "at-bawag.csv": {
+        "format": "CSV (BAWAG / easybank)",
+        "account": "AT319999910020003000",
+        "lines": [
+            {
+                "date": "2026-01-15",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Lena Vogelsang",
+                "iban": "AT769999970000000011",
+                "remittance": "RF27TH7K2M0143 Salsa",
+                "reference": "RF27TH7K2M0143"
+            },
+            {
+                "date": "2026-01-14",
+                "amount": 6000,
+                "currency": "EUR",
+                "name": "Jonas Dreiblatt",
+                "iban": "AT929999970000000014",
+                "remittance": "Tanzkurs Jaenner"
+            },
+            {
+                "date": "2026-01-13",
+                "amount": -124550,
+                "currency": "EUR",
+                "name": "Saalvermietung Morgenrot GmbH",
+                "iban": "AT289999970000000099",
+                "remittance": "Miete Jaenner"
+            },
+            {
+                "date": "2026-01-12",
+                "amount": 109500,
+                "currency": "EUR",
+                "name": "Mirjam Köster",
+                "iban": "AT499999970000000012",
+                "remittance": "Bachata Kurs Jaenner 2026 RF61TH4D9P0143 Danke",
+                "reference": "RF61TH4D9P0143"
+            },
+            {
+                "date": "2026-01-10",
+                "amount": -42,
+                "currency": "EUR",
+                "remittance": "Einbehaltene KESt"
+            }
+        ]
+    },
+    "at-oberbank.csv": {
+        "format": "CSV (Oberbank)",
+        "account": "AT319999910020003000",
+        "lines": [
+            {
+                "date": "2026-01-15",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Lena Vogelsang",
+                "iban": "AT769999970000000011",
+                "remittance": "RF27TH7K2M0143",
+                "reference": "RF27TH7K2M0143"
+            },
+            {
+                "date": "2026-01-14",
+                "amount": 6000,
+                "currency": "EUR",
+                "name": "Jonas Dreiblatt",
+                "iban": "AT929999970000000014",
+                "remittance": "Tanzkurs Jänner"
+            },
+            {
+                "date": "2026-01-13",
+                "amount": -124550,
+                "currency": "EUR",
+                "remittance": "Miete Jänner, Saalvermietung Morgenrot GmbH, Saalplatz 1, 9999 Beispielstadt"
+            },
+            {
+                "date": "2026-01-12",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Mirjam Köster",
+                "iban": "AT499999970000000012",
+                "remittance": "RF61 TH4D 9P01 43 Bachata",
+                "reference": "RF61TH4D9P0143"
+            }
+        ]
+    },
+    "at-hypo-vorarlberg.csv": {
+        "format": "CSV (Hypo Vorarlberg)",
+        "account": "AT319999910020003000",
+        "lines": [
+            {
+                "date": "2026-01-15",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Lena Vogelsang",
+                "iban": "AT769999970000000011",
+                "reference": "RF27TH7K2M0143"
+            },
+            {
+                "date": "2026-01-14",
+                "amount": 6000,
+                "currency": "EUR",
+                "name": "Jonas Dreiblatt",
+                "iban": "AT929999970000000014",
+                "remittance": "Tanzkurs Jänner"
+            },
+            {
+                "date": "2026-01-13",
+                "amount": -124550,
+                "currency": "EUR",
+                "name": "Saalvermietung Morgenrot GmbH",
+                "iban": "AT289999970000000099",
+                "remittance": "Miete Jänner"
+            },
+            {
+                "date": "2026-01-12",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Mirjam Köster",
+                "iban": "AT499999970000000012",
+                "remittance": "RF61 TH4D 9P01 43 Bachata",
+                "reference": "RF61TH4D9P0143"
+            }
+        ]
+    },
+    "xx-revolut.csv": {
+        "format": "CSV (Revolut)",
+        "account": null,
+        "lines": [
+            {
+                "date": "2026-01-15",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "LENA VOGELSANG"
+            },
+            {
+                "date": "2026-01-14",
+                "amount": -124550,
+                "currency": "EUR",
+                "name": "Saalvermietung Morgenrot GmbH"
+            },
+            {
+                "date": "2026-01-13",
+                "amount": 6000,
+                "currency": "EUR",
+                "name": "JONAS DREIBLATT",
+                "remittance": "RF61TH4D9P0143",
+                "reference": "RF61TH4D9P0143"
+            },
+            {
+                "date": "2026-01-10",
+                "amount": -999,
+                "currency": "EUR",
+                "name": "Muster Papeterie"
+            }
+        ]
+    },
+    "xx-wise.csv": {
+        "format": "CSV (Wise)",
+        "account": null,
+        "lines": [
+            {
+                "date": "2026-01-15",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Lena Vogelsang",
+                "remittance": "RF27TH7K2M0143 Salsa",
+                "reference": "RF27TH7K2M0143"
+            },
+            {
+                "date": "2026-01-14",
+                "amount": 6000,
+                "currency": "EUR",
+                "name": "Jonas Dreiblatt"
+            },
+            {
+                "date": "2026-01-13",
+                "amount": -124550,
+                "currency": "EUR",
+                "name": "Saalvermietung Morgenrot GmbH",
+                "iban": "DE90999000107000000099",
+                "remittance": "Miete"
+            },
+            {
+                "date": "2026-01-12",
+                "amount": -999,
+                "currency": "EUR",
+                "name": "Muster Papeterie"
+            }
+        ]
+    },
+    "ch-camt053-v04.xml": {
+        "format": "camt.053.001.04",
+        "account": "CH2908999100200300401",
+        "lines": [
+            {
+                "date": "2026-01-12",
+                "amount": 28000,
+                "currency": "CHF",
+                "name": "Lena Vogelsang",
+                "iban": "CH7308999700000000011",
+                "reference": "RF27TH7K2M0143"
+            },
+            {
+                "date": "2026-01-13",
+                "amount": 28000,
+                "currency": "CHF",
+                "name": "Mirjam Tschudin",
+                "iban": "CH4608999700000000012",
+                "reference": "210000000000007143000001438",
+                "ultimate_debtor": "Nils Tschudin"
+            },
+            {
+                "date": "2026-01-13",
+                "amount": 32000,
+                "currency": "CHF",
+                "name": "Jonas Abplanalp",
+                "iban": "CH8908999700000000014",
+                "remittance": "Bachata Abo",
+                "reference": "210000000000004491000001435"
+            },
+            {
+                "date": "2026-01-13",
+                "amount": 28000,
+                "currency": "CHF",
+                "reference": "210000000000002036000002079"
+            },
+            {
+                "date": "2026-01-14",
+                "amount": 28000,
+                "currency": "CHF",
+                "name": "Felix Oberholzer",
+                "iban": "CH1908999700000000013",
+                "remittance": "Salsa RF77 TH8Q RT02 07",
+                "reference": "RF77TH8QRT0207"
+            },
+            {
+                "date": "2026-01-15",
+                "amount": -124550,
+                "currency": "CHF",
+                "name": "Saalvermietung Morgenrot GmbH",
+                "iban": "CH2508999700000000099",
+                "remittance": "Miete Januar"
+            },
+            {
+                "date": "2026-01-16",
+                "amount": 18000,
+                "currency": "CHF",
+                "name": "Paula Rietmann",
+                "iban": "CH3508999700000000016",
+                "remittance": "Tanzkurs Januar"
+            },
+            {
+                "date": "2026-01-17",
+                "amount": -28000,
+                "currency": "CHF",
+                "name": "Mirjam Tschudin",
+                "iban": "CH4608999700000000012",
+                "reference": "210000000000007143000001438",
+                "reversal": true
+            }
+        ]
+    },
+    "ch-camt054-v04.xml": {
+        "format": "camt.054.001.04",
+        "account": "CH2908999100200300401",
+        "lines": [
+            {
+                "date": "2026-01-13",
+                "amount": 28000,
+                "currency": "CHF",
+                "name": "Mirjam Tschudin",
+                "iban": "CH4608999700000000012",
+                "reference": "210000000000007143000001438",
+                "ultimate_debtor": "Nils Tschudin"
+            },
+            {
+                "date": "2026-01-13",
+                "amount": 32000,
+                "currency": "CHF",
+                "name": "Jonas Abplanalp",
+                "iban": "CH8908999700000000014",
+                "remittance": "Bachata Abo",
+                "reference": "210000000000004491000001435"
+            },
+            {
+                "date": "2026-01-13",
+                "amount": 28000,
+                "currency": "CHF",
+                "reference": "210000000000002036000002079"
+            },
+            {
+                "date": "2026-01-12",
+                "amount": 28000,
+                "currency": "CHF",
+                "name": "Lena Vogelsang",
+                "iban": "CH7308999700000000011",
+                "reference": "RF27TH7K2M0143"
+            },
+            {
+                "date": "2026-01-16",
+                "amount": 18000,
+                "currency": "CHF",
+                "name": "Paula Rietmann",
+                "iban": "CH3508999700000000016",
+                "remittance": "Tanzkurs Januar"
+            }
+        ]
+    },
+    "ch-camt053-v08.xml": {
+        "format": "camt.053.001.08",
+        "account": "CH2908999100200300401",
+        "lines": [
+            {
+                "date": "2026-01-12",
+                "amount": 28000,
+                "currency": "CHF",
+                "name": "Lena Vogelsang",
+                "iban": "CH7308999700000000011",
+                "reference": "RF27TH7K2M0143"
+            },
+            {
+                "date": "2026-01-13",
+                "amount": 28000,
+                "currency": "CHF",
+                "name": "Mirjam Tschudin",
+                "iban": "CH4608999700000000012",
+                "reference": "210000000000007143000001438",
+                "ultimate_debtor": "Nils Tschudin"
+            },
+            {
+                "date": "2026-01-13",
+                "amount": 32000,
+                "currency": "CHF",
+                "name": "Jonas Abplanalp",
+                "iban": "CH8908999700000000014",
+                "remittance": "Bachata Abo",
+                "reference": "210000000000004491000001435"
+            },
+            {
+                "date": "2026-01-13",
+                "amount": 28000,
+                "currency": "CHF",
+                "reference": "210000000000002036000002079"
+            },
+            {
+                "date": "2026-01-14",
+                "amount": 28000,
+                "currency": "CHF",
+                "name": "Felix Oberholzer",
+                "iban": "CH1908999700000000013",
+                "remittance": "Salsa RF77 TH8Q RT02 07",
+                "reference": "RF77TH8QRT0207"
+            },
+            {
+                "date": "2026-01-15",
+                "amount": -124550,
+                "currency": "CHF",
+                "name": "Saalvermietung Morgenrot GmbH",
+                "iban": "CH2508999700000000099",
+                "remittance": "Miete Januar"
+            },
+            {
+                "date": "2026-01-16",
+                "amount": 18000,
+                "currency": "CHF",
+                "name": "Paula Rietmann",
+                "iban": "CH3508999700000000016",
+                "remittance": "Tanzkurs Januar"
+            },
+            {
+                "date": "2026-01-17",
+                "amount": -28000,
+                "currency": "CHF",
+                "name": "Mirjam Tschudin",
+                "iban": "CH4608999700000000012",
+                "reference": "210000000000007143000001438",
+                "reversal": true
+            }
+        ]
+    },
+    "ch-camt054-v08.xml": {
+        "format": "camt.054.001.08",
+        "account": "CH2908999100200300401",
+        "lines": [
+            {
+                "date": "2026-01-13",
+                "amount": 28000,
+                "currency": "CHF",
+                "name": "Mirjam Tschudin",
+                "iban": "CH4608999700000000012",
+                "reference": "210000000000007143000001438",
+                "ultimate_debtor": "Nils Tschudin"
+            },
+            {
+                "date": "2026-01-13",
+                "amount": 32000,
+                "currency": "CHF",
+                "name": "Jonas Abplanalp",
+                "iban": "CH8908999700000000014",
+                "remittance": "Bachata Abo",
+                "reference": "210000000000004491000001435"
+            },
+            {
+                "date": "2026-01-13",
+                "amount": 28000,
+                "currency": "CHF",
+                "reference": "210000000000002036000002079"
+            },
+            {
+                "date": "2026-01-12",
+                "amount": 28000,
+                "currency": "CHF",
+                "name": "Lena Vogelsang",
+                "iban": "CH7308999700000000011",
+                "reference": "RF27TH7K2M0143"
+            },
+            {
+                "date": "2026-01-16",
+                "amount": 18000,
+                "currency": "CHF",
+                "name": "Paula Rietmann",
+                "iban": "CH3508999700000000016",
+                "remittance": "Tanzkurs Januar"
+            }
+        ]
+    },
+    "ch-camt053-v08-batch-no-details.xml": {
+        "format": "camt.053.001.08",
+        "account": "CH2908999100200300401",
+        "lines": [
+            {
+                "date": "2026-01-12",
+                "amount": 28000,
+                "currency": "CHF",
+                "name": "Lena Vogelsang",
+                "iban": "CH7308999700000000011",
+                "reference": "RF27TH7K2M0143"
+            },
+            {
+                "date": "2026-01-13",
+                "amount": 88000,
+                "currency": "CHF"
+            },
+            {
+                "date": "2026-01-14",
+                "amount": 28000,
+                "currency": "CHF",
+                "name": "Felix Oberholzer",
+                "iban": "CH1908999700000000013",
+                "remittance": "Salsa RF77 TH8Q RT02 07",
+                "reference": "RF77TH8QRT0207"
+            },
+            {
+                "date": "2026-01-15",
+                "amount": -124550,
+                "currency": "CHF",
+                "name": "Saalvermietung Morgenrot GmbH",
+                "iban": "CH2508999700000000099",
+                "remittance": "Miete Januar"
+            }
+        ]
+    },
+    "de-camt053-v02.xml": {
+        "format": "camt.053.001.02",
+        "account": "DE79999000101000200030",
+        "lines": [
+            {
+                "date": "2026-01-12",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Lena Vogelsang",
+                "iban": "DE41999000107000000011",
+                "remittance": "RF27TH7K2M0143 Salsa 10er-Karte",
+                "reference": "RF27TH7K2M0143"
+            },
+            {
+                "date": "2026-01-12",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Mirjam Köster",
+                "iban": "DE14999000107000000012",
+                "reference": "RF61TH4D9P0143"
+            },
+            {
+                "date": "2026-01-13",
+                "amount": 19000,
+                "currency": "EUR",
+                "name": "Tanzgruppe Beispiel e.V.",
+                "iban": "DE30999000107000000015",
+                "remittance": "Bachata Kurs für zwei Personen, Januar bis März, immer dienstags um acht Uhr abends im grossen Saal, bitte Quittung mitbringen, Ref RF77TH8QRT0207 Danke",
+                "reference": "RF77TH8QRT0207"
+            },
+            {
+                "date": "2026-01-14",
+                "amount": 6000,
+                "currency": "EUR",
+                "name": "Jonas Dreiblatt",
+                "iban": "DE57999000107000000014",
+                "remittance": "Tanzkurs Januar"
+            },
+            {
+                "date": "2026-01-15",
+                "amount": -124550,
+                "currency": "EUR",
+                "name": "Saalvermietung Morgenrot GmbH",
+                "iban": "DE90999000107000000099",
+                "remittance": "Miete Januar"
+            },
+            {
+                "date": "2026-01-16",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Paul Wiesengrund",
+                "iban": "DE73999000107000000017",
+                "reference": "RF41TH1NZC0311"
+            }
+        ]
+    },
+    "de-camt053-v08.xml": {
+        "format": "camt.053.001.08",
+        "account": "DE79999000101000200030",
+        "lines": [
+            {
+                "date": "2026-01-12",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Lena Vogelsang",
+                "iban": "DE41999000107000000011",
+                "remittance": "RF27TH7K2M0143 Salsa 10er-Karte",
+                "reference": "RF27TH7K2M0143"
+            },
+            {
+                "date": "2026-01-12",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Mirjam Köster",
+                "iban": "DE14999000107000000012",
+                "reference": "RF61TH4D9P0143"
+            },
+            {
+                "date": "2026-01-13",
+                "amount": 19000,
+                "currency": "EUR",
+                "name": "Tanzgruppe Beispiel e.V.",
+                "iban": "DE30999000107000000015",
+                "remittance": "Bachata Kurs für zwei Personen, Januar bis März, immer dienstags um acht Uhr abends im grossen Saal, bitte Quittung mitbringen, Ref RF77TH8QRT0207 Danke",
+                "reference": "RF77TH8QRT0207"
+            },
+            {
+                "date": "2026-01-14",
+                "amount": 6000,
+                "currency": "EUR",
+                "name": "Jonas Dreiblatt",
+                "iban": "DE57999000107000000014",
+                "remittance": "Tanzkurs Januar"
+            },
+            {
+                "date": "2026-01-15",
+                "amount": -124550,
+                "currency": "EUR",
+                "name": "Saalvermietung Morgenrot GmbH",
+                "iban": "DE90999000107000000099",
+                "remittance": "Miete Januar"
+            },
+            {
+                "date": "2026-01-16",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Paul Wiesengrund",
+                "iban": "DE73999000107000000017",
+                "reference": "RF41TH1NZC0311"
+            }
+        ]
+    },
+    "xx-camt053-v08-prefixed.xml": {
+        "format": "camt.053.001.08",
+        "account": "DE79999000101000200030",
+        "lines": [
+            {
+                "date": "2026-01-12",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Lena Vogelsang",
+                "iban": "DE41999000107000000011",
+                "remittance": "RF27TH7K2M0143 Salsa 10er-Karte",
+                "reference": "RF27TH7K2M0143"
+            },
+            {
+                "date": "2026-01-12",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Mirjam Köster",
+                "iban": "DE14999000107000000012",
+                "reference": "RF61TH4D9P0143"
+            },
+            {
+                "date": "2026-01-13",
+                "amount": 19000,
+                "currency": "EUR",
+                "name": "Tanzgruppe Beispiel e.V.",
+                "iban": "DE30999000107000000015",
+                "remittance": "Bachata Kurs für zwei Personen, Januar bis März, immer dienstags um acht Uhr abends im grossen Saal, bitte Quittung mitbringen, Ref RF77TH8QRT0207 Danke",
+                "reference": "RF77TH8QRT0207"
+            },
+            {
+                "date": "2026-01-14",
+                "amount": 6000,
+                "currency": "EUR",
+                "name": "Jonas Dreiblatt",
+                "iban": "DE57999000107000000014",
+                "remittance": "Tanzkurs Januar"
+            },
+            {
+                "date": "2026-01-15",
+                "amount": -124550,
+                "currency": "EUR",
+                "name": "Saalvermietung Morgenrot GmbH",
+                "iban": "DE90999000107000000099",
+                "remittance": "Miete Januar"
+            }
+        ]
+    },
+    "at-camt053-v02.xml": {
+        "format": "camt.053.001.02",
+        "account": "AT319999910020003000",
+        "lines": [
+            {
+                "date": "2026-01-12",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Lena Vogelsang",
+                "iban": "AT769999970000000011",
+                "reference": "RF27TH7K2M0143"
+            },
+            {
+                "date": "2026-01-13",
+                "amount": 6000,
+                "currency": "EUR",
+                "name": "Jonas Dreiblatt",
+                "iban": "AT929999970000000014",
+                "remittance": "Tanzkurs Jänner"
+            },
+            {
+                "date": "2026-01-14",
+                "amount": -124550,
+                "currency": "EUR",
+                "name": "Saalvermietung Morgenrot GmbH",
+                "iban": "AT289999970000000099",
+                "remittance": "Miete Jänner"
+            },
+            {
+                "date": "2026-01-15",
+                "amount": 9500,
+                "currency": "EUR",
+                "name": "Mirjam Köster",
+                "iban": "AT499999970000000012",
+                "remittance": "RF61TH4D9P0143 Bachata",
+                "reference": "RF61TH4D9P0143"
+            }
+        ]
+    }
+}

@@ -51,6 +51,8 @@ security:
         - { path: ^/reset-password/, roles: PUBLIC_ACCESS }
         # Public student check-in (#14).
         - { path: ^/c/, roles: PUBLIC_ACCESS }
+        # Public payment page of a student's next pass; the signed path token is the capability.
+        - { path: ^/p/, roles: PUBLIC_ACCESS }
         # Privacy page (#18) and the health check (#0).
         - { path: ^/privacy$, roles: PUBLIC_ACCESS }
         - { path: ^/health$, roles: PUBLIC_ACCESS }

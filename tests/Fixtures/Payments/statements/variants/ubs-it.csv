@@ -1,0 +1,3 @@
+Data dell'operazione;Ora dell'operazione;Data di contabilizzazione;Data di valuta;Moneta;Addebito;Accredito;Importo singolo;Saldo;N. di transazione;Descrizione1;Descrizione2;Descrizione3;Note a piè di pagina;
+2026-01-03;;2026-01-05;2026-01-05;CHF;;150.00;;1130.00;T1;"Anna";"";"";;
+2026-01-03;;2026-01-04;2026-01-04;CHF;-20.00;;;980.00;T2;"Shop";"";"";;

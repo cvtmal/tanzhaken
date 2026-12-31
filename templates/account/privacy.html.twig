@@ -36,7 +36,7 @@
         <section class="privacy__section">
             <h2>{{ 'privacy.data.heading'|trans }}</h2>
             <p>{{ 'privacy.data.intro'|trans }}</p>
-            {% for category in ['teacher_account', 'students', 'courses', 'lessons', 'enrollments', 'credits', 'attendance', 'audit_log', 'security_tokens', 'rate_limits'] %}
+            {% for category in ['teacher_account', 'students', 'courses', 'lessons', 'enrollments', 'credits', 'payments', 'attendance', 'audit_log', 'security_tokens', 'rate_limits'] %}
                 <h3>{{ ('privacy.data.' ~ category ~ '.heading')|trans }}</h3>
                 <p>{{ ('privacy.data.' ~ category ~ '.text')|trans }}</p>
             {% endfor %}

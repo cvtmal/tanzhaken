@@ -1,0 +1,689 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Payments\Service\Statement\Csv;
+
+use App\Payments\Exception\UnreadableStatement;
+use App\Payments\Service\Code\Iban;
+use App\Payments\Service\Statement\ReturnText;
+use App\Payments\Service\Statement\StatementLine;
+
+/**
+ * Turns the rows below one header into statement lines.
+ */
+final class TableReader
+{
+    public int $unreadable = 0;
+
+    private ?Booking $open = null;
+
+    /** Rows without a date still belong to the row above; false after an empty line. */
+    private bool $isContinuing = false;
+    private bool $hasDebitKind = false;
+    private int $lastWidth = 0;
+    private bool $lacksCurrency = false;
+
+    /** @var array<string, CurrencyHints> by currency that no part of the file states */
+    public array $assumed = [];
+
+    /** @var array<string, true> what the file states as currencies of its bookings, known to us or not */
+    public array $stated = [];
+
+    /** @var list<array{?int, ?int}> amount and balance of every booking, readable or not */
+    private array $chain = [];
+
+    /** @var array<int, list<StatementLine>> by position in the chain */
+    private array $lines = [];
+
+    private readonly Dates $dates;
+
+    /**
+     * @param string|null         $currency from the lines above the header, for files without a currency column
+     * @param string|null         $fallback what to assume when nothing states a currency
+     * @param array<string, true> $ownIbans the statement's own accounts; those in the rows are added
+     */
+    public function __construct(
+        private readonly Layout $layout,
+        private readonly Profile $profile,
+        private readonly ?string $currency,
+        private readonly ?string $fallback,
+        public array $ownIbans,
+    ) {
+        if (null === $layout->date) {
+            throw new UnreadableStatement(UnreadableStatement::UNKNOWN_FORMAT, 'no dates');
+        }
+        if (null !== $layout->ownOfPairs) {
+            $this->ownIbans[$layout->ownOfPairs] = true;
+        }
+        $this->dates = $profile->dates[$layout->date];
+        foreach ($profile->dates as $other) {
+            $this->dates->learnFrom($other);
+        }
+        if (!$this->dates->isCertain()) {
+            throw new UnreadableStatement(UnreadableStatement::UNKNOWN_FORMAT, 'day and month cannot be told apart');
+        }
+    }
+
+    /**
+     * @param list<string> $row
+     */
+    public function read(array $row): void
+    {
+        if ([] === $row) {
+            $this->isContinuing = false;
+
+            return;
+        }
+        $this->lastWidth = \count($row);
+
+        if (CsvText::hasRowInside($row)) {
+            $this->fail(array_sum(array_map(static fn (string $cell): int => substr_count($cell, "\n"), $row)));
+
+            return;
+        }
+        $status = null === $this->layout->status ? '' : $row[$this->layout->status] ?? '';
+        if (false === Words::isBooked($status) || array_any($this->texts($row), Words::isPending(...))) {
+            $this->skip();
+
+            return;
+        }
+        $dateCell = $row[$this->layout->date] ?? '';
+        $date = '' === $dateCell ? null : $this->dates->parse($dateCell);
+        $hasAmount = $this->hasAny($row, [...$this->layout->amounts, ...$this->layout->credits, ...$this->layout->debits]);
+
+        if (null === $date) {
+            if (!$hasAmount) {
+                $this->continue($row);
+            } elseif (false === Words::isBooked($dateCell) || $this->isOnlyOrdered($row)) {
+                $this->skip();
+            } elseif (!array_any($row, Words::isSummary(...))) {
+                if (null !== $this->open && $this->isContinuing && !$this->hasAny($row, $this->layout->dates)) {
+                    $this->addDetail($row, $this->amount($row));
+                } else {
+                    $this->fail();
+                }
+            }
+
+            return;
+        }
+
+        if ('' !== $status && null === Words::isBooked($status)) {
+            $this->fail();
+
+            return;
+        }
+        $detail = null === $this->layout->detail ? '' : $row[$this->layout->detail] ?? '';
+        if (!$hasAmount && null !== $this->open && $this->isContinuing && $this->bankReference($row) === $this->open->bankReference
+            && ('' !== $detail || null !== $this->open->bankReference)) {
+            if ('' !== $detail) {
+                $this->addDetail($row, $this->profile->amounts->parse($detail));
+            } else {
+                // UBS once explained a booking in further rows without any amount.
+                array_push($this->open->texts, ...array_diff($this->texts($row), $this->open->texts));
+            }
+
+            return;
+        }
+        $isBalance = !$this->hasAny($row, [...$this->layout->parties, ...$this->layout->payers, ...$this->layout->payees])
+            && array_any($row, Words::isBalance(...));
+        // Date and balance alone say nothing about a booking.
+        $isBare = !$hasAmount && [] === $this->texts($row) && $this->hasAny($row, null === $this->layout->balance ? [] : [$this->layout->balance]);
+        if ($isBalance || $isBare) {
+            $this->skip();
+
+            return;
+        }
+        $amount = $this->amount($row);
+        $isShifted = '' !== implode('', \array_slice($row, $this->layout->width));
+        // Volksbanken end with "closing balance" rows that look like a credit but have no value date.
+        $isOdd = null !== $this->layout->valueDate && '' === ($row[$this->layout->valueDate] ?? '')
+            && !$this->hasAny($row, [...$this->layout->parties, ...$this->layout->payers, ...$this->layout->payees]);
+        if (null === $amount || $isOdd || $isShifted) {
+            $this->fail();
+
+            return;
+        }
+
+        $this->start($row, $date, $amount);
+    }
+
+    /**
+     * UBS lists payments of today with the day of the order but without any booking date.
+     *
+     * @param list<string> $row
+     */
+    private function isOnlyOrdered(array $row): bool
+    {
+        return $this->hasAny($row, $this->layout->orderDates)
+            && !$this->hasAny($row, array_values(array_diff($this->layout->dates, $this->layout->orderDates)));
+    }
+
+    /**
+     * @param bool $isCut the file does not end with a line break, so its last row may have lost its end
+     *
+     * @return list<StatementLine>
+     */
+    public function finish(bool $isCut): array
+    {
+        if ($isCut && null !== $this->open && $this->isContinuing && $this->lastWidth < (1 < $this->profile->rows ? $this->profile->usualCells() : $this->layout->width)) {
+            $this->open = null;
+            ++$this->unreadable;
+        }
+        $this->close();
+        if ($this->lacksCurrency && [] === $this->lines) {
+            throw new UnreadableStatement(UnreadableStatement::UNKNOWN_FORMAT, 'no currency');
+        }
+        $check = new BalanceCheck($this->chain);
+        if ($check->isInverted) {
+            throw new UnreadableStatement(UnreadableStatement::UNKNOWN_FORMAT, 'the balance contradicts the signs');
+        }
+        if ($this->layout->isUnsigned && $this->hasDebitKind && 0 === $check->confirmed) {
+            throw new UnreadableStatement(UnreadableStatement::UNKNOWN_FORMAT, 'money in and money out cannot be told apart');
+        }
+        foreach ($check->contradicted as $position) {
+            if (isset($this->lines[$position])) {
+                unset($this->lines[$position]);
+                ++$this->unreadable;
+            }
+        }
+
+        return array_merge([], ...array_values($this->lines));
+    }
+
+    /**
+     * @param list<string> $row
+     */
+    private function start(array $row, \DateTimeImmutable $date, int $amount): void
+    {
+        [$currency, $isAssumed] = $this->currency($row);
+        if (null === $currency) {
+            $this->lacksCurrency = true;
+            $this->fail();
+
+            return;
+        }
+        $this->close();
+        foreach ($this->layout->ownIbans as $i) {
+            $iban = Iban::normalise($row[$i] ?? '');
+            if (null !== $iban) {
+                $this->ownIbans[$iban] = true;
+            }
+        }
+        $balance = null === $this->layout->balance ? null : $this->profile->amounts->parse($row[$this->layout->balance] ?? '');
+        $booking = new Booking($date, $amount, $currency, $balance, $isAssumed);
+        [$booking->name, $booking->iban, $rest] = $this->party($row, $amount);
+        $booking->texts = [...$this->texts($row), ...$rest];
+        $cells = $this->rawTexts($row);
+        $booking->name ??= PayerText::name($cells, $amount > 0);
+        $booking->iban ??= PayerText::iban($cells, $amount > 0, $this->ownIbans);
+        $booking->bankReference = $this->bankReference($row);
+        $booking->isReversal = $this->isReversal($row, $booking);
+        foreach ([...$this->layout->kinds, $this->layout->texts[0] ?? -1] as $i) {
+            $this->hasDebitKind = $this->hasDebitKind || Words::isDebitKind($row[$i] ?? '');
+        }
+        if (null !== $this->layout->direction && Words::isReversedDirection($row[$this->layout->direction] ?? '')) {
+            $booking->isReversal = true;
+        }
+        $this->open = $booking;
+        $this->isContinuing = true;
+    }
+
+    /**
+     * @param list<string> $row
+     */
+    private function isReversal(array $row, Booking $booking): bool
+    {
+        if (array_any($this->layout->kinds, static fn (int $i): bool => ReturnText::isKind($row[$i] ?? ''))) {
+            return true;
+        }
+        // Without a column for the kind, the first text may be the bank's or the payer's.
+        $text = $row[$this->layout->texts[0] ?? -1] ?? '';
+
+        return $booking->amount < 0
+            ? ReturnText::isKind($text) || ReturnText::isNamedIn(implode(' ', $booking->texts))
+            : [] === $this->layout->kinds && ReturnText::opens($text);
+    }
+
+    /**
+     * A row without date and amount: one payment of the batch above, more text, or a footer.
+     *
+     * @param list<string> $row
+     */
+    private function continue(array $row): void
+    {
+        if (null === $this->open || !$this->isContinuing || array_any($row, Words::isSummary(...))) {
+            $this->isContinuing = false;
+
+            return;
+        }
+        $detail = null === $this->layout->detail ? '' : $row[$this->layout->detail] ?? '';
+        if ('' !== $detail) {
+            $this->addDetail($row, $this->profile->amounts->parse($detail));
+
+            return;
+        }
+        // Raiffeisen puts such a text into varying columns.
+        $texts = array_values(array_filter(
+            $this->cells($row, array_keys($row)),
+            static fn (string $cell): bool => !Amounts::looksLikeAmount($cell) && !Dates::looksLikeDate($cell) && !Currency::isCode($cell),
+        ));
+        if ([] === $this->open->details) {
+            array_push($this->open->texts, ...$texts);
+        } else {
+            $last = array_key_last($this->open->details);
+            $this->open->details[$last]['text'] = $this->join([$this->open->details[$last]['text'], ...$texts]);
+        }
+    }
+
+    /**
+     * @param list<string> $row
+     */
+    private function addDetail(array $row, ?int $amount): void
+    {
+        if (null === $this->open) {
+            return;
+        }
+        [$name, $iban, $rest] = $this->party($row, $this->open->amount);
+        $currency = $row[$this->layout->currencies[$this->layout->detail ?? -1] ?? -1] ?? '';
+        // A batch detail without a name column starts with the name (ZKB).
+        if (null === $name && [] === $this->layout->parties) {
+            $name = PayerText::name($this->rawTexts($row), $this->open->amount > 0) ?? PayerText::alone($this->texts($row)[0] ?? '');
+        }
+        $this->open->details[] = [
+            'amount' => $amount,
+            'currency' => Currency::isCode($currency) ? $currency : null,
+            'name' => $name,
+            'iban' => $iban,
+            'text' => $this->join([...$this->texts($row), ...$rest]),
+            'bankReference' => $this->bankReference($row),
+        ];
+    }
+
+    private function close(): void
+    {
+        $booking = $this->open;
+        $this->open = null;
+        if (null === $booking) {
+            return;
+        }
+
+        $position = \count($this->chain);
+        $this->chain[] = [$booking->amount, $booking->balance];
+        if (0 === $booking->amount) {
+            return;
+        }
+
+        $amounts = $this->split($booking);
+        if (null === $amounts || !$this->isCurrencyPlausible($booking)) {
+            ++$this->unreadable;
+
+            return;
+        }
+        if ([] === $amounts) {
+            $this->lines[$position] = [new StatementLine(
+                $booking->bookedOn,
+                $booking->amount,
+                $booking->currency,
+                $booking->name,
+                $booking->iban,
+                $this->join([...$booking->texts, ...array_map(fn (array $d): string => $this->join([$d['name'] ?? '', $d['text']]), $booking->details)]),
+                [],
+                $booking->bankReference,
+                $booking->isReversal,
+            )];
+
+            return;
+        }
+
+        foreach ($booking->details as $i => $detail) {
+            $this->lines[$position][] = new StatementLine(
+                $booking->bookedOn,
+                $amounts[$i],
+                $booking->currency,
+                $detail['name'],
+                $detail['iban'],
+                $this->join([$detail['text'], ...$booking->texts]),
+                [],
+                $detail['bankReference'] ?? $booking->bankReference,
+                $booking->isReversal,
+            );
+        }
+    }
+
+    private function isCurrencyPlausible(Booking $booking): bool
+    {
+        if (!$booking->isCurrencyAssumed) {
+            $this->stated[$booking->currency] = true;
+
+            return true;
+        }
+        $details = array_map(
+            static fn (array $detail): string => implode(' ', [$detail['name'], $detail['iban'], $detail['text'], $detail['currency']]),
+            $booking->details,
+        );
+
+        return ($this->assumed[$booking->currency] ??= new CurrencyHints($booking->currency))
+            ->observeBooking(implode(' ', [$booking->iban, ...$booking->texts, ...$details]), $booking->amount);
+    }
+
+    /**
+     * The signed amounts of the payments in a batch booking.
+     *
+     * @return list<int>|null empty: read the booking as one line; null: its details contradict it
+     */
+    private function split(Booking $booking): ?array
+    {
+        $amounts = [];
+        foreach ($booking->details as $detail) {
+            if (null !== $detail['currency'] && $detail['currency'] !== $booking->currency) {
+                // One payment in another currency: its amount only explains the booking.
+                return 1 === \count($booking->details) ? [] : null;
+            }
+            if (null === $detail['amount']) {
+                return null;
+            }
+            $amounts[] = $detail['amount'];
+        }
+        if ([] === $amounts) {
+            return [];
+        }
+        $sum = array_sum($amounts);
+        if ($sum === $booking->amount) {
+            return $amounts;
+        }
+        // Details without signs go the way of the booking.
+        if (-$sum === $booking->amount && array_all($amounts, static fn (int $a): bool => $a >= 0)) {
+            return array_map(static fn (int $a): int => -$a, $amounts);
+        }
+
+        return null;
+    }
+
+    private function skip(): void
+    {
+        $this->close();
+        $this->chain[] = [null, null];
+        $this->isContinuing = false;
+    }
+
+    private function fail(int $rows = 1): void
+    {
+        $this->skip();
+        $this->unreadable += $rows;
+    }
+
+    /**
+     * Signed cents; null when the columns disagree or the sign is not certain.
+     *
+     * @param list<string> $row
+     */
+    private function amount(array $row): ?int
+    {
+        [$single, $isBad] = $this->singleAmount($row);
+        [$pair, $isBadPair] = $this->pairAmount($row);
+        if ($isBad || $isBadPair) {
+            return null;
+        }
+        if (null === $single || null === $pair) {
+            return $single ?? $pair;
+        }
+        if (abs($single) !== abs($pair) || ($this->layout->isSigned && $single !== $pair)) {
+            return null;
+        }
+
+        return $pair;
+    }
+
+    /**
+     * @param list<string> $row
+     *
+     * @return array{?int, bool} the amount, null when there is none; true when it is there but not certain
+     */
+    private function singleAmount(array $row): array
+    {
+        $amount = null;
+        foreach ($this->layout->amounts as $i) {
+            $cell = $row[$i] ?? '';
+            if ('' === $cell) {
+                continue;
+            }
+            $value = $this->profile->amounts->parse($cell);
+            if (null === $value || (null !== $amount && $value !== $amount)) {
+                return [null, true];
+            }
+            $amount = $value;
+        }
+        if (null === $amount || null === $this->layout->direction || 0 === $amount) {
+            return [$amount, false];
+        }
+
+        $direction = Words::direction($row[$this->layout->direction] ?? '');
+        if (null === $direction
+            || ($amount < 0 && $direction > 0)
+            || ($amount > 0 && $direction < 0 && $this->layout->isSigned)) {
+            return [null, true];
+        }
+
+        return [abs($amount) * $direction, false];
+    }
+
+    /**
+     * @param list<string> $row
+     *
+     * @return array{?int, bool} as singleAmount()
+     */
+    private function pairAmount(array $row): array
+    {
+        $isBad = false;
+        $found = [];
+        $hasZero = false;
+        foreach ([[$this->layout->credits, 1], [$this->layout->debits, -1]] as [$columns, $sign]) {
+            foreach ($columns as $i) {
+                $cell = $row[$i] ?? '';
+                if ('' === $cell || '-' === $cell) {
+                    continue;
+                }
+                $value = $this->profile->amounts->parse($cell);
+                if (0 === $value) {
+                    $hasZero = true;
+                } elseif (null === $value || ($sign > 0 && $value < 0) || ($sign < 0 && $value < 0 !== $this->layout->debitsAreNegative)) {
+                    $isBad = true;
+                } else {
+                    $found[] = abs($value) * $sign;
+                }
+            }
+        }
+
+        return $isBad || \count($found) > 1 ? [null, true] : [$found[0] ?? ($hasZero ? 0 : null), false];
+    }
+
+    /**
+     * @param list<string> $row
+     *
+     * @return array{?string, bool} null when unknown; true when nothing in the file states it
+     */
+    private function currency(array $row): array
+    {
+        $cell = '';
+        foreach ([...$this->layout->amounts, ...$this->layout->credits, ...$this->layout->debits] as $i) {
+            if ('' === ($row[$i] ?? '')) {
+                continue;
+            }
+            $inCell = Amounts::currency($row[$i]);
+            if (null !== $inCell) {
+                return [$inCell, false];
+            }
+            if ('' === $cell) {
+                $cell = $row[$this->layout->currencies[$i] ?? -1] ?? '';
+            }
+        }
+        if (null !== $this->layout->headerCurrency) {
+            return [$this->layout->headerCurrency, false];
+        }
+        if ('' !== $cell) {
+            // A currency we do not know is not the one of the account.
+            $currency = Currency::isCode($cell) ? $cell : Currency::find($cell);
+            if (null === $currency) {
+                $this->stated[$cell] = true;
+            }
+
+            return [$currency, false];
+        }
+        $currency = $this->layout->balanceCurrency ?? $this->currency;
+        if (null !== $currency) {
+            return [$currency, false];
+        }
+        // The account's country, wherever the file names the account; then what the caller knows.
+        $accounts = 1 === \count($this->ownIbans) ? [(string) array_key_first($this->ownIbans)] : [];
+        foreach ([...array_map(static fn (int $i): string => $row[$i] ?? '', $this->layout->ownIbans), ...$accounts] as $account) {
+            $currency ??= Currency::ofAccount($account);
+        }
+
+        return [$currency ?? $this->fallback, true];
+    }
+
+    /**
+     * Name and IBAN of the other party, and what these columns say besides.
+     *
+     * @param list<string> $row
+     *
+     * @return array{?string, ?string, list<string>}
+     */
+    private function party(array $row, int $amount): array
+    {
+        $isCredit = $amount > 0;
+        // Some banks keep the roles of the original payment when it is returned.
+        $source = $this->iban($row, $isCredit ? $this->layout->payerIbans : $this->layout->payeeIbans);
+        if (null !== $source && isset($this->ownIbans[$source])) {
+            $isCredit = !$isCredit;
+        }
+        $name = $this->join($this->cells($row, $this->layout->parties));
+        $own = $this->cells($row, $isCredit ? $this->layout->payees : $this->layout->payers);
+        $rest = [];
+        if ('' === $name) {
+            $name = $this->join($this->cells($row, $isCredit ? $this->layout->payers : $this->layout->payees));
+            $rest = '' === $name ? $own : [];
+        } else {
+            $rest = $this->cells($row, [...$this->layout->payers, ...$this->layout->payees]);
+        }
+
+        $iban = null;
+        foreach ([...$this->layout->partyIbans, ...($isCredit ? $this->layout->payerIbans : $this->layout->payeeIbans)] as $i) {
+            $cell = $row[$i] ?? '';
+            $iban ??= Iban::normalise($cell);
+            if (null === Iban::normalise($cell) && '' !== $cell) {
+                $rest[] = $cell;
+            }
+        }
+        if (null === $iban && [] !== $this->ownIbans) {
+            $iban = $this->iban($row, $isCredit ? $this->layout->payeeIbans : $this->layout->payerIbans);
+        }
+        // With both accounts there and neither known as our own, a return would name us as the payer.
+        $isOpen = $amount < 0 && [] === $this->ownIbans
+            && null !== $this->iban($row, $this->layout->payerIbans) && null !== $this->iban($row, $this->layout->payeeIbans);
+        if ($isOpen || (null !== $iban && isset($this->ownIbans[$iban]))) {
+            $iban = null;
+        }
+
+        return ['' === $name ? null : $name, $iban, $rest];
+    }
+
+    /**
+     * @param list<string> $row
+     * @param list<int>    $columns
+     */
+    private function iban(array $row, array $columns): ?string
+    {
+        $iban = null;
+        foreach ($columns as $i) {
+            $iban ??= Iban::normalise($row[$i] ?? '');
+        }
+
+        return $iban;
+    }
+
+    /**
+     * @param list<string> $row
+     *
+     * @return list<string>
+     */
+    private function texts(array $row): array
+    {
+        return $this->cells($row, $this->layout->texts);
+    }
+
+    /**
+     * @param list<string> $row
+     *
+     * @return list<string> the text cells as they are, without empty ones
+     */
+    private function rawTexts(array $row): array
+    {
+        $cells = [];
+        foreach ($this->layout->texts as $i) {
+            if ('' !== ($row[$i] ?? '')) {
+                $cells[] = $row[$i];
+            }
+        }
+
+        return $cells;
+    }
+
+    /**
+     * @param list<string> $row
+     * @param list<int>    $columns
+     *
+     * @return list<string> the cells that are not empty, in one line
+     */
+    private function cells(array $row, array $columns): array
+    {
+        $cells = [];
+        foreach ($columns as $i) {
+            $cell = trim((string) preg_replace('/\s+/u', ' ', $row[$i] ?? ''));
+            if (preg_match('/^"([^"]*)"$/D', $cell, $match)) {
+                $cell = $match[1];
+            }
+            if ('' !== $cell && 'null' !== $cell) {
+                $cells[] = $cell;
+            }
+        }
+
+        return $cells;
+    }
+
+    /**
+     * Excel saves long numbers as 1,23E+26: many payments would share such a reference.
+     *
+     * @param list<string> $row
+     */
+    private function bankReference(array $row): ?string
+    {
+        $cell = null === $this->layout->bankReference ? '' : $row[$this->layout->bankReference] ?? '';
+
+        return '' === $cell || preg_match('/^\d([.,]\d+)?E\+?\d+$/iD', $cell) ? null : $cell;
+    }
+
+    /**
+     * @param list<string> $row
+     * @param list<int>    $columns
+     */
+    private function hasAny(array $row, array $columns): bool
+    {
+        foreach ($columns as $i) {
+            if ('' !== ($row[$i] ?? '')) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @param list<string> $parts
+     */
+    private function join(array $parts): string
+    {
+        return implode(' ', array_filter($parts, static fn (string $part): bool => '' !== $part));
+    }
+}

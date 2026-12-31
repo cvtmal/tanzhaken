@@ -1,0 +1,19 @@
+{# One value to enter in the banking app. Without JS it is plain text that one tap selects as a whole;
+   assets/js/copy-value.js un-hides the button when the Clipboard API exists.
+   Params: label (string, translated), shown (string), copied (string, what the button copies). #}
+<div class="pay-value">
+    <dt class="pay-value__label">{{ label }}</dt>
+    <dd class="pay-value__text">{{ shown }}</dd>
+    <dd class="pay-value__action">
+        {% include 'components/_button.html.twig' with {
+            label: 'public.copy.button'|trans({}, 'payments'),
+            variant: 'secondary',
+            attr: {hidden: 'hidden', 'aria-label': 'public.copy.label'|trans({value: label}, 'payments')},
+            data: {
+                'copy-value': copied,
+                'copied-label': 'public.copy.done'|trans({}, 'payments'),
+                'copied-status': 'public.copy.status'|trans({value: label}, 'payments'),
+            },
+        } only %}
+    </dd>
+</div>

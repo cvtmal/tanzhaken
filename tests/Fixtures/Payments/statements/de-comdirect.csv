@@ -1,0 +1,12 @@
+;
+"Umsätze Girokonto";"Zeitraum: 01.01.2026 - 16.01.2026";
+"Neuer Kontostand";"1.134,11 EUR";
+
+"Buchungstag";"Wertstellung (Valuta)";"Vorgang";"Buchungstext";"Umsatz in EUR";
+"offen";"--";"Übertrag / Überweisung";" Auftraggeber: Mirjam Köster Buchungstext: Bachata Kurs";"95,00";
+"15.01.2026";"15.01.2026";"Übertrag / Überweisung";" Auftraggeber: Lena Vogelsang Buchungstext: RF27TH7K2M0143 Salsa 10er-Karte Ref. H9A26011000001/2";"95,00";
+"15.01.2026";"15.01.2026";"Übertrag / Überweisung";" Auftraggeber: Paul Wiesengrund Buchungstext: Tanzschule Wirbelwind Jan RF61TH4D9 P0143 Ref. H9A26012000002/3";"95,00";
+"14.01.2026";"14.01.2026";"Übertrag / Überweisung";" Auftraggeber: Jonas Dreiblatt Buchungstext: Tanzkurs Januar Ref. H9A26013000003/4";"60,00";
+"13.01.2026";"13.01.2026";"Übertrag / Überweisung";" Empfänger: Saalvermietung Morgenrot GmbHKto/IBAN: DE90999000107000000099 BLZ/BIC: TESTDE00XXX Buchungstext: Miete Januar Ref. H9A26014000004/5";"-1.245,50";
+"12.01.2026";"12.01.2026";"Lastschrift / Belastung";" Auftraggeber: Beispiel Zahlungsdienst S.A. Buchungstext: Ihr Einkauf bei Muster Ref. H9A26015000005/6";"-23,72";
+"Alter Kontostand";"2.247,33 EUR";

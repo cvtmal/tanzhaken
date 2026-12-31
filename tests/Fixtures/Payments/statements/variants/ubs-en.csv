@@ -1,0 +1,8 @@
+Account number:;0234;
+IBAN:;CH2908999100200300401;
+Valued in:;CHF;
+
+Trade date;Trade time;Booking date;Value date;Currency;Debit;Credit;Individual amount;Balance;Transaction no.;Description1;Description2;Description3;Footnotes;
+2026-01-06;10:00:00;;;CHF;;99.00;;;T0;"Pending";"";"";;
+2026-01-05;;2026-01-05;2026-01-05;CHF;;150.00;;1130.00;T1;"Anna Muster,Tanzweg 1, 8000 Zurich";"Credit";"Reason for payment: Salsa";;
+2026-01-04;;2026-01-04;2026-01-04;CHF;-20.00;;;980.00;T2;"Shop";"";"";;

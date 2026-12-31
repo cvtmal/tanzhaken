@@ -31,6 +31,7 @@
 @import "./students/directory.css";
 @import "./account/settings.css";
 @import "./checkin/checkin.css";
+@import "./payments/public.css";
 @import "./dashboard/dashboard.css";
 @import "./courses/course-list.css";
 @import "./courses/course-form.css";
@@ -42,3 +43,4 @@
 @import "./attendance/student-history.css";
 @import "./credits/credits.css";
 @import "./checkin/manage.css";
+@import "./payments/payments.css";

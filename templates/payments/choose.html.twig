@@ -1,0 +1,50 @@
+{# Whose pass a payment is for, and for how many lessons (payments_choose). Variables: payment (PaymentRow, in review);
+   holders (list<PassHolder>, not empty). The suggested student is preselected. #}
+{% extends 'layout/teacher.html.twig' %}
+{% trans_default_domain 'payments' %}
+
+{% block title %}{{ 'review.who_unknown'|trans }} · {{ brand_name }}{% endblock %}
+
+{% block main %}
+    {% set suggested = payment.suggestedEnrollmentId ? payment.suggestedEnrollmentId.toRfc4122 : null %}
+    <div class="payments-page">
+        {% include 'components/_page_header.html.twig' with {
+            title: 'review.who_unknown'|trans,
+            subtitle: (payment.amount / 100)|format_currency(payment.currency) ~ ' · ' ~ payment.bookedOn|format_date('medium', timezone: false) ~ (payment.payerName ? ' · ' ~ payment.payerName : ''),
+            back_href: path('payments_index'),
+            back_label: 'index.back'|trans,
+        } only %}
+        {% if payment.text %}<p class="payments-page__text">{{ payment.text }}</p>{% endif %}
+        <form method="post" action="{{ path('payments_credit', {id: payment.id}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('payments') }}">
+            <div class="field">
+                <label class="field__label" for="student">{{ 'review.student'|trans }}</label>
+                <span class="select-wrap">
+                    <select class="select" id="student" name="enrollment" required>
+                        <option value="">{{ 'review.choose'|trans }}</option>
+                        {% set course = null %}
+                        {% for holder in holders %}
+                            {% if holder.courseId != course %}
+                                {% if course %}</optgroup>{% endif %}
+                                {% set course = holder.courseId %}
+                                <optgroup label="{{ holder.courseName }}">
+                            {% endif %}
+                            <option value="{{ holder.enrollmentId }}"{{ holder.enrollmentId == suggested ? ' selected' }}>{{ holder.studentName }}</option>
+                        {% endfor %}
+                        </optgroup>
+                    </select>
+                    {{ icon('expand-more', null, 'select-wrap__icon') }}
+                </span>
+            </div>
+            <div class="field">
+                <label class="field__label" for="lessons">{{ 'review.lessons'|trans }}</label>
+                <input class="input" type="number" min="1" max="100" inputmode="numeric" id="lessons" name="lessons" aria-describedby="lessons-help">
+                <p class="field__help" id="lessons-help">{{ 'review.lessons_help'|trans }}</p>
+            </div>
+            <div class="payments-page__pair">
+                {% include 'components/_link_button.html.twig' with {label: 'review.cancel'|trans, href: path('payments_index'), variant: 'secondary', size: 'lg'} only %}
+                {% include 'components/_button.html.twig' with {label: 'review.credit_chosen'|trans, type: 'submit', size: 'lg'} only %}
+            </div>
+        </form>
+    </div>
+{% endblock %}

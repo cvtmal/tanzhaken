@@ -1,0 +1,34 @@
+{# Confirm "paid another way" (payments_settle). Variable: row (OpenPassRow). `balance` is what this page showed: a
+   second tap finds another balance and adds nothing. #}
+{% extends 'layout/teacher.html.twig' %}
+{% trans_default_domain 'payments' %}
+
+{% block title %}{{ 'settle.title'|trans }} · {{ brand_name }}{% endblock %}
+
+{% block main %}
+    {% set name = row.firstName ~ ' ' ~ row.lastName %}
+    <div class="payments-page">
+        {% include 'components/_page_header.html.twig' with {
+            title: 'settle.title'|trans,
+            subtitle: 'link.subtitle'|trans({name: name, course: row.courseName}),
+            back_href: path('payments_index'),
+            back_label: 'index.back'|trans,
+        } only %}
+        {% if row.inReview %}
+            {% include 'components/_alert.html.twig' with {variant: 'warning', text: 'settle.in_review'|trans} only %}
+        {% endif %}
+        <p>{{ 'settle.text'|trans({count: row.lessons, name: name}) }}</p>
+        <form method="post" action="{{ path('payments_settle_save', {enrollmentId: row.enrollmentId}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('payments') }}">
+            <input type="hidden" name="balance" value="{{ row.balance }}">
+            <div class="field">
+                <label class="field__label" for="settle-note">{{ 'settle.note'|trans }} <span class="field__optional">{{ 'component.form.optional'|trans({}, 'messages') }}</span></label>
+                <input class="input" id="settle-note" name="note" type="text" maxlength="255" placeholder="{{ 'settle.note_placeholder'|trans }}">
+            </div>
+            <div class="payments-page__pair">
+                {% include 'components/_link_button.html.twig' with {label: 'settle.cancel'|trans, href: path('payments_index'), variant: 'secondary', size: 'lg'} only %}
+                {% include 'components/_button.html.twig' with {label: 'settle.submit'|trans({count: row.lessons}), type: 'submit', size: 'lg'} only %}
+            </div>
+        </form>
+    </div>
+{% endblock %}

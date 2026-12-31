@@ -1,0 +1,10 @@
+Data dal:;="01.01.2026"
+Data al:;="31.01.2026"
+Categoria:;="Tutte"
+Conto:;="CH2908999100200300401"
+Valuta:;="CHF"
+
+Data;Tipo di movimento;Testo di avviso;Accredito in CHF;Addebito in CHF;Tag;Categoria
+
+05.01.2026;Registrazione contabile;"ACCREDITO CH7308999700000000011 MITTENTE: ANNA MUSTER VIA 1 6500 X COMUNICAZIONI: SALSA";150;;;
+04.01.2026;Registrazione contabile;"ACQUISTO";;-20;;

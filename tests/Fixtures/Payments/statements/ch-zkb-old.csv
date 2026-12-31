@@ -1,0 +1,8 @@
+﻿"Datum";"Buchungstext";"Whg";"Betrag Detail";"ZKB-Referenz";"Referenznummer";"Belastung CHF";"Gutschrift CHF";"Valuta";"Saldo CHF";"Zahlungszweck"
+"11.02.2020";"Gutschrift Auftraggeber: LENA VOGELSANG";"";"";"L100000001";"";"";"280.00";"11.02.2020";"3'104.50";""
+"";"LENA VOGELSANG, LINDENWEG 4, 3999 MUSTERLINGEN";"";"";"";"";"";"";"";"";"RF27TH7K2M0143"
+"10.02.2020";"Gutschrift Auftraggeber: TANZGRUPPE MUSTER";"";"";"L100000002";"";"";"1'350.00";"10.02.2020";"2'824.50";""
+"";"TANZGRUPPE MUSTER, SEEWEG 1, 3999 MUSTERLINGEN";"";"";"";"";"";"";"";"";"PAUSCHALE"
+"09.02.2020";"Belastung E-Banking: SAALVERMIETUNG MORGENROT GMBH";"";"";"L100000003";"";"1'245.50";"";"09.02.2020";"1'474.50";""
+"";"SAALVERMIETUNG MORGENROT GMBH, SAALPLATZ 1, 3999 MUSTERLINGEN";"";"";"";"";"";"";"";"";"MIETE FEBRUAR"
+"08.02.2020";"Bezug Bancomat";"";"";"L100000004";"";"20.00";"";"08.02.2020";"2'720.00";""

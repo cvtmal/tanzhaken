@@ -1,0 +1,26 @@
+"Beispiel Volksbank eG"
+
+"Umsatzanzeige"
+
+"BLZ:";"99900010";;"Datum:";"24.06.2020"
+"Konto:";"1000200030";;"Uhrzeit:";"23:21:46"
+"Abfrage von:";"Studio Wirbelwind";;"Kontoinhaber:";"Studio Wirbelwind"
+
+"Zeitraum:";;"von:";"01.06.2020";"bis:";
+"Betrag in EUR:";;"von:";" ";"bis:";" "
+"Sortiert nach:";"Buchungstag";"absteigend"
+
+"Buchungstag";"Valuta";"Auftraggeber/Zahlungsempfänger";"Empfänger/Zahlungspflichtiger";"Konto-Nr.";"IBAN";"BLZ";"BIC";"Vorgang/Verwendungszweck";"Kundenreferenz";"Währung";"Umsatz";" "
+"24.06.2020";"24.06.2020";"STUDIO WIRBELWIND";"LENA VOGELSANG";;"DE41999000107000000011";;"TESTDE00XXX";"Überweisungsgutschr.
+RF27TH7K2M0143 SALSA 10ER-K
+ARTE";;"EUR";"95,00";"H"
+"23.06.2020";"23.06.2020";"STUDIO WIRBELWIND";"MIRJAM KOESTER";;"DE14999000107000000012";;"TESTDE00XXX";"Überweisungsgutschr.
+BACHATA KURS JUNI RF61TH4D9
+P0143";;"EUR";"95,00";"H"
+"22.06.2020";"22.06.2020";"STUDIO WIRBELWIND";"JONAS DREIBLATT";;"DE57999000107000000014";;"TESTDE00XXX";"Überweisungsgutschr.
+TANZKURS";;"EUR";"60,00";"H"
+"19.06.2020";"19.06.2020";"STUDIO WIRBELWIND";"SAALVERMIETUNG MORGENROT GMBH";;"DE90999000107000000099";;"TESTDE00XXX";"Basislastschrift
+MIETE JUNI";;"EUR";"1.245,50";"S"
+
+"01.06.2020";;;;;;;;;"Anfangssaldo";"EUR";"3.176,91";"H"
+"24.06.2020";;;;;;;;;"Endsaldo";"EUR";"2.181,41";"H"

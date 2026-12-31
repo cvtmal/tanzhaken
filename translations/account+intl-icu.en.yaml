@@ -131,7 +131,7 @@ privacy:
     title: Privacy
     heading: Privacy statement
     lede: 'This page explains which data {brand} stores, why, where, for how long, and how it is deleted.'
-    updated: 'Last updated: 11 November 2026'
+    updated: 'Last updated: 31 December 2026'
     value:
         placeholder: Placeholder
         not_configured: Not configured
@@ -166,6 +166,9 @@ privacy:
         credits:
             heading: Passes and credits
             text: 'The passes a student has received: number of lessons, date, an optional note, and the date a pass was voided.'
+        payments:
+            heading: Payments
+            text: 'Only if a teacher takes payments for passes in the app: the account they are paid to with its holder and address, the price of a pass, and which student was asked to pay for a pass, when, how much and under which reference. When the teacher uploads a bank statement, the payments that match a pass or need checking are stored with the date, the amount, the name and IBAN of the payer and the payment text. The statement file itself is never stored. Other income is not stored, unless it looked like a payment for a pass and the teacher had to check it. All of this is kept until the teacher deletes the account.'
         attendance:
             heading: Attendance
             text: 'Whether a student was present or absent at a lesson, whether this came from the QR check-in or from the teacher, and when it was recorded.'

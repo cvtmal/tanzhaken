@@ -1,0 +1,3 @@
+Buchungsdatum;Valutadatum;Buchungstext;Interne Notiz;Währung;Betrag;Belegdaten;Belegnummer;Auftraggebername;Auftraggeberkonto;Auftraggeber BLZ;Empfängername;Empfängerkonto;Empfänger BLZ;Zahlungsgrund
+05.01.2026;05.01.2026;GUTSCHRIFT;;EUR;150,00;;1;Anna Muster;DE41999000107000000011;;Lehrer;DE79999000101000200030;;Salsa
+04.01.2026;04.01.2026;ZAHLUNG;;EUR;-20,00;;2;Lehrer;DE79999000101000200030;;Shop;DE41999000107000000011;;x

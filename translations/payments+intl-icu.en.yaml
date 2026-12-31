@@ -1,0 +1,261 @@
+# Pass renewals by bank transfer (module Payments).
+
+# What a student sees: the payment card after a check-in and the payment page /p/{token}. Public
+# facts only (S4): the check-in label, never the full name.
+public:
+    card:
+        heading: Your next pass
+        what: '{lessons, plural, one {# lesson} other {# lessons}} with {teacher}'
+        lead:
+            zero: That was the last lesson on your pass.
+            owed: This lesson comes off your next pass.
+        hint: Then open your banking app and scan it from your photos. Or scan the code here with another phone.
+        later: Pay later or copy the details
+    code:
+        label: 'Payment code: {lessons, plural, one {# lesson} other {# lessons}}, {amount} to {holder}'
+    save:
+        button: Save the code as a picture
+        hint: Then open your banking app, start scanning a code and pick the picture from your photos. Most banking apps can do this.
+        ios: 'On iPhone and iPad: tap the button, then "Save Image".'
+    page:
+        title: Pay your next pass
+        # No closing full stop: a label may already end with one ("Mia S.").
+        heading: 'Next pass for {label}'
+        what: '{lessons, plural, one {# lesson} other {# lessons}} · {course} with {teacher}'
+        to_pay: To pay
+        scan: Scan with a banking app on another device.
+        phone: Paying on this phone?
+    values:
+        heading: Or enter the payment yourself
+        holder: Pay to
+        place: Postal code and town
+        iban: IBAN
+        amount: Amount
+        reference: Reference
+        note: 'Put the reference in the reference or message field. It tells {teacher} that the money is from you.'
+    copy:
+        button: Copy
+        label: 'Copy: {value}'
+        done: Copied
+        status: '{value} copied'
+    next:
+        heading: After you pay
+        text: '{teacher} adds your new pass when the money has arrived. This can take a few days.'
+        later: Paying later? Keep the link to this page.
+        copy: Copy the link
+        copied: Link copied
+    paid:
+        title: Thank you
+        heading: 'Thank you, {label}'
+        # Also shown when the teacher added lessons some other way, so it does not say "paid".
+        text: 'This pass for {course} is settled. There is nothing more to pay here.'
+        again: 'Questions? Ask {teacher}.'
+    message:
+        unavailable:
+            heading: "This payment page isn't available"
+            text: Ask your teacher for a new link.
+        too_many:
+            heading: Too many attempts
+            text: Wait a minute and try again.
+
+grant:
+  note: "Paid by bank transfer on {date, date, medium}"
+
+# Teacher pages. Keys named by the code: payments.refused.* (InvalidPaymentAction),
+# payments.import.error.* (UnreadableStatement), review.reason.* (ReviewReason), credited.basis.* (MatchBasis).
+payments:
+  refused:
+    already_decided: This payment is already done. Nothing was changed.
+    not_active: This student is no longer in the course, so no lessons were added.
+    not_set_up: Payments are switched off. Switch them on in the settings first.
+    balance_changed: This student’s lessons changed in the meantime. Nothing was added. Please look again.
+    grant_changed: The lessons for this payment were changed by hand since then. Correct them on the student’s page.
+  import:
+    error:
+      unknown_format: This is not a file we can read. Choose the XML file (camt.053 or camt.054) or the CSV file from your bank. A ZIP file with XML files works too.
+      empty: This file is empty.
+      too_large: This file is too large. Download a shorter period and try again.
+      broken: This file is damaged. Download it from your bank again.
+
+index:
+  title: Payments
+  settings: Settings
+  back: Back to payments
+
+setup:
+  title: Let passes pay for themselves
+  text: When a pass runs out, the check-in page shows the student a payment code for the next one. You upload your bank’s file, and the lessons are added for you.
+  action: Set up payments
+  time: You need your IBAN and about a minute.
+  off_title: Payments are switched off
+  off_text: Students see no payment code. Your settings are saved, so you can switch it on again at any time.
+  off_action: Open the settings
+
+upload:
+  title: Upload your bank file
+  files:
+    label: Statement file from your bank
+    help: You can choose several files. We do not keep them.
+  last: 'Last upload: {date}.'
+  overlap: Overlapping days are fine, nothing counts twice.
+  submit: Read the file
+  where: Where do I find this file?
+  where_text: In your online banking, open your account and look for “Export”, “Download” or “Statements”. Choose camt.053 or camt.054 (XML) if you can, otherwise CSV.
+
+report:
+  title: '{count, plural, one {File read} other {# files read}}'
+  credited: '{count, plural, one {# pass added} other {# passes added}}'
+  to_review: '{count, plural, one {# payment needs your answer} other {# payments need your answer}}'
+  nothing_new: No new payments for passes
+  already: '{count, plural, one {# payment was} other {# payments were}} already here from an earlier upload'
+  other: '{count, plural, one {# other payment} other {# other payments}} ignored'
+  unreadable: '{count, plural, one {# line} other {# lines}} could not be read. Please look for missing payments in your bank account.'
+  refused: '“{name}” was not read'
+
+review:
+  title: Please check
+  intro: We only add a pass when we are sure. Please answer for these.
+  # Fallback when the bank gives no name.
+  unknown_payer: No name given
+  paid_by: From
+  text: Message
+  who: 'Is this for {name}, {course}?'
+  who_unknown: Whose pass is this?
+  credit: 'Add the pass for {name}'
+  credit_chosen: Add the pass
+  other: Another student or number of lessons
+  student: Student
+  choose: Choose a student
+  lessons: Lessons
+  lessons_help: Leave empty for the usual pass.
+  added: It is for the pass I already added
+  dismiss: Not for a pass
+  returned_undo: 'Take the pass back from {name}'
+  returned_student: 'Open {name}'
+  returned_done: Done, nothing more to do
+  reason:
+    no_reference: The payment does not say which pass it is for.
+    ambiguous: This could be for more than one pass.
+    amount_differs: The amount is not the price of the pass.
+    amount_differs_price: 'The amount is not the price of the pass ({price}).'
+    paid_twice: This pass was already paid. It may be a second payment by mistake, or an early payment for the next pass.
+    pass_added_by_hand: You added a pass by hand after this student was asked to pay. The money may be for that pass.
+    unknown_reference: We do not know the payment reference.
+    not_booked_yet: The date of this payment is still to come, so the money may not have arrived yet.
+    not_active: This student has left the course, or the course or student is archived.
+    returned: The bank took this payment back, so the pass is not paid. Take the pass back, and the student is asked to pay again.
+    returned_other: The bank took this payment back, so the pass may not be paid. Check the lessons on the student’s page and talk to the student.
+    undone: You took this pass back. What is the payment for?
+  cancel: Cancel
+  choose_student: Choose a student first.
+  lessons_out_of_range: 'Enter a number of lessons between 1 and {max}.'
+  done:
+    credited: 'Pass added for {name} ({course}).'
+    added: Done. No extra lessons were added.
+    dismissed: Put aside. No lessons were added.
+
+owing:
+  title: Who still owes
+  count: '{count, plural, one {# student} other {# students}}'
+  none: Nobody owes a pass right now.
+  asked: 'Code shown on {date}'
+  not_asked: Code not shown yet
+  in_review: Payment to check
+  link: Copy link
+  link_send: Send link
+  link_copied: Copied
+  link_create: Payment link
+  paid: Paid another way
+  changed: This list has changed. Please look again before you go on.
+
+link:
+  title: Payment link
+  subtitle: '{name}, {course}'
+  text: The page behind this link shows the payment code. The pass is added when the money is in your bank file.
+  message_label: Message to send
+  message: 'Hi {name}, your {course} pass is used up. You can pay the next one here: {url}'
+  send: Send message
+  copy: Copy message
+  copied: Copied
+  url_label: Link only
+
+settle:
+  title: Paid another way?
+  text: 'This adds {count, plural, one {# lesson} other {# lessons}} for {name} and takes them off the list.'
+  in_review: There is a payment to check that may be from this student. Look at it first, or the pass counts twice.
+  note: How was it paid?
+  note_placeholder: Cash, TWINT …
+  default_note: Paid another way (not by bank transfer)
+  submit: 'Yes, add {count, plural, one {# lesson} other {# lessons}}'
+  cancel: Cancel
+  done: '{count, plural, one {# lesson} other {# lessons}} added for {name} ({course}).'
+
+credited:
+  title: Passes added
+  none: Passes paid by bank transfer show up here.
+  more: 'Show {count} more'
+  undo: Undo
+  undo_label: 'Undo: {name}'
+  basis:
+    reference: Found by the payment code
+    payer: Found by the payer’s account
+    name: Found by the student’s name
+    teacher: You decided
+
+dismissed:
+  title: 'Put aside ({count})'
+  undo_label: 'Undo: payment of {date}'
+
+undo:
+  title: Undo this?
+  credited: 'The lessons from this payment are taken away again:'
+  after: The payment goes back to “Please check”, and the student owes the pass again.
+  dismissed: The payment goes back to “Please check”.
+  submit: Yes, undo
+  cancel: Cancel
+  done: Undone. The payment is back in “Please check”.
+
+settings:
+  title: Payment settings
+  intro: Students see a payment code when their pass runs out.
+  pass: Your pass
+  price:
+    label: Price of a pass
+  currency:
+    label: Currency
+  lessons:
+    label: Lessons per pass
+  account: Your account
+  holder:
+    label: Account holder
+    help: As your bank writes it.
+  iban:
+    label: IBAN
+  address: Your address
+  address_why: Only needed for an account in Switzerland or Liechtenstein, because the Swiss QR-bill shows it.
+  street: Street
+  house_number: No.
+  postal_code: Postcode
+  town: Town
+  country:
+    label: Country
+    CH: Switzerland
+    LI: Liechtenstein
+    DE: Germany
+    AT: Austria
+  submit: Save
+  submit_on: Save and switch on
+  saved: Settings saved.
+  switched_on: Payments are on. Students see a payment code when their pass runs out.
+  courses:
+    title: Courses with another price
+    intro: Leave a field empty to use your usual pass.
+    submit: Save course prices
+    saved: Course prices saved.
+  off:
+    title: Switch payments off?
+    text: Students see no payment code any more, and payment links stop working. Your settings, passes and lessons stay as they are.
+    link: Switch payments off
+    submit: Yes, switch off
+    cancel: Cancel
+    done: Payments are switched off.

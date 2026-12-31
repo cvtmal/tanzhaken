@@ -133,6 +133,7 @@ final class PublicCheckInController extends AbstractController
             'label' => $confirmation->label,
             'balance' => $confirmation->balance,
             'renewal' => RenewalState::fromBalance($confirmation->balance),
+            'next_pass' => $confirmation->nextPass,
         ]));
     }
 

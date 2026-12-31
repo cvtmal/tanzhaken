@@ -1,0 +1,16 @@
+{# The payment page once nothing is due for this link (paid, settled by hand, lessons added some other way): thanks, and no code that could be paid twice.
+   Variables: offer (App\Payments\Service\PassOffer without a code). #}
+{% extends 'layout/public_token.html.twig' %}
+
+{% trans_default_domain 'payments' %}
+
+{% block title %}{{ 'public.paid.title'|trans }} · {{ brand_name }}{% endblock %}
+
+{% block main %}
+    <div class="error-page pay-paid">
+        <span class="error-page__icon pay-paid__icon" aria-hidden="true">{{ icon('check', null, 'icon--24') }}</span>
+        <h1 class="error-page__heading">{{ 'public.paid.heading'|trans({label: offer.studentLabel}) }}</h1>
+        <p class="error-page__text">{{ 'public.paid.text'|trans({course: offer.courseName}) }}</p>
+        <p class="error-page__text">{{ 'public.paid.again'|trans({teacher: offer.teacherName}) }}</p>
+    </div>
+{% endblock %}

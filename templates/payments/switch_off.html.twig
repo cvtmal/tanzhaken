@@ -1,0 +1,19 @@
+{# Confirm switching renewals off (payments_switch_off). #}
+{% extends 'layout/teacher.html.twig' %}
+{% trans_default_domain 'payments' %}
+
+{% block title %}{{ 'settings.off.title'|trans }} · {{ brand_name }}{% endblock %}
+
+{% block main %}
+    <div class="payments-page">
+        {% include 'components/_page_header.html.twig' with {title: 'settings.off.title'|trans, back_href: path('payments_settings'), back_label: 'settings.title'|trans} only %}
+        <p>{{ 'settings.off.text'|trans }}</p>
+        <form method="post" action="{{ path('payments_switch_off_save') }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('payments') }}">
+            <div class="payments-page__pair">
+                {% include 'components/_link_button.html.twig' with {label: 'settings.off.cancel'|trans, href: path('payments_settings'), variant: 'secondary', size: 'lg'} only %}
+                {% include 'components/_button.html.twig' with {label: 'settings.off.submit'|trans, type: 'submit', size: 'lg'} only %}
+            </div>
+        </form>
+    </div>
+{% endblock %}

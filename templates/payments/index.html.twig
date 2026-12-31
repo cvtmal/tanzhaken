@@ -1,0 +1,43 @@
+{# The payments page (payments_index, payments_upload on an invalid upload). Variables: the class docblock of
+   App\Payments\Controller\PaymentsController. One column on phones: the report of the last upload, "Please
+   check" (only when something waits), the upload, "Who still owes", passes added, put aside; from 64rem the upload and the history stand on the
+   right (payments.css). Everything works without JS; assets/js/payment-link.js copies or shares a link in place. #}
+{% extends 'layout/teacher.html.twig' %}
+{% trans_default_domain 'payments' %}
+{% set page_scripts = ['payment-link'] %}
+
+{% block title %}{{ 'index.title'|trans }} · {{ brand_name }}{% endblock %}
+
+{% block main %}
+    {% set is_on = profile and profile.isEnabled %}
+    {% embed 'components/_page_header.html.twig' with {title: 'index.title'|trans, is_on: is_on} only %}
+        {% trans_default_domain 'payments' %}
+        {% block page_actions %}
+            {% if is_on %}
+                {% include 'components/_link_button.html.twig' with {label: 'index.settings'|trans, href: path('payments_settings'), variant: 'secondary', size: 'pill', attr: {class: 'payments__tap'}} only %}
+            {% endif %}
+        {% endblock %}
+    {% endembed %}
+
+    {% if not is_on %}
+        {% set state = profile ? 'off_' : '' %}
+        {% include 'components/_empty_state.html.twig' with {
+            title: ('setup.' ~ state ~ 'title')|trans,
+            text: ('setup.' ~ state ~ 'text')|trans,
+            action: {label: ('setup.' ~ state ~ 'action')|trans, href: path('payments_settings')},
+        } only %}
+        {% if not profile %}<p class="payments__setup-time">{{ 'setup.time'|trans }}</p>{% endif %}
+    {% else %}
+        {% if report %}
+            {% include 'payments/_report.html.twig' with {report: report} only %}
+        {% endif %}
+        <div class="payments">
+            {% if to_review is not empty %}
+                {% include 'payments/_review.html.twig' with {payments: to_review, asked: asked, creditable: creditable} only %}
+            {% endif %}
+            {% include 'payments/_upload.html.twig' with {form: upload_form, last_import: last_import, timezone: app.user.timezone} only %}
+            {% include 'payments/_owing.html.twig' with {rows: owing, timezone: app.user.timezone} only %}
+            {% include 'payments/_history.html.twig' with {credited: credited, dismissed: dismissed} only %}
+        </div>
+    {% endif %}
+{% endblock %}

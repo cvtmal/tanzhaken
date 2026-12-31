@@ -1,0 +1,20 @@
+{# The next pass on the check-in result page (checkin/result.html.twig). Plain card without a state colour: the check-in
+   above stays the message of the page.
+   Params: offer (App\Payments\Service\PassOffer), code (PaymentCode, its code), code_svg (string), is_owed (bool: the balance is below zero). #}
+{% set amount = (code.amount / 100)|format_currency(code.currency, locale: app.locale) %}
+<section class="pay-card" aria-labelledby="pay-card-title">
+    <h2 class="pay-card__title" id="pay-card-title">{{ 'public.card.heading'|trans({}, 'payments') }}</h2>
+    <p class="pay-amount">{{ amount }}</p>
+    <p class="pay-card__what">{{ 'public.card.what'|trans({lessons: offer.lessons, teacher: offer.teacherName}, 'payments') }}</p>
+    <p class="pay-card__lead">{{ (is_owed ? 'public.card.lead.owed' : 'public.card.lead.zero')|trans({}, 'payments') }}</p>
+    {% include 'payments/public/_code.html.twig' with {code: code, code_svg: code_svg, lessons: offer.lessons, amount: amount} only %}
+    {% include 'payments/public/_save.html.twig' with {token: offer.token, hint: 'public.card.hint'|trans({}, 'payments'), variant: 'soft'} only %}
+    {% include 'components/_link_button.html.twig' with {
+        label: 'public.card.later'|trans({}, 'payments'),
+        href: path('payments_public', {token: offer.token}),
+        variant: 'text',
+        icon: 'arrow-forward',
+        icon_position: 'end',
+        full_width: true,
+    } only %}
+</section>

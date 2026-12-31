@@ -1,0 +1,6 @@
+﻿Buchungstag;Wertstellung;Umsatzart;Buchungstext;Betrag;Währung;IBAN Kontoinhaber;Kategorie;Sender;Empfänger;Verwendungszweck
+15.01.2026;15.01.2026;Gutschrift;"Lena Vogelsang RF27TH7K2M0143 Salsa 10er-Karte End-to-End-Ref.: NOTPROVIDED";95,00;EUR;DE79999000101000200030;Unkategorisiert;Lena Vogelsang;;RF27TH7K2M0143 Salsa 10er-Karte
+14.01.2026;14.01.2026;Gutschrift;"Jonas Dreiblatt Tanzkurs Januar End-to-End-Ref.: NOTPROVIDED";60,00;EUR;DE79999000101000200030;Unkategorisiert;Jonas Dreiblatt;;Tanzkurs Januar
+13.01.2026;13.01.2026;Dauerauftrag;"Saalvermietung Morgenrot GmbH Miete Januar End-to-End-Ref.: NOTPROVIDED";-1245,50;EUR;DE79999000101000200030;Unkategorisiert;;Saalvermietung Morgenrot GmbH;Miete Januar
+12.01.2026;12.01.2026;Gutschrift;"Mirjam Köster End-to-End-Ref.: RF41TH1NZC0311";95,00;EUR;DE79999000101000200030;Unkategorisiert;Mirjam Köster;;
+10.01.2026;10.01.2026;Zinsen/Entgelte;"Kontoführungsentgelt";-12,90;EUR;DE79999000101000200030;Unkategorisiert;;;Kontoführungsentgelt

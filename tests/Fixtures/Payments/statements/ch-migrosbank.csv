@@ -1,0 +1,19 @@
+﻿"Kontoauszug von:";"2026-02-01"
+"Kontoauszug bis:";"2026-02-28"
+;
+"Vertrag:";"11111111"
+"Kontonummer / IBAN:";"100.200.30 / CH61 0899 9100 2003 0060 1"
+"Bezeichnung:";"Privatkonto"
+"Saldo:";""
+;
+"Tanzstudio Wirbelwind"
+"Beispielweg 5"
+"3999 Musterlingen"
+;
+;
+"Datum";"Buchungstext";"Mitteilung";"Referenznummer";"Betrag";"Saldo";"Valuta"
+"20.02.2026";"Zahlungseingang Lena Vogelsang, Lindenweg 4, 3999 Musterlingen, CH7308999700000000011";"RF27TH7K2M0143";;"280.00";"1280.00";"20.02.2026"
+"20.02.2026";"Zahlungseingang Mirjam Tschudin, Seegasse 9, 3999 Musterlingen, CH4608999700000000012";"";"21 00000 00000 00203 60000 02079";"280.00";"1560.00";"20.02.2026"
+"23.02.2026";"Saalvermietung Morgenrot GmbH, Saalplatz 1, 3999 Musterlingen, CH2508999700000000099";"Miete Februar";;"-1245.50";"314.50";"23.02.2026"
+"24.02.2026";"Zahlungseingang Jonas Abplanalp, Dorfstrasse 1, 3999 Musterlingen, CH8908999700000000014";"Tanzkurs Februar";;"180.00";"494.50";"24.02.2026"
+"25.02.2026";"Kontoführungsgebühr";"";;"-5.00";"489.50";"25.02.2026"

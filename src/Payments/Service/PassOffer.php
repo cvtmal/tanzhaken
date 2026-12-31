@@ -13,8 +13,9 @@ use Symfony\Component\Uid\Uuid;
 final readonly class PassOffer
 {
     /**
-     * @param string $token  the capability of the public payment page of this request (`/p/{token}`)
-     * @param bool   $isPaid the request is paid or settled: show "thank you", not the code
+     * @param string           $token  the capability of the public payment page of this request (`/p/{token}`)
+     * @param PaymentCode|null $code   null when nothing is due
+     * @param bool             $isPaid the request is paid or settled: show "thank you", not the code
      */
     public function __construct(
         public Uuid $requestId,
@@ -23,7 +24,7 @@ final readonly class PassOffer
         public string $courseName,
         public string $studentLabel,
         public int $lessons,
-        public PaymentCode $code,
+        public ?PaymentCode $code,
         public bool $isPaid,
     ) {
     }

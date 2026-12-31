@@ -10,7 +10,7 @@ paths:
 # Module `CheckIn`
 
 - **Holds:** `CheckInWindow`, the token service, the public check-in flow and the teacher's QR page.
-- **May depend on:** Attendance, Credits, Courses, Students, Account, Shared.
+- **May depend on:** Attendance, Payments, Credits, Courses, Students, Account, Shared.
 - **Owning cycles:** #3 (`CheckInWindow`), #8 (rules), #14 (public flow), #16 (teacher QR page).
 - **Routes (S5):** `checkin_manage` `/lessons/{id}/check-in`, `checkin_status` `/lessons/{id}/check-in/status` (JSON) (#16), `checkin_public` `/c/{token}` (#14).
 - **Tables (S3):** `check_in_window` (#3, #8 add-only).
@@ -41,7 +41,7 @@ Namespace `App\CheckIn\<Layer>`. Placeholder actions in `src/CheckIn/Controller/
 - **Order of checks on the POST (D-041):** `Sec-Fetch-Site: cross-site` → 403 (before any limiter, so a forged request cannot burn the student's IP quota) → `allowIp()` → `allowToken(hash)` for a well-formed token (both 429 + `Retry-After` in whole seconds ≥ 1) → `PublicCheckIn::roster()`, any refusal → 404 → missing or non-UUID `enrollment` → 422 with the roster re-rendered → `confirm()`: refusal → 404, `Recorded` / `AlreadyPresent` → result page, `MarkedByTeacher` → message (200). The GET runs the same steps from the limiters to `roster()`. Every refusal shows the one `message.refused` text.
 - **S8 headers** are set in one private helper, `publicResponse()`: `X-Robots-Tag: noindex, nofollow`, `Referrer-Policy: no-referrer`, `Cache-Control: no-store, private`, on every response of both routes (roster, 422, result, 403, 404, 429). The meta tags `robots` and `referrer` come from `checkin/_base.html.twig`.
 - **Templates:** `templates/checkin/` — `_base`, `roster` (H1), `_name_tile`, `result` (H2), `_pass_card` (H2/H3), `message` (refused / marked / too_many, on the error-page classes). Strings in the `checkin` catalogue; lesson time = `lesson.when` from `lesson.date_pattern` + `format_time(timeFormat: 'short')` in the course zone (D-042). CSS `assets/styles/checkin/checkin.css`; JS `assets/js/checkin-select.js` (footer status, label in `<strong>` from `data-checkin-label`, text around it from `data-checkin-status-before/-after`).
-- **`_base.html.twig` copies the public shell** (wordmark header, `<main id="main">`, `layout/_footer.html.twig`) minus `layout/_flashes.html.twig`: reading `app.flashes` starts a session, and Symfony's session listener then rewrites `Cache-Control` to `max-age=0, must-revalidate, no-store, private`. Any cycle that changes the shell of `layout/public.html.twig` must change this copy too.
+- **`layout/public_token.html.twig` (the frame of `checkin/_base` and of the payment page `/p/{token}`) copies the public shell** (wordmark header, `<main id="main">`, `layout/_footer.html.twig`) minus `layout/_flashes.html.twig`: reading `app.flashes` starts a session, and Symfony's session listener then rewrites `Cache-Control` to `max-age=0, must-revalidate, no-store, private`. Any cycle that changes the shell of `layout/public.html.twig` must change this copy too.
 - **Tests:** `tests/Functional/CheckIn/OpensPublicCheckIn.php` (trait): lesson + enrollments + grants, a window with the fixed `TOKEN` via `CheckInWindowFactory` (hash = `hash('sha256', $token)`), `resetCheckInLimits()` (call in `setUp`), `exhaustLimit()`, attendance/`Balances` helpers, `assertPublicResponse()` (S8 headers, both metas, no `Set-Cookie`). #16 can reuse it once `CheckInWindows::open()` is injected by a route.
 
 ## #16 notes (checkin-teacher-ui)
@@ -51,3 +51,8 @@ Namespace `App\CheckIn\<Layer>`. Placeholder actions in `src/CheckIn/Controller/
 - **Status JSON is counts only** (S4): `{state, expiresAt, secondsLeft, checkedIn, enrolled}`, `Cache-Control: no-store, private`. No names, ids or tokens — keep it that way when extending it.
 - **Lead time is UI only:** `Service\CheckInOffer::LEAD_MINUTES = 15` decides whether "Open check-in" is offered (slot and page); the POST is not gated until #19 adds the rule in `CheckInWindows::open()` (D-055).
 - **Polling** (`assets/js/checkin-live.js`) every 5 s, 15 s after an error, skipped while the tab is hidden; never below 5 s (S8).
+
+## Payment card notes (pass renewals)
+
+- `PublicCheckIn::confirm()` ends with `Service\NextPass::cardFor()`: at a balance ≤ 0 it asks `App\Payments\Service\PassRenewals::offerFor()` for the next pass and draws the code. It catches every `\Throwable` and logs it: the check-in is already committed and must show its result. `null` = the page as before.
+- `result.html.twig` then includes `payments/public/_card.html.twig` below the pass card, whose state line it replaces.

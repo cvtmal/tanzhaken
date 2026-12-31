@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Payments\Service\Statement\Csv;
+
+/**
+ * One booking of a table while its rows are read: later rows may add text or the payments of a batch.
+ */
+final class Booking
+{
+    /** @var list<string> */
+    public array $texts = [];
+
+    /** @var list<array{amount: ?int, currency: ?string, name: ?string, iban: ?string, text: string, bankReference: ?string}> */
+    public array $details = [];
+
+    public ?string $name = null;
+    public ?string $iban = null;
+    public ?string $bankReference = null;
+    public bool $isReversal = false;
+
+    public function __construct(
+        public readonly \DateTimeImmutable $bookedOn,
+        public readonly int $amount,
+        public readonly string $currency,
+        public readonly ?int $balance,
+        public readonly bool $isCurrencyAssumed,
+    ) {
+    }
+}

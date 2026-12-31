@@ -1,0 +1,7 @@
+"Auftragskonto";"Buchungstag";"Valutadatum";"Buchungstext";"Verwendungszweck";"Glaeubiger ID";"Mandatsreferenz";"Kundenreferenz (End-to-End)";"Sammlerreferenz";"Lastschrift Ursprungsbetrag";"Auslagenersatz Ruecklastschrift";"Beguenstigter/Zahlungspflichtiger";"Kontonummer/IBAN";"BIC (SWIFT-Code)";"Betrag";"Waehrung";"Info"
+"DE79999000101000200030";"15.01.26";"15.01.26";"GUTSCHR. UEBERWEISUNG";"RF27TH7K2M0143 Salsa 10er-Karte ";"";"";"";"";"";"";"Lena Vogelsang";"DE41999000107000000011";"TESTDE00XXX";"95,00";"EUR";"Umsatz gebucht"
+"DE79999000101000200030";"15.01.26";"15.01.26";"ECHTZEIT-GUTSCHRIFT";"RF61 TH4D 9P01 43 ";"";"";"";"";"";"";"Mirjam Köster";"DE14999000107000000012";"TESTDE00XXX";"95,00";"EUR";"Umsatz vorgemerkt"
+"DE79999000101000200030";"14.01.26";"14.01.26";"GUTSCHR. UEBERWEISUNG";"Tanzkurs Januar ";"";"";"";"";"";"";"Jonas Dreiblatt";"DE57999000107000000014";"TESTDE00XXX";"60,00";"EUR";"Umsatz gebucht"
+"DE79999000101000200030";"13.01.26";"13.01.26";"FOLGELASTSCHRIFT";"Miete Januar ";"";"";"";"";"";"";"Saalvermietung Morgenrot GmbH";"DE90999000107000000099";"TESTDE00XXX";"-1245,50";"EUR";"Umsatz gebucht"
+"DE79999000101000200030";"12.01.26";"12.01.26";"GUTSCHR. UEBERWEISUNG";"";"";"";"RF41TH1NZC0311";"";"";"";"Mirjam Köster";"DE14999000107000000012";"TESTDE00XXX";"95,00";"EUR";"Umsatz gebucht"
+"DE79999000101000200030";"10.01.26";"10.01.26";"ENTGELTABSCHLUSS";"Entgeltabrechnung ";"";"";"";"";"";"";"";"";"";"-4,95";"EUR";"Umsatz gebucht"

@@ -1,0 +1,18 @@
+{# Upload of the bank's file(s). Params: form (UploadType view, posts to payments_upload);
+   last_import (\DateTimeImmutable|null); timezone (string, the teacher's). #}
+{% trans_default_domain 'payments' %}
+<section class="payments__upload card" aria-labelledby="payments-upload">
+    <h2 class="payments__heading" id="payments-upload">{{ 'upload.title'|trans }}</h2>
+    {{ form_start(form) }}
+        {{ form_errors(form) }}
+        {{ form_row(form.files) }}
+        {% include 'components/_button.html.twig' with {label: 'upload.submit'|trans, type: 'submit', full_width: true} only %}
+    {{ form_end(form) }}
+    {% if last_import %}
+        <p class="payments__meta payments__last">{{ 'upload.last'|trans({date: last_import|format_date('medium', timezone: timezone)}) }} {{ 'upload.overlap'|trans }}</p>
+    {% endif %}
+    <details class="payments-more">
+        <summary class="payments-more__toggle">{{ 'upload.where'|trans }}</summary>
+        <p class="payments__meta">{{ 'upload.where_text'|trans }}</p>
+    </details>
+</section>

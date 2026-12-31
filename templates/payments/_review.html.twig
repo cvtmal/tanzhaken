@@ -1,0 +1,15 @@
+{# "Please check": payments the program was not sure about. Params: payments (list<PaymentRow>);
+   asked (array<string, OpenPassRow> by enrollment id); creditable (see _review_item). #}
+{% trans_default_domain 'payments' %}
+<section class="payments__review" aria-labelledby="payments-review">
+    <div class="payments__heading-row">
+        <h2 class="payments__heading" id="payments-review">{{ 'review.title'|trans }}</h2>
+        <span class="payments__count">{{ payments|length }}</span>
+    </div>
+    <p class="payments__meta payments__intro">{{ 'review.intro'|trans }}</p>
+    <ul class="payments__stack">
+        {% for payment in payments %}
+            {% include 'payments/_review_item.html.twig' with {payment: payment, asked: asked, creditable: creditable} only %}
+        {% endfor %}
+    </ul>
+</section>

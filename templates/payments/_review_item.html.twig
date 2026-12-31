@@ -1,0 +1,70 @@
+{# One payment to decide about. Params: payment (PaymentRow); asked (array<string, OpenPassRow>); creditable (array<string, mixed>,
+   keys: the enrollments a pass can be added to).
+   The most likely answer is the one filled button: the suggested student; for a pass added by hand, that pass; for a
+   returned payment, taking the pass back; without a suggestion, choosing the student. Another student or number of
+   lessons has its own page (payments_choose): the list of students in every card made the page 2 MB. #}
+{% trans_default_domain 'payments' %}
+{% set reason = payment.reason.value %}
+{% set suggested = payment.suggestedEnrollmentId ? payment.suggestedEnrollmentId.toRfc4122 : null %}
+{% set can_credit = suggested and creditable[suggested] is defined %}
+{% set is_returned = reason == 'returned' %}
+{% set is_added = reason == 'pass_added_by_hand' %}
+{% set price = asked[suggested ?? '']|default(null) %}
+{% set token = csrf_token('payments') %}
+<li class="card payment">
+    <div class="payment__head">
+        <p class="payment__amount tabular">{{ (payment.amount / 100)|format_currency(payment.currency) }}</p>
+        <p class="payments__meta">{{ payment.bookedOn|format_date('medium', timezone: false) }}</p>
+    </div>
+    <dl class="payment__facts">
+        <div><dt>{{ 'review.paid_by'|trans }}</dt><dd>{{ payment.payerName ?? 'review.unknown_payer'|trans }}</dd></div>
+        {% if payment.text %}<div><dt>{{ 'review.text'|trans }}</dt><dd>{{ payment.text }}</dd></div>{% endif %}
+    </dl>
+    <p class="payment__reason">
+        {%- if reason == 'amount_differs' and price -%}
+            {{ 'review.reason.amount_differs_price'|trans({price: (price.amount / 100)|format_currency(price.currency)}) }}
+        {%- elseif is_returned and not payment.returnedPaymentId -%}
+            {{ 'review.reason.returned_other'|trans }}
+        {%- else -%}
+            {{ ('review.reason.' ~ reason)|trans }}
+        {%- endif -%}
+    </p>
+
+    {% if is_returned %}
+        <div class="payment__actions">
+            {% if payment.returnedPaymentId %}
+                {% include 'components/_link_button.html.twig' with {label: 'review.returned_undo'|trans({name: payment.suggestedStudent}), href: path('payments_undo', {id: payment.returnedPaymentId}), full_width: true} only %}
+            {% elseif payment.suggestedStudentId %}
+                {% include 'components/_link_button.html.twig' with {label: 'review.returned_student'|trans({name: payment.suggestedStudent}), href: path('student_show', {id: payment.suggestedStudentId}), full_width: true} only %}
+            {% endif %}
+            <form method="post" action="{{ path('payments_dismiss', {id: payment.id}) }}">
+                <input type="hidden" name="_token" value="{{ token }}">
+                {% include 'components/_button.html.twig' with {label: 'review.returned_done'|trans, type: 'submit', variant: 'secondary', full_width: true} only %}
+            </form>
+        </div>
+    {% else %}
+        <h3 class="payment__question">{{ can_credit ? 'review.who'|trans({name: payment.suggestedStudent, course: payment.suggestedCourse}) : 'review.who_unknown'|trans }}</h3>
+        <div class="payment__actions">
+            {% if is_added %}
+                <form method="post" action="{{ path('payments_added', {id: payment.id}) }}">
+                    <input type="hidden" name="_token" value="{{ token }}">
+                    {% include 'components/_button.html.twig' with {label: 'review.added'|trans, type: 'submit', full_width: true} only %}
+                </form>
+            {% endif %}
+            {% if can_credit %}
+                <form method="post" action="{{ path('payments_credit', {id: payment.id}) }}">
+                    <input type="hidden" name="_token" value="{{ token }}">
+                    <input type="hidden" name="enrollment" value="{{ suggested }}">
+                    {% include 'components/_button.html.twig' with {label: 'review.credit'|trans({name: payment.suggestedStudent}), type: 'submit', variant: is_added ? 'secondary' : 'primary', full_width: true} only %}
+                </form>
+            {% endif %}
+            {% if creditable is not empty %}
+                {% include 'components/_link_button.html.twig' with {label: (can_credit ? 'review.other' : 'review.choose')|trans, href: path('payments_choose', {id: payment.id}), variant: can_credit ? 'text' : 'primary', full_width: true} only %}
+            {% endif %}
+            <form method="post" action="{{ path('payments_dismiss', {id: payment.id}) }}">
+                <input type="hidden" name="_token" value="{{ token }}">
+                {% include 'components/_button.html.twig' with {label: 'review.dismiss'|trans, type: 'submit', variant: 'text', full_width: true} only %}
+            </form>
+        </div>
+    {% endif %}
+</li>

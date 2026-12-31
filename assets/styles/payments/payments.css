@@ -1,0 +1,347 @@
+/*
+ * Payments (teacher pages): the payments page (upload, "Please check", who owes, history), its small
+ * confirm pages (.payments-page) and the settings. Tokens only. One column on phones; from 64rem the
+ * decisions stand left, the upload and the history right.
+ */
+
+/* Page */
+.payments,
+.payments__stack {
+    display: grid;
+    gap: var(--space-28);
+}
+
+.payments > *,
+.payments__stack > * {
+    min-width: 0;
+}
+
+.payments__stack {
+    gap: var(--space-12);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.payments__heading {
+    margin: 0 0 var(--space-10);
+    font-size: var(--text-17);
+    font-weight: var(--weight-semibold);
+}
+
+.payments__heading-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-12);
+}
+
+.payments__count,
+.payments__meta {
+    color: var(--color-ink-2);
+    font-size: var(--text-14);
+}
+
+.payments__intro {
+    margin-bottom: var(--space-12);
+}
+
+.payments__last {
+    margin-top: var(--space-12);
+}
+
+.payments__setup-time {
+    color: var(--color-ink-3);
+    font-size: var(--text-14);
+    text-align: center;
+}
+
+/* Pills on these pages are the main tap targets: drawn at the full 44 px. */
+.payments__tap {
+    --btn-height: var(--control-min);
+}
+
+/* Disclosure */
+.payments-more__toggle {
+    display: flex;
+    align-items: center;
+    min-height: var(--control-min);
+    color: var(--color-accent);
+    font-size: var(--text-15);
+    font-weight: var(--weight-semibold);
+    cursor: pointer;
+}
+
+.payments-more__toggle::before {
+    content: "";
+    flex: none;
+    width: 7px;
+    height: 7px;
+    margin: 0 var(--space-10) 0 var(--space-4);
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(-45deg);
+}
+
+.payments-more[open] > .payments-more__toggle::before {
+    transform: rotate(45deg);
+}
+
+.payments-more__toggle::-webkit-details-marker {
+    display: none;
+}
+
+/* Report */
+.payments-report {
+    margin-bottom: var(--space-20);
+}
+
+.payments-report__list {
+    margin: var(--space-4) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* File input: the browser's own button, in the look of a soft button */
+.input--file {
+    height: auto;
+    padding: var(--space-6);
+    font-size: var(--text-14);
+}
+
+.input--file::file-selector-button {
+    min-height: var(--control-min);
+    margin-right: var(--space-10);
+    padding: 0 var(--space-14);
+    border: 0;
+    border-radius: var(--radius-10);
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+    font: inherit;
+    font-weight: var(--weight-semibold);
+    cursor: pointer;
+}
+
+/* One payment to check */
+.payment__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-12);
+}
+
+.payment__amount {
+    font-family: var(--font-serif);
+    font-size: var(--display-24);
+}
+
+.payment__facts {
+    display: grid;
+    gap: var(--space-4);
+    margin: var(--space-8) 0;
+    font-size: var(--text-14);
+}
+
+.payment__facts div {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    gap: var(--space-8);
+}
+
+.payment__facts dt {
+    color: var(--color-ink-3);
+}
+
+.payment__facts dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.payment__reason {
+    padding: var(--space-10) var(--space-12);
+    border-radius: var(--radius-12);
+    background: var(--color-low-bg);
+    font-size: var(--text-14);
+}
+
+.payment__question {
+    margin-top: var(--space-14);
+    font-size: var(--text-16);
+    font-weight: var(--weight-semibold);
+}
+
+.payment__actions {
+    display: grid;
+    gap: var(--space-8);
+    margin-top: var(--space-10);
+}
+
+/* A long name wraps inside the button instead of widening the page. */
+.payment__actions .btn {
+    padding-top: var(--space-8);
+    padding-bottom: var(--space-8);
+    white-space: normal;
+}
+
+/* Who still owes */
+.owing {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-10) var(--space-12);
+    padding: var(--space-12) 0;
+}
+
+.owing + .owing,
+.payment-line + .payment-line {
+    border-top: 1px solid var(--color-inset);
+}
+
+.owing__name a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-min);
+    margin: calc(var(--space-10) * -1) 0;
+    color: var(--color-ink);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+}
+
+.owing__name a:hover {
+    color: var(--color-accent);
+}
+
+.owing__actions {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 1 / -1;
+    gap: var(--space-8);
+}
+
+/* History */
+.payment-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-12);
+    padding: var(--space-10) 0;
+}
+
+.payment-line__text {
+    min-width: 0;
+}
+
+.payment-line__title {
+    font-weight: var(--weight-medium);
+    overflow-wrap: anywhere;
+}
+
+/* Confirm pages and settings */
+.payments-page {
+    display: grid;
+    gap: var(--space-16);
+    max-width: 40rem;
+}
+
+.payments-page > * {
+    min-width: 0;
+    margin-bottom: 0;
+}
+
+.payments-page__names {
+    padding-left: var(--space-20);
+    font-weight: var(--weight-semibold);
+}
+
+.payments-page__text {
+    font-size: var(--text-14);
+    overflow-wrap: anywhere;
+}
+
+.payments-page__pair {
+    display: flex;
+    gap: var(--space-12);
+}
+
+.payments-page__pair > * {
+    flex: 1;
+}
+
+.payments-settings {
+    margin-bottom: var(--space-16);
+}
+
+.payments-settings > .field:last-child {
+    margin-bottom: var(--space-4);
+}
+
+.payments-settings > .payments__meta {
+    margin-bottom: var(--space-14);
+}
+
+.payments-settings__row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-12);
+}
+
+.payments-settings__row--wide-first {
+    grid-template-columns: minmax(0, 1fr) 6rem;
+}
+
+.payments-settings__row--wide-last {
+    grid-template-columns: 7rem minmax(0, 1fr);
+}
+
+/* The section says when the address is needed; "optional" beside each field would say the opposite. */
+.payments-settings__address .field__optional,
+.course-price .field__optional {
+    display: none;
+}
+
+.course-price {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.course-price__name {
+    margin-bottom: var(--space-8);
+    padding: 0;
+    font-weight: var(--weight-semibold);
+}
+
+@media (min-width: 64rem) {
+    .payments {
+        grid-template-areas:
+            "review upload"
+            "review history"
+            "owing history";
+        grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+        grid-template-rows: auto 1fr auto;
+        align-items: start;
+        gap: var(--space-28) var(--space-40);
+    }
+
+    /* Nothing to check: the list moves up beside the upload. */
+    .payments:not(:has(> .payments__review)) {
+        grid-template-areas:
+            "owing upload"
+            "owing history";
+        grid-template-rows: auto 1fr;
+    }
+
+    .payments__upload { grid-area: upload; }
+    .payments__review { grid-area: review; }
+    .payments__owing { grid-area: owing; }
+    .payments__history { grid-area: history; }
+
+    .owing {
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        align-items: center;
+    }
+
+    .owing__actions {
+        grid-column: auto;
+    }
+}

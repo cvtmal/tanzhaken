@@ -1,0 +1,14 @@
+{# The one public message of the payment page, on the error-page frame like the check-in's. It says nothing about the token.
+   Variables: kind ('unavailable' | 'too_many'). #}
+{% extends 'layout/public_token.html.twig' %}
+
+{% block title %}{{ ('public.message.' ~ kind ~ '.heading')|trans({}, 'payments') }} · {{ brand_name }}{% endblock %}
+
+{% block main %}
+    {% set icons = {unavailable: 'qr-code-2', too_many: 'timer'} %}
+    <div class="error-page">
+        <span class="error-page__icon" aria-hidden="true">{{ icon(icons[kind], null, 'icon--24') }}</span>
+        <h1 class="error-page__heading">{{ ('public.message.' ~ kind ~ '.heading')|trans({}, 'payments') }}</h1>
+        <p class="error-page__text">{{ ('public.message.' ~ kind ~ '.text')|trans({}, 'payments') }}</p>
+    </div>
+{% endblock %}

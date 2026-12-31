@@ -1,0 +1,11 @@
+"Kontonummer:";"DE79999000101000200030 / Girokonto";
+
+"Von:";"01.04.2022";
+"Bis:";"30.04.2022";
+"Kontostand vom 30.04.2022:";"2.830,50 EUR";
+
+"Buchungstag";"Wertstellung";"Buchungstext";"Auftraggeber / Begünstigter";"Verwendungszweck";"Kontonummer";"BLZ";"Betrag (EUR)";"Gläubiger-ID";"Mandatsreferenz";"Kundenreferenz";
+"28.04.2022";"28.04.2022";"GUTSCHRIFT";"Lena Vogelsang";"RF27TH7K2M0143 Salsa 10er-Karte";"DE41999000107000000011";"TESTDE00XXX";"95,00";"";"";"";
+"27.04.2022";"27.04.2022";"GUTSCHRIFT";"Jonas Dreiblatt";"Tanzkurs April";"DE57999000107000000014";"TESTDE00XXX";"60,00";"";"";"";
+"25.04.2022";"25.04.2022";"LASTSCHRIFT";"Saalvermietung Morgenrot GmbH";"Miete April";"DE90999000107000000099";"TESTDE00XXX";"-1.245,50";"";"";"";
+"23.04.2022";"23.04.2022";"GUTSCHRIFT";"Tanzgruppe Beispiel e.V.";"RF74 THM5 VA03 11 Gruppe";"DE30999000107000000015";"TESTDE00XXX";"950,00";"";"";"";

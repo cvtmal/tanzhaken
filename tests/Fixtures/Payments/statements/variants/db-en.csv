@@ -1,0 +1,5 @@
+Transactions;;;;
+Booking date;Value date;Transaction Type;Beneficiary / Originator;Payment Details;IBAN;BIC;Customer Reference;Mandate Reference;Creditor ID;Compensation amount;Original Amount;Ultimate creditor;Number of transactions;Number of cheques;Debit;Credit;Currency
+01/15/2026;01/15/2026;"SEPA-Credit Transfer from";Anna Muster;Salsa;DE41999000107000000011;X;;;;;;;;;;1,150.00;EUR
+01/04/2026;01/04/2026;"Direct debit";Shop;x;DE41999000107000000011;X;;;;;;;;;-20.00;;EUR
+Account balance;01/16/2026;;;2,000.00;EUR

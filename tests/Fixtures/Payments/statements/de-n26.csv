@@ -1,0 +1,6 @@
+"Booking Date","Value Date","Partner Name","Partner Iban","Type","Payment Reference","Account Name","Amount (EUR)","Original Amount","Original Currency","Exchange Rate"
+"2026-01-15","2026-01-15","Lena Vogelsang","DE41999000107000000011","Credit Transfer","RF27TH7K2M0143 Salsa 10er-Karte","Hauptkonto","95.00","","",""
+"2026-01-14","2026-01-14","Jonas Dreiblatt","DE57999000107000000014","Credit Transfer","Tanzkurs Januar","Hauptkonto","60.00","","",""
+"2026-01-13","2026-01-13","Saalvermietung Morgenrot GmbH","DE90999000107000000099","Debit Transfer","Miete, Januar","Hauptkonto","-1245.50","","",""
+"2026-01-12","2026-01-12","Muster Papeterie","","Presentment","","Hauptkonto","-9.99","","",""
+"2026-01-11","2026-01-11","Mirjam Köster","DE14999000107000000012","Credit Transfer","","Hauptkonto","95.00","","",""

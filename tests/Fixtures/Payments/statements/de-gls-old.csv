@@ -1,0 +1,5 @@
+Kontonummer;Buchungstag;Wertstellung;Auftraggeber/Empfänger;Buchungstext;VWZ1;VWZ2;VWZ3;VWZ4;VWZ5;VWZ6;VWZ7;VWZ8;VWZ9;VWZ10;VWZ11;VWZ12;VWZ13;VWZ14;Betrag;Kontostand;Währung
+1000200030;10.10.2017;10.10.2017;Lena Vogelsang;"Überweisungsgutschrift";Salsa Zehnerkarte Okt RF27T;H7K2M0143;;;;;;;;;;;;;95,00;4.234,56;EUR
+1000200030;10.10.2017;10.10.2017;Beispiel Mobilfunk AG;"SEPA-Basislastschrift";B4658645 Rechnung;;;;;;;;;;;;;;-98,76;4.139,56;EUR
+1000200030;09.10.2017;09.10.2017;Jonas Dreiblatt;"Überweisungsgutschrift";Tanzkurs;;;;;;;;;;;;;;60,00;4.238,32;EUR
+1000200030;06.10.2017;06.10.2017;Saalvermietung Morgenrot GmbH;"SEPA-Basislastschrift";Miete Oktober;;;;;;;;;;;;;;-1.245,50;4.178,32;EUR

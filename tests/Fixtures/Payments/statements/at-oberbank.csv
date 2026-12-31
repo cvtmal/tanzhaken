@@ -1,0 +1,5 @@
+Buchungsdatum;Wertstellung;Betrag;Währung;Auftraggebername;Auftraggeber IBAN/Kto.Nr.;Auftraggeber BIC/BLZ;Empfängername;Empfänger IBAN/Kto.Nr.;Empfänger BIC/BLZ;Text;Verwendungszweck
+15.01.2026;15.01.2026;95,00;EUR;Lena Vogelsang;AT769999970000000011;TESTAT00XXX;Studio Wirbelwind;AT319999910020003000;TESTAT00XXX;Studio Wirbelwind, RF27TH7K2M0143;RF27TH7K2M0143
+14.01.2026;14.01.2026;60,00;EUR;Jonas Dreiblatt;AT929999970000000014;TESTAT00XXX;Studio Wirbelwind;AT319999910020003000;TESTAT00XXX;Studio Wirbelwind, Tanzkurs Jänner;Tanzkurs Jänner
+13.01.2026;13.01.2026;-1.245,50;EUR;;;;;;;Miete Jänner, Saalvermietung Morgenrot GmbH, Saalplatz 1, 9999 Beispielstadt;
+12.01.2026;12.01.2026;95,00;EUR;Mirjam Köster;AT499999970000000012;TESTAT00XXX;Studio Wirbelwind;AT319999910020003000;TESTAT00XXX;Studio Wirbelwind, RF61 TH4D 9P01 43 Bachata;RF61 TH4D 9P01 43 Bachata

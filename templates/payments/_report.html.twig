@@ -1,0 +1,28 @@
+{# What the last upload did. Params: report {files, credited, to_review, already, other, unreadable: int,
+   refused: list<{name, reason}>} (PaymentsController::upload()). #}
+{% trans_default_domain 'payments' %}
+<div class="payments-report" role="status">
+    {% if report.files > 0 %}
+        <div class="alert alert--{{ report.to_review > 0 or report.unreadable > 0 ? 'warning' : 'success' }}">
+            {{ icon(report.to_review > 0 or report.unreadable > 0 ? 'info' : 'check-circle', null, 'alert__icon') }}
+            <div class="alert__body">
+                <p class="alert__title">{{ 'report.title'|trans({count: report.files}) }}</p>
+                <ul class="payments-report__list">
+                    {% if report.credited > 0 %}<li><strong>{{ 'report.credited'|trans({count: report.credited}) }}</strong></li>{% endif %}
+                    {% if report.to_review > 0 %}<li><strong>{{ 'report.to_review'|trans({count: report.to_review}) }}</strong></li>{% endif %}
+                    {% if report.credited == 0 and report.to_review == 0 %}<li>{{ 'report.nothing_new'|trans }}</li>{% endif %}
+                    {% if report.already > 0 %}<li>{{ 'report.already'|trans({count: report.already}) }}</li>{% endif %}
+                    {% if report.other > 0 %}<li>{{ 'report.other'|trans({count: report.other}) }}</li>{% endif %}
+                    {% if report.unreadable > 0 %}<li>{{ 'report.unreadable'|trans({count: report.unreadable}) }}</li>{% endif %}
+                </ul>
+            </div>
+        </div>
+    {% endif %}
+    {% for refused in report.refused %}
+        {% include 'components/_alert.html.twig' with {
+            variant: 'danger',
+            title: 'report.refused'|trans({name: refused.name}),
+            text: ('payments.import.error.' ~ refused.reason)|trans,
+        } only %}
+    {% endfor %}
+</div>

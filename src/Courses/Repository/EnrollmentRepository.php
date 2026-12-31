@@ -79,4 +79,25 @@ class EnrollmentRepository extends ServiceEntityRepository
 
         return false;
     }
+
+    /**
+     * Every enrollment of the teacher, left ones and archived courses and students included, with
+     * course and student loaded: to match a bank statement with students.
+     *
+     * @return list<Enrollment>
+     */
+    public function findAllOf(Teacher $teacher): array
+    {
+        $found = $this->createQueryBuilder('e')
+            ->innerJoin('e.course', 'c')
+            ->innerJoin('e.student', 's')
+            ->addSelect('c', 's')
+            ->andWhere('c.teacher = :teacher')
+            ->setParameter('teacher', $teacher->getId(), UuidType::NAME)
+            ->orderBy('e.id', 'ASC')
+            ->getQuery()
+            ->getResult();
+
+        return array_values(array_filter(\is_array($found) ? $found : [], static fn (mixed $e): bool => $e instanceof Enrollment));
+    }
 }

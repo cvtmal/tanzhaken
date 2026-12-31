@@ -1,0 +1,4 @@
+Buchungstag;Valuta;Textschlüssel;Primanota;Zahlungsempfänger;ZahlungsempfängerKto;ZahlungsempfängerIBAN;ZahlungsempfängerBLZ;ZahlungsempfängerBIC;Vorgang/Verwendungszweck;Kundenreferenz;Währung;Umsatz;Soll/Haben
+05.01.2026;05.01.2026;51;1;Anna;;DE41999000107000000011;;;Salsa;;EUR;150,00;H
+04.01.2026;04.01.2026;5;1;Shop;;;;;x;;EUR;20,00;S
+04.01.2026;;;;;;;;;;Endsaldo;EUR;1.130,00;H

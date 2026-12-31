@@ -80,6 +80,16 @@
     font-size: var(--text-14);
 }
 
+.dashboard__payments {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-4);
+    min-height: var(--control-min);
+    font-size: var(--text-14);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+}
+
 .dashboard__stack {
     display: flex;
     flex-direction: column;

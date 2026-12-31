@@ -1,0 +1,17 @@
+{# "Save the code as a picture" with its hint: the way to pay on the phone that shows the code. A plain download link;
+   assets/js/save-picture.js opens the share sheet on iPhone and iPad, whose downloads do not reach the photos, and then
+   shows the second hint. The page sets page_scripts = ['save-picture'].
+   Params: token (string), hint (string, translated), variant (string, button variant, default 'primary'). #}
+<div class="pay-save" data-save-picture>
+    {% include 'components/_link_button.html.twig' with {
+        label: 'public.save.button'|trans({}, 'payments'),
+        href: path('payments_public_png', {token: token}),
+        variant: variant|default('primary'),
+        size: 'lg',
+        icon: 'qr-code-2',
+        full_width: true,
+        attr: {download: 'payment-code.png'},
+    } only %}
+    <p class="pay-save__hint">{{ hint }}</p>
+    <p class="pay-save__hint" data-save-picture-ios hidden>{{ 'public.save.ios'|trans({}, 'payments') }}</p>
+</div>

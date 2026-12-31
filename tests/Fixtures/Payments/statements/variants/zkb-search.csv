@@ -1,0 +1,3 @@
+Datum;Buchungstext;Konto;Whg;Belastung;Gutschrift
+05.01.2026;Gutschrift;CH2908999100200300401;CHF;;150.00
+04.01.2026;Bezug;CH2908999100200300401;CHF;20.00;

@@ -61,18 +61,21 @@ final class Balances
      */
     public function forCourse(Teacher $teacher, Uuid $courseId): array
     {
-        $rows = $this->fetch(
+        return self::byId($this->fetch(
             self::SELECT.' AND e.course_id = :course ORDER BY s.last_name, s.first_name, e.id',
             $teacher,
             ['course' => $courseId],
-        );
+        ));
+    }
 
-        $byId = [];
-        foreach ($rows as $balance) {
-            $byId[$balance->enrollmentId->toRfc4122()] = $balance;
-        }
-
-        return $byId;
+    /**
+     * Every enrollment of the teacher, left ones included, keyed by its id (RFC 4122): to match payments.
+     *
+     * @return array<string, EnrollmentBalance>
+     */
+    public function forTeacher(Teacher $teacher): array
+    {
+        return self::byId($this->fetch(self::SELECT.' ORDER BY e.id', $teacher, []));
     }
 
     /**
@@ -99,6 +102,62 @@ final class Balances
             .' ORDER BY b.credits - b.used, b.course_name, b.last_name, b.enrollment_id';
 
         return $this->fetch($sql, $teacher, []);
+    }
+
+    /**
+     * When each active enrollment with nothing left used its last paid lesson; for one without any
+     * lessons so far, when it began. Payments asks whether money came after that.
+     *
+     * @return array<string, \DateTimeImmutable> UTC, keyed by enrollment id (RFC 4122)
+     */
+    public function usedUpSince(Teacher $teacher): array
+    {
+        $rows = $this->connection->executeQuery(
+            <<<'SQL'
+                SELECT x.enrollment_id, x.used_at FROM (
+                    SELECT e.id AS enrollment_id, l.starts_at_utc AS used_at,
+                           ROW_NUMBER() OVER (PARTITION BY e.id ORDER BY l.starts_at_utc, l.id) AS lesson,
+                           (SELECT COALESCE(SUM(g.quantity), 0) FROM credit_grant g
+                              WHERE g.enrollment_id = e.id AND g.voided_at IS NULL) AS credits
+                    FROM enrollment e
+                    INNER JOIN course c ON c.id = e.course_id
+                    INNER JOIN student s ON s.id = e.student_id
+                    INNER JOIN attendance a ON a.student_id = e.student_id AND a.status = 'present'
+                    INNER JOIN lesson_session l ON l.id = a.lesson_session_id AND l.course_id = e.course_id AND l.status <> :cancelled
+                    WHERE c.teacher_id = :teacher AND e.left_at IS NULL AND c.archived_at IS NULL AND s.archived_at IS NULL
+                ) x WHERE x.lesson = x.credits
+                UNION ALL
+                SELECT e.id, e.joined_at
+                FROM enrollment e
+                INNER JOIN course c ON c.id = e.course_id
+                INNER JOIN student s ON s.id = e.student_id
+                WHERE c.teacher_id = :teacher AND e.left_at IS NULL AND c.archived_at IS NULL AND s.archived_at IS NULL
+                  AND NOT EXISTS (SELECT 1 FROM credit_grant g WHERE g.enrollment_id = e.id AND g.voided_at IS NULL)
+                SQL,
+            ['teacher' => $teacher->getId(), 'cancelled' => LessonStatus::Cancelled->value],
+            ['teacher' => UuidType::NAME],
+        )->fetchAllAssociative();
+        $since = [];
+        foreach ($rows as $row) {
+            $since[Uuid::fromBinary((string) $row['enrollment_id'])->toRfc4122()] = new \DateTimeImmutable((string) $row['used_at'], new \DateTimeZone('UTC'));
+        }
+
+        return $since;
+    }
+
+    /**
+     * @param list<EnrollmentBalance> $balances
+     *
+     * @return array<string, EnrollmentBalance>
+     */
+    private static function byId(array $balances): array
+    {
+        $byId = [];
+        foreach ($balances as $balance) {
+            $byId[$balance->enrollmentId->toRfc4122()] = $balance;
+        }
+
+        return $byId;
     }
 
     /**

@@ -1,0 +1,68 @@
+{# Payment page of a student's next pass (PublicPaymentController::show): the code, then the two ways to pay on the phone
+   that shows it: save it as a picture, or copy the values.
+   Variables: offer (App\Payments\Service\PassOffer with a code), code_svg (string), iban (string, in groups of four). #}
+{% extends 'layout/public_token.html.twig' %}
+
+{% trans_default_domain 'payments' %}
+{% set page_scripts = ['copy-value', 'save-picture'] %}
+
+{% block title %}{{ 'public.page.title'|trans }} · {{ brand_name }}{% endblock %}
+
+{% block main %}
+    {% set code = offer.code %}
+    {% set amount = (code.amount / 100)|format_currency(code.currency, locale: app.locale) %}
+    {# Whole amounts are copied without decimals: "180.00" pasted into a German form can turn into 18000. #}
+    {% set decimal_mark = code.scheme.value == 'swiss' ? '.' : ',' %}
+    {% set plain_amount = (code.amount / 100)|number_format(code.amount % 100 == 0 ? 0 : 2, decimal_mark, '') %}
+    <div class="pay-page">
+        <header class="pay-page__head">
+            <h1 class="display-32">{{ 'public.page.heading'|trans({label: offer.studentLabel}) }}</h1>
+            <p class="pay-page__what">{{ 'public.page.what'|trans({lessons: offer.lessons, course: offer.courseName, teacher: offer.teacherName}) }}</p>
+        </header>
+
+        <section class="pay-card" aria-labelledby="pay-code-title">
+            <h2 class="pay-card__title" id="pay-code-title">{{ 'public.page.to_pay'|trans }}</h2>
+            <p class="pay-amount">{{ amount }}</p>
+            {% include 'payments/public/_code.html.twig' with {code: code, code_svg: code_svg, lessons: offer.lessons, amount: amount} only %}
+            <p class="pay-card__caption">{{ 'public.page.scan'|trans }}</p>
+        </section>
+
+        <section class="pay-section" aria-labelledby="pay-phone-title">
+            <h2 class="pay-section__heading" id="pay-phone-title">{{ 'public.page.phone'|trans }}</h2>
+            {% include 'payments/public/_save.html.twig' with {token: offer.token, hint: 'public.save.hint'|trans} only %}
+        </section>
+
+        <section class="pay-section" aria-labelledby="pay-values-title">
+            <h2 class="pay-section__heading" id="pay-values-title">{{ 'public.values.heading'|trans }}</h2>
+            <dl class="pay-values">
+                {% include 'payments/public/_value.html.twig' with {label: 'public.values.holder'|trans, shown: code.holder, copied: code.holder} only %}
+                {# Swiss payment forms ask for it; the QR-bill holds it anyway. A GiroCode has no address. #}
+                {% if code.holderPlace %}
+                    {% include 'payments/public/_value.html.twig' with {label: 'public.values.place'|trans, shown: code.holderPlace, copied: code.holderPlace} only %}
+                {% endif %}
+                {% include 'payments/public/_value.html.twig' with {label: 'public.values.iban'|trans, shown: iban, copied: code.iban} only %}
+                {% include 'payments/public/_value.html.twig' with {label: 'public.values.amount'|trans, shown: amount, copied: plain_amount} only %}
+                {% include 'payments/public/_value.html.twig' with {label: 'public.values.reference'|trans, shown: code.formattedReference, copied: code.reference} only %}
+            </dl>
+            <p class="pay-section__note">{{ 'public.values.note'|trans({teacher: offer.teacherName}) }}</p>
+        </section>
+
+        <section class="pay-section" aria-labelledby="pay-next-title">
+            <h2 class="pay-section__heading" id="pay-next-title">{{ 'public.next.heading'|trans }}</h2>
+            <p class="pay-section__note">{{ 'public.next.text'|trans({teacher: offer.teacherName}) }}</p>
+            <p class="pay-section__note">{{ 'public.next.later'|trans }}</p>
+            {% include 'components/_button.html.twig' with {
+                label: 'public.next.copy'|trans,
+                variant: 'secondary',
+                full_width: true,
+                attr: {hidden: 'hidden'},
+                data: {
+                    'copy-value': url('payments_public', {token: offer.token}),
+                    'copied-label': 'public.next.copied'|trans,
+                    'copied-status': 'public.next.copied'|trans,
+                },
+            } only %}
+        </section>
+        <p class="visually-hidden" role="status" data-copy-status></p>
+    </div>
+{% endblock %}

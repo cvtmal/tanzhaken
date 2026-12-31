@@ -38,12 +38,24 @@ return [
         'path' => './assets/js/checkin-select.js',
         'entrypoint' => true,
     ],
+    'copy-value' => [
+        'path' => './assets/js/copy-value.js',
+        'entrypoint' => true,
+    ],
+    'save-picture' => [
+        'path' => './assets/js/save-picture.js',
+        'entrypoint' => true,
+    ],
     'credit-amount' => [
         'path' => './assets/js/credit-amount.js',
         'entrypoint' => true,
     ],
     'checkin-live' => [
         'path' => './assets/js/checkin-live.js',
+        'entrypoint' => true,
+    ],
+    'payment-link' => [
+        'path' => './assets/js/payment-link.js',
         'entrypoint' => true,
     ],
 ];

@@ -1,6 +1,7 @@
 {# Dashboard "Today" page (dashboard, #17, B1/B2): the date line, the greeting, today's lessons
    with the hero check-in link, the passes to renew and the upcoming lessons. Read-only, no POST (P7).
    Variables: board (App\Dashboard\ReadModel\TodayBoard), renewals (list<App\Credits\ReadModel\EnrollmentBalance>),
+   payments_to_check (int|null, null while payments are off),
    teacher_timezone (string), greeting ('morning'|'afternoon'|'evening'), now (\DateTimeImmutable).
    DOM order Today, Passes to renew, Upcoming (B1); at 64rem the passes move to the right column (B2). #}
 {% extends 'layout/teacher.html.twig' %}
@@ -54,7 +55,7 @@
                 {% endif %}
             </section>
 
-            {% include 'dashboard/_renewals.html.twig' with {renewals: renewals, today_course_ids: board.todayCourseIds} only %}
+            {% include 'dashboard/_renewals.html.twig' with {renewals: renewals, today_course_ids: board.todayCourseIds, payments_to_check: payments_to_check} only %}
 
             {% include 'dashboard/_upcoming.html.twig' with {lessons: board.upcoming, teacher_timezone: teacher_timezone} only %}
         </div>
