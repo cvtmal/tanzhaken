@@ -107,16 +107,48 @@ final class PaymentMatcher
             }
         }
         if ($line->isReversal || ReturnText::isNamedIn($line->text)) {
-            $seats = array_values(array_filter(
-                array_column($this->named(new Phrase($line->text, $payer = new Phrase($line->payerName)), $payer, $book), 0),
-                static fn (Seat $seat): bool => $seat->currency === $line->currency && $seat->price === -$line->amount,
-            ));
+            $seats = $this->paidOutTo($line, $book);
             if ([] !== $seats) {
                 return Decision::review(ReviewReason::Returned, 1 === \count($seats) ? $seats[0] : null);
             }
         }
 
         return Decision::other();
+    }
+
+    /**
+     * The seats whose pass this money out may give back: it names one of their codes or the student, whoever had paid.
+     *
+     * @return list<Seat>
+     */
+    public function refunded(StatementLine $line, Book $book): array
+    {
+        if ($line->amount >= 0) {
+            return [];
+        }
+        $known = array_values(array_filter(array_map($book->byNumber(...), self::numbers($line))));
+
+        if ([] !== $known) {
+            return array_column($known, 0);
+        }
+        $payee = new Phrase($line->payerName);
+
+        // "Aushilfe" to a student is a wage.
+        return array_values(array_filter($this->paidOutTo($line, $book), fn (Seat $seat): bool => $line->isReversal || ReturnText::isNamedIn($line->text) || \in_array('zuruck', Words::of($line->text), true)
+            || $this->isAboutAPass($line, new Phrase($line->text, $payee), $payee, [$seat], NameEvidence::Text, $book)));
+    }
+
+    /**
+     * @return list<Seat>
+     */
+    private function paidOutTo(StatementLine $line, Book $book): array
+    {
+        $payee = new Phrase($line->payerName);
+
+        return array_values(array_filter(
+            array_column($this->named(new Phrase($line->text, $payee), $payee, $book), 0),
+            static fn (Seat $seat): bool => $seat->currency === $line->currency && $seat->price === -$line->amount,
+        ));
     }
 
     private function reference(StatementLine $line, Seat $seat, RequestFacts $request): Decision
@@ -421,6 +453,13 @@ final class PaymentMatcher
             return Decision::review([] === $book->costing($line->amount, $line->currency) ? ReviewReason::AmountDiffers : ReviewReason::NoReference);
         }
 
+        // Another amount with only the course, from a family that dances there: half of it, or two passes.
+        $mended = new Phrase($book->mended($line->text), $payer);
+        $family = array_values(array_filter($book->mentioned($payer), static fn (Seat $seat): bool => $seat->live && $payer->has($seat->lastName) && Words::contains($mended->words, $seat->courseWords)));
+        if ([] !== $family && !Words::speakOfSomethingElse($text->words)) {
+            return Decision::review(ReviewReason::AmountDiffers, 1 === \count($family) ? $family[0] : null);
+        }
+
         // Two passes or more for a first name we know.
         $severalFor = array_values(array_filter($book->mentioned($text), static fn (Seat $seat): bool => $seat->isDue() && $seat->price > 0 && $line->amount > $seat->price && 0 === $line->amount % $seat->price && $text->has($seat->firstNames)));
         if ([] !== $severalFor && !Words::speakOfSomethingElse($text->words)) {
@@ -607,6 +646,10 @@ final class PaymentMatcher
             if (($other->isPartOfName($seat) || $seat->isPartOfName($other)) && $other->sharesFamilyName($seat) && $text->has($other->firstNames)) {
                 return true;
             }
+            // "Hans Jürg" is not his brother Hans Peter.
+            if ($isSameFirst && $other->sharesFamilyName($seat) && !$text->has($seat->firstNames)) {
+                return true;
+            }
             $hasLast = $whole->has($other->lastName);
             // The code says "Salsa, Anna M.": another Anna is only named with her family name.
             if ($isSameFirst ? $hasLast : $hasLast || $payer->has($other->lastName) || $other->sharesFamilyName($seat)) {
@@ -660,7 +703,7 @@ final class PaymentMatcher
      * Another pass that this payment could just as well be for: same price, due as well, and of the same
      * student, of a relative or of somebody this account has paid for, unless the text tells them apart.
      * A pass that was asked for before the student left the course counts too, and one of the same student
-     * with few lessons left: it may be paid early.
+     * with few lessons left: it may be paid early. Or it was paid just now, and this is the same once more.
      *
      * @param list<array{Seat, NameEvidence}> $named
      */
@@ -669,8 +712,10 @@ final class PaymentMatcher
         $namedIds = array_map(static fn (array $found): string => $found[0]->id, $named);
         $paid = $book->payers[$line->payerIban ?? ''] ?? [];
         foreach ($book->seats as $other) {
-            $isSoonDue = $other->studentId === $seat->studentId && ($other->isDueWithin(self::EARLY_LESSONS) || $this->gotAPassSoonAfter($other, $line->bookedOn));
-            if ($other->id === $seat->id || !($isSoonDue || $other->isDue() || null !== $other->open()) || !($this->costs($other, $line) || $this->didCost($other, $line)) || $this->isToldByCourse($text, $seat, $other)) {
+            $isSoonDue = $other->studentId === $seat->studentId && ($other->isDueWithin(self::EARLY_LESSONS) || $this->gotAPassSoonAfter($other, $line->bookedOn) || $this->wasPaidAround($other, $line->bookedOn, self::SLIP_DAYS));
+            // The pass of a brother was added by hand, and here is the money for it.
+            $isSettled = NameEvidence::Payer === $evidence && $this->wasSettledAround($other, $line->bookedOn);
+            if ($other->id === $seat->id || !($isSoonDue || $isSettled || $other->isDue() || null !== $other->open()) || !($this->costs($other, $line) || $this->didCost($other, $line)) || $this->isToldByCourse($text, $seat, $other)) {
                 continue;
             }
             if ($other->studentId === $seat->studentId) {

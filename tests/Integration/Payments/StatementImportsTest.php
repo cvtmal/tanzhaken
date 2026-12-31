@@ -584,6 +584,38 @@ final class StatementImportsTest extends KernelTestCase
         self::assertContains('Abo', array_column(self::service(Payments::class)->toReview($this->teacher), 'text'));
     }
 
+    #[DataProvider('refunds')]
+    public function test_money_given_back_to_the_student_stops_the_pass_a_parent_paid(string $day, string $text, int $credited, bool $isFileOfItsOwn = false): void
+    {
+        $text = str_replace('RF', $this->ask($this->anna), $text);
+        self::mockTime('2026-05-30 09:00:00');
+        $file = $this->file();
+        if ($isFileOfItsOwn) {
+            $file->debit($day, '180.00', 'Anna Müller', $text);
+            $this->import($file);
+        }
+        self::mockTime('2026-05-30 09:00:00');
+        $file->credit('2026-03-06', '180.00', 'Loïc Müller', 'Kurs Salsa Beginners / Müller Anna');
+        if (!$isFileOfItsOwn) {
+            $file->debit($day, '180.00', 'Anna Müller', $text);
+        }
+
+        self::assertSame($credited, $this->import($file)->credited);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1: string, 2: int, 3?: bool}>
+     */
+    public static function refunds(): iterable
+    {
+        yield 'with the reference' => ['2026-03-12', 'Rückzahlung RF', 0];
+        yield 'with a word' => ['2026-03-12', 'Abo zurück', 0];
+        yield 'with nothing' => ['2026-03-12', '', 0];
+        yield 'in the file before' => ['2026-03-12', 'Rückzahlung RF', 0, true];
+        yield 'long before' => ['2026-02-12', 'Abo zurück', 1];
+        yield 'long after' => ['2026-05-20', 'Abo zurück', 1];
+    }
+
     public function test_a_return_with_another_text_does_not_hide_a_payment(): void
     {
         $this->ask($this->anna);

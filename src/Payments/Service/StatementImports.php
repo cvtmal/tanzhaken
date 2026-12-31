@@ -45,6 +45,9 @@ use Symfony\Component\Uid\Uuid;
  */
 final class StatementImports
 {
+    /** Money given back later than this is for another pass. */
+    private const REFUND_DAYS = 60;
+
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly StatementReader $reader,
@@ -142,6 +145,7 @@ final class StatementImports
         foreach ($returns->explained as $payment) {
             $this->putAside($this->payments->findOwned($teacher, Uuid::fromString($payment->id)));
         }
+        $refunds = $this->unexplainedRefunds($statement->lines, $others, $returns, $book);
         foreach (self::referencesFirst($new) as $key => $line) {
             $original = $returns->takenBack[$key] ?? null;
             if (null !== $original && BankPaymentStatus::Credited === $original->status) {
@@ -170,7 +174,7 @@ final class StatementImports
                 $seat = 1 === \count($decision->credits) ? $decision->credits[0][0] : null;
                 if ($line->bookedOn->format('Y-m-d') > $today) {
                     $decision = Decision::review(ReviewReason::NotBookedYet, $seat);
-                } elseif (isset($returns->doubtful[$key])) {
+                } elseif (isset($returns->doubtful[$key]) || self::mayBeRefunded($line, $decision, $refunds)) {
                     $decision = Decision::review(ReviewReason::Returned, $seat);
                 } elseif ($known->mayHave($line)) {
                     $decision = Decision::review(ReviewReason::PaidTwice, $seat);
@@ -183,6 +187,42 @@ final class StatementImports
         $this->audit->record($teacher->getId(), ActorType::Teacher, 'statement.imported', 'statement_import', $import->getId(), $counts + ['format' => $import->getFormat()]);
 
         return new ImportReport($import->getId(), $import->getFormat(), $counts['credited'], $counts['review'], $counts['already'], $counts['other'], $statement->unreadable);
+    }
+
+    /**
+     * Money given back for a pass that is not paired with a payment, as when a parent paid and the student got it back.
+     *
+     * @param array<int, StatementLine> $lines
+     * @param list<StatementLine>       $others the lines of the other files of the upload
+     *
+     * @return list<array{string, StatementLine}> the id of a seat and the money out
+     */
+    private function unexplainedRefunds(array $lines, array $others, Returns $returns, Book $book): array
+    {
+        $explained = array_intersect_key($lines, $returns->undone + $returns->takenBack);
+        $isExplained = static fn (StatementLine $line): bool => array_any($explained, static fn (StatementLine $one): bool => $one->amount === $line->amount && $one->bookedOn->format('Y-m-d') === $line->bookedOn->format('Y-m-d'));
+        $refunds = [];
+        foreach ([...array_diff_key($lines, $explained), ...array_filter($others, static fn (StatementLine $line): bool => $line->amount < 0 && !$isExplained($line))] as $line) {
+            foreach ($this->matcher->refunded($line, $book) as $seat) {
+                $refunds[] = [$seat->id, $line];
+            }
+        }
+
+        return $refunds;
+    }
+
+    /**
+     * @param list<array{string, StatementLine}> $refunds
+     */
+    private static function mayBeRefunded(StatementLine $line, Decision $decision, array $refunds): bool
+    {
+        $seats = array_map(static fn (array $credit): string => $credit[0]->id, $decision->credits);
+
+        return array_any($refunds, static function (array $refund) use ($line, $seats): bool {
+            $days = (int) $line->bookedOn->diff($refund[1]->bookedOn)->format('%r%a');
+
+            return $refund[1]->amount === -$line->amount && $refund[1]->currency === $line->currency && \in_array($refund[0], $seats, true) && $days >= 0 && $days <= self::REFUND_DAYS;
+        });
     }
 
     /**

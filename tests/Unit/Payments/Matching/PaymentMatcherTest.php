@@ -124,6 +124,17 @@ final class PaymentMatcherTest extends TestCase
         self::assertSame(DecisionKind::Review, $this->decide($line, new Book([$due, $other]))->kind);
     }
 
+    public function test_the_same_payment_twice_is_not_for_the_other_course(): void
+    {
+        $due = self::seat('due', 'Mia', 'Frei', 'Salsa 1', [self::request(1)], studentId: 'mia');
+        $other = static fn (string $paid): Seat => self::seat('other', 'Mia', 'Frei', 'Tango Tuesday', [self::paid(2, $paid)], owes: false, studentId: 'mia');
+        $line = self::line(payer: 'Mia Frei', text: '10er Abo', day: '2026-03-13');
+
+        self::assertSame(DecisionKind::Review, $this->decide($line, new Book([$due, $other('2026-03-11')]))->kind);
+        self::assertCredits($this->decide($line, new Book([$due, $other('2026-02-11')])), MatchBasis::Name, ['due']);
+        self::assertCredits($this->decide(self::line(payer: 'Mia Frei', text: 'Abo Salsa 1', day: '2026-03-13'), new Book([$due, $other('2026-03-11')])), MatchBasis::Name, ['due']);
+    }
+
     public function test_what_may_be_for_a_pass_is_never_ignored(): void
     {
         $book = new Book([self::seat('luca', 'Luca', 'Martin', 'Salsa 1', [self::request(1)]), self::seat('mia', 'Mia', 'Frei', 'Salsa 1', [], owes: false)]);
@@ -131,6 +142,28 @@ final class PaymentMatcherTest extends TestCase
         self::assertSame(ReviewReason::AmountDiffers, $this->decide(self::line(36000, payer: 'Reto Bauer', text: 'Luca'), $book)->reason);
         self::assertSame(DecisionKind::Review, $this->decide(self::line(20000, payer: 'Ursula Frei', text: 'Abo'), $book)->kind);
         self::assertSame(DecisionKind::Other, $this->decide(self::line(20000, payer: 'Ursula Frei', text: 'Miete'), $book)->kind);
+        self::assertSame(ReviewReason::AmountDiffers, $this->decide(self::line(9000, payer: 'Beat Frei', text: 'Sal sa 1'), $book)->reason);
+        self::assertSame(DecisionKind::Other, $this->decide(self::line(9000, payer: 'Beat Lang', text: 'Salsa 1'), $book)->kind);
+        self::assertSame(DecisionKind::Other, $this->decide(self::line(9000, payer: 'Beat Frei', text: 'Miete Salsa 1'), $book)->kind);
+    }
+
+    public function test_brothers_who_share_the_first_of_two_first_names(): void
+    {
+        $book = new Book([self::seat('peter', 'Hans Peter', 'Pass', 'Salsa 2', [self::request(1)]), self::seat('juerg', 'Hans Jürg', 'Pass', 'Hip-Hop Kids', [self::request(2)])]);
+        $line = static fn (string $text): StatementLine => self::line(payer: 'Beat Pass', text: $text, references: [self::rf(1)]);
+
+        self::assertSame(DecisionKind::Review, $this->decide($line('Hans Jürg'), $book)->kind);
+        self::assertCredits($this->decide($line('Salsa 2, Hans Peter P.'), $book), MatchBasis::Reference, ['peter']);
+        self::assertCredits($this->decide($line('Hans'), $book), MatchBasis::Reference, ['peter']);
+    }
+
+    public function test_the_money_for_a_brother_whose_pass_was_added_by_hand(): void
+    {
+        $jan = self::seat('jan', 'Jan', 'Martin', 'Hip-Hop Kids', [self::request(1)]);
+        $noah = self::seat('noah', 'Noah', 'Martin', 'Hip-Hop Kids', [self::request(2, status: PassRequestStatus::Settled)], owes: false);
+
+        self::assertSame(DecisionKind::Review, $this->decide(self::line(payer: 'Martin Reto und Jan', text: 'Tanzen'), new Book([$jan, $noah]))->kind);
+        self::assertCredits($this->decide(self::line(payer: 'Martin Reto und Jan', text: 'Tanzen'), new Book([$jan])), MatchBasis::Name, ['jan']);
     }
 
     public function test_the_short_first_name_is_the_sister(): void
