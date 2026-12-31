@@ -67,8 +67,9 @@ Code lives in `src/<Module>/<Layer>/`, namespace `App\<Module>\<Layer>`. A modul
 | `Students` | `Student`, directory pages | Account | `.claude/rules/module-students.md` |
 | `Courses` | `Course`, `Enrollment`, `LessonSession`, schedule, course pages | Students, Account | `.claude/rules/module-courses.md` |
 | `Credits` | `CreditGrant`, `Balances` read model, renewal state | Courses, Students, Account | `.claude/rules/module-credits.md` |
+| `Payments` | payment profile, asked-for passes, payment codes, statement import, who owes | Credits, Courses, Students, Account | `.claude/rules/module-payments.md` |
 | `Attendance` | `Attendance`, marking, lesson register, CSV export | Credits, Courses, Students, Account | `.claude/rules/module-attendance.md` |
-| `CheckIn` | `CheckInWindow`, tokens, public flow, teacher QR page | Attendance, Credits, Courses, Students, Account | `.claude/rules/module-checkin.md` |
+| `CheckIn` | `CheckInWindow`, tokens, public flow, teacher QR page | Attendance, Payments, Credits, Courses, Students, Account | `.claude/rules/module-checkin.md` |
 | `Dashboard` | dashboard page | all of the above | `.claude/rules/module-dashboard.md` |
 
 Every module may use `Shared`; `Shared` uses none. No application code uses `App\Tests`.

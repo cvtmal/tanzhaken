@@ -14,7 +14,7 @@ use PHPat\Test\PHPat;
  */
 abstract class ArchitectureRules
 {
-    final public const MODULES = ['Shared', 'Account', 'Students', 'Courses', 'Credits', 'Attendance', 'CheckIn', 'Dashboard'];
+    final public const MODULES = ['Shared', 'Account', 'Students', 'Courses', 'Credits', 'Payments', 'Attendance', 'CheckIn', 'Dashboard'];
 
     final public const ALLOWED = [
         'Shared' => [],
@@ -22,9 +22,10 @@ abstract class ArchitectureRules
         'Students' => ['Account'],
         'Courses' => ['Students', 'Account'],
         'Credits' => ['Courses', 'Students', 'Account'],
+        'Payments' => ['Credits', 'Courses', 'Students', 'Account'],
         'Attendance' => ['Credits', 'Courses', 'Students', 'Account'],
-        'CheckIn' => ['Attendance', 'Credits', 'Courses', 'Students', 'Account'],
-        'Dashboard' => ['Account', 'Students', 'Courses', 'Credits', 'Attendance', 'CheckIn'],
+        'CheckIn' => ['Attendance', 'Payments', 'Credits', 'Courses', 'Students', 'Account'],
+        'Dashboard' => ['Account', 'Students', 'Courses', 'Credits', 'Payments', 'Attendance', 'CheckIn'],
     ];
 
     protected function boundaryRule(string $module): Rule

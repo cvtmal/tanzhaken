@@ -36,6 +36,11 @@ final class ModuleBoundariesTest extends ArchitectureRules
         return $this->boundaryRule('Credits');
     }
 
+    public function test_payments_boundaries(): Rule
+    {
+        return $this->boundaryRule('Payments');
+    }
+
     public function test_attendance_boundaries(): Rule
     {
         return $this->boundaryRule('Attendance');
