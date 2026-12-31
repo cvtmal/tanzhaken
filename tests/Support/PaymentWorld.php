@@ -394,7 +394,7 @@ final class PaymentWorld
             'amount' => (int) round($this->courses[$seat['course']]['price'] * $times),
             'day' => $this->day($this->today->format('Y-m-d'), $this->random->getInt(0, 6)),
             'payer' => $seat['payer'],
-            'text' => $text,
+            'text' => $this->broken($text),
             'ref' => $ref,
             'returned' => null,
             'way' => $way,
@@ -402,6 +402,19 @@ final class PaymentWorld
             'asked' => false,
             'credited' => null,
         ];
+    }
+
+    /**
+     * Some banks cut the text into lines of a fixed length: a blank inside a word, or none between two.
+     */
+    private function broken(string $text): string
+    {
+        $at = mb_strlen($text) < 4 ? null : $this->random->getInt(1, mb_strlen($text) - 2);
+        if (null === $at || !$this->chance(15)) {
+            return $text;
+        }
+
+        return ' ' === mb_substr($text, $at, 1) ? mb_substr($text, 0, $at).mb_substr($text, $at + 1) : mb_substr($text, 0, $at).' '.mb_substr($text, $at);
     }
 
     private function sibling(int $s): ?int

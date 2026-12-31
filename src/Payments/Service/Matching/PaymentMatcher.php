@@ -295,7 +295,7 @@ final class PaymentMatcher
         }
         $seats = array_column($credits, 0);
 
-        return $this->isAboutAPass($line, $text, $payer, $seats, NameEvidence::Text, $book) && !$this->pointsElsewhere($text, $payer, $seats, $book)
+        return $this->isAboutAPass($line, $text, $payer, $seats, NameEvidence::Text, $book) && !$this->pointsElsewhere($line, $payer, $seats, $book)
             ? Decision::credit(MatchBasis::Name, $credits)
             : null;
     }
@@ -379,7 +379,7 @@ final class PaymentMatcher
             && !isset($book->waiting[$seat->id])
             && $this->isTimely($line, $seat, $saysWhatFor)
             && !$this->wasPaidAround($seat, $line->bookedOn, self::SLIP_DAYS)
-            && !$this->pointsElsewhere($text, $payer, [$seat], $book)
+            && !$this->pointsElsewhere($line, $payer, [$seat], $book)
             && !$this->hasRival($line, $text, $payer, $seat, $evidence, $named, $book)
             && !$this->hasNamesake($seat, $book)
             && $this->isAboutAPass($line, $text, $payer, [$seat], $evidence, $book);
@@ -587,9 +587,13 @@ final class PaymentMatcher
      */
     private function namesSomebodyElse(StatementLine $line, Seat $seat, Book $book): bool
     {
-        $payer = new Phrase($line->payerName);
-        $text = new Phrase($line->text, $payer);
-        $whole = $text->hasWordsInRow($seat->courseName) || $text->has(\array_slice($seat->firstNames, 0, 1)) ? $text : new Phrase($line->text);
+        return array_any(array_unique([$line->text, $book->mended($line->text)]), fn (string $text): bool => $this->isOfSomebodyElse($text, new Phrase($line->payerName), $seat, $book));
+    }
+
+    private function isOfSomebodyElse(string $raw, Phrase $payer, Seat $seat, Book $book): bool
+    {
+        $text = new Phrase($raw, $payer);
+        $whole = $text->hasWordsInRow($seat->courseName) || $text->has(\array_slice($seat->firstNames, 0, 1)) ? $text : new Phrase($raw);
         $first = \array_slice($seat->firstNames, 0, 1);
         foreach ($book->mentioned($whole) as $other) {
             if ($other->studentId === $seat->studentId || !$whole->has($other->firstNames) || ($other->isPartOfName($seat) && $text->has($seat->firstNames))) {
@@ -618,7 +622,15 @@ final class PaymentMatcher
      *
      * @param list<Seat> $seats
      */
-    private function pointsElsewhere(Phrase $text, Phrase $payer, array $seats, Book $book): bool
+    private function pointsElsewhere(StatementLine $line, Phrase $payer, array $seats, Book $book): bool
+    {
+        return array_any(array_unique([$line->text, $book->mended($line->text)]), fn (string $text): bool => $this->isElsewhere(new Phrase($text, $payer), $payer, $seats, $book));
+    }
+
+    /**
+     * @param list<Seat> $seats
+     */
+    private function isElsewhere(Phrase $text, Phrase $payer, array $seats, Book $book): bool
     {
         $students = array_column($seats, 'studentId');
         $own = array_merge($payer->words, ...array_column($seats, 'nameWords'), ...array_column($seats, 'courseWords'));
@@ -667,8 +679,9 @@ final class PaymentMatcher
             $hasPaidFor = isset($paid[$other->id]);
             if (NameEvidence::Payer === $evidence
                 ? $hasPaidFor || $other->sharesFamilyName($seat) || $payer->has($other->lastName) || \in_array($other->id, $namedIds, true)
-                // "Lea" from Keller is Lea Keller, unless this account pays for another Lea.
-                : $hasPaidFor && \array_slice($other->firstNames, 0, 1) === \array_slice($seat->firstNames, 0, 1)) {
+                // "Lea" from Keller is Lea Keller, if this account paid for her before or no other Lea owes a pass:
+                // the mother of Lea Weber may be a Keller.
+                : ($hasPaidFor || (NameEvidence::Child === $evidence && !isset($paid[$seat->id]))) && \array_slice($other->firstNames, 0, 1) === \array_slice($seat->firstNames, 0, 1)) {
                 return true;
             }
         }

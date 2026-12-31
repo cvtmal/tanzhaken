@@ -26,6 +26,8 @@ final class Book
     private array $coursesByName = [];
     /** @var array<string, Seat> */
     private array $seatsById = [];
+    /** @var array<string, true>|null every word of a name or a course */
+    private ?array $words = null;
 
     /**
      * @param list<Seat>                                  $seats
@@ -108,6 +110,51 @@ final class Book
         ksort($found);
 
         return array_map(fn (int $i): Seat => $this->seats[$i], array_keys($found));
+    }
+
+    /**
+     * The text with the names and courses whole that a bank broke at the end of its line ("Luka s"), and apart
+     * from the word before that it lost the blank to ("fürLukas"). Only good to find what speaks against a
+     * credit: "Tim O." may become Timo.
+     */
+    public function mended(string $text): string
+    {
+        $this->words ??= array_fill_keys([...array_map(strval(...), array_keys($this->seatsByWord)), ...array_merge([], ...array_column($this->courses(), 'courseWords'))], true);
+        $isOurs = fn (string $word): bool => array_any([...Words::spellings($word), ...Words::of($word)], fn (string $spelling): bool => isset($this->words[$spelling]));
+
+        // Up to three pieces, each only letters: "Lu ka s".
+        $pieces = preg_split('/(?<=\pL)\s+(?=\pL)/u', $text) ?: [];
+        $whole = array_shift($pieces) ?? '';
+        while ([] !== $pieces) {
+            $glue = ' ';
+            $next = array_shift($pieces);
+            $start = 1 === preg_match('/\pL+$/u', $whole, $match) ? $match[0] : '';
+            $end = 1 === preg_match('/^\pL+/u', $next, $match) ? $match[0] : '';
+            if ($isOurs($start.$end)) {
+                $glue = '';
+            } elseif ($end === $next && 1 === preg_match('/^\pL+/u', $pieces[0] ?? '', $match) && $isOurs($start.$end.$match[0])) {
+                $glue = '';
+                $next .= array_shift($pieces);
+            }
+            $whole .= $glue.$next;
+        }
+
+        return (string) preg_replace_callback('/\pL{5,}/u', static function (array $match) use ($isOurs): string {
+            $word = $match[0];
+            if ($isOurs($word) || Words::isKnown(Words::of($word)[0] ?? '')) {
+                return $word;
+            }
+            for ($i = 2; $i <= mb_strlen($word) - 2; ++$i) {
+                $parts = [mb_substr($word, 0, $i), mb_substr($word, $i)];
+                $ours = array_map($isOurs, $parts);
+                $known = array_map(static fn (string $part): bool => mb_strlen($part) > 2 && Words::isKnown(Words::of($part)[0] ?? ''), $parts);
+                if (($ours[0] && ($ours[1] || $known[1])) || ($ours[1] && $known[0])) {
+                    return implode(' ', $parts);
+                }
+            }
+
+            return $word;
+        }, $whole);
     }
 
     /**

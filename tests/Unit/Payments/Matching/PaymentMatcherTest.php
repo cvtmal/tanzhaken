@@ -144,6 +144,43 @@ final class PaymentMatcherTest extends TestCase
         self::assertCredits($this->decide($line(''), $book), MatchBasis::Reference, ['long']);
     }
 
+    public function test_a_first_name_two_students_have_may_be_the_other_one(): void
+    {
+        $martin = self::seat('martin', 'Emma', 'Martin', 'Zouk Monday', [self::request(1)]);
+        $ball = self::seat('ball', 'Emma', 'Ball', 'Tango Tuesday', [self::request(2)]);
+        // The mother of Emma Ball may be called Martin.
+        $line = self::line(payer: 'Ursula Martin', text: 'Abo Emma', iban: 'ACCOUNT');
+
+        self::assertSame(DecisionKind::Review, $this->decide($line, new Book([$martin, $ball]))->kind);
+        self::assertCredits($this->decide($line, new Book([$martin])), MatchBasis::Name, ['martin']);
+        self::assertCredits($this->decide($line, new Book([$martin, $ball], ['ACCOUNT' => ['martin' => ['Ursula Martin']]])), MatchBasis::Name, ['martin']);
+    }
+
+    #[DataProvider('brokenNames')]
+    public function test_a_name_the_bank_broke_is_still_another_student(string $text, DecisionKind $kind): void
+    {
+        $book = new Book([
+            self::seat('clemens', 'Clemens', 'Bauer', 'Bollywood', [self::request(1)]),
+            self::seat('lukas', 'Lukas', 'Bauer', 'Bollywood', [self::request(2)]),
+            self::seat('zoe', 'Zoé', 'Müller', 'Zouk Monday', []),
+        ]);
+
+        self::assertSame($kind, $this->decide(self::line(payer: 'Leopold Bauer', text: $text, references: [self::rf(1)]), $book)->kind);
+    }
+
+    /**
+     * @return iterable<string, array{string, DecisionKind}>
+     */
+    public static function brokenNames(): iterable
+    {
+        foreach (['für Lukas', 'für Luka s', 'FÜR LUKA S IBAN', 'für Lu ka s', "für Luk\nas", 'fürLukas', 'Bollywood, L ukas B.', 'BollywoodLukas B.', 'für Zo é Müller', 'für Zoé Mü ller', 'ZoéMüller'] as $text) {
+            yield $text => [$text, DecisionKind::Review];
+        }
+        foreach (['für Clemens', 'für Cle mens', 'Bolly wood, Clem ens B.', 'BollywoodClemens B.', 'Danke, Leo', 'Gruss Leopold Ba uer', ''] as $text) {
+            yield 'fits: '.$text => [$text, DecisionKind::Credit];
+        }
+    }
+
     public function test_a_student_with_one_name_twice(): void
     {
         $book = new Book([self::seat('martin', 'Martin', 'Martin', 'Salsa 1', [self::request(1)])]);
