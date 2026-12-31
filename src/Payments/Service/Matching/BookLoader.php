@@ -53,6 +53,7 @@ final class BookLoader
 
         $usedUp = $this->balances->usedUpSince($teacher);
         $balances = $this->balances->forTeacher($teacher);
+        $lastAdded = $this->handGrants->lastAdded($teacher);
 
         $seats = [];
         foreach ($this->enrollments->findAllOf($teacher) as $enrollment) {
@@ -75,6 +76,7 @@ final class BookLoader
                 $price->lessons,
                 $left,
                 isset($usedUp[$id]) ? self::day($usedUp[$id], $zone) : null,
+                isset($lastAdded[$id]) ? self::day($lastAdded[$id], $zone) : null,
             );
         }
 

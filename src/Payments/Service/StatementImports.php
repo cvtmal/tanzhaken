@@ -136,7 +136,9 @@ final class StatementImports
             ++$counts['already'];
         }
         $new = array_diff_key($statement->lines, $claimed);
-        $returns = new Returns($new, $others, $stored);
+        // A credited payment may be here once more with another day: then its return is the return of that one.
+        $firstSeen = array_filter($new, static fn (StatementLine $line): bool => $line->amount < 0 || !$known->mayHave($line, true));
+        $returns = new Returns($firstSeen, $others, $stored, $statement->format);
         foreach ($returns->explained as $payment) {
             $this->putAside($this->payments->findOwned($teacher, Uuid::fromString($payment->id)));
         }
@@ -168,6 +170,8 @@ final class StatementImports
                 $seat = 1 === \count($decision->credits) ? $decision->credits[0][0] : null;
                 if ($line->bookedOn->format('Y-m-d') > $today) {
                     $decision = Decision::review(ReviewReason::NotBookedYet, $seat);
+                } elseif (isset($returns->doubtful[$key])) {
+                    $decision = Decision::review(ReviewReason::Returned, $seat);
                 } elseif ($known->mayHave($line)) {
                     $decision = Decision::review(ReviewReason::PaidTwice, $seat);
                 }
@@ -299,7 +303,7 @@ final class StatementImports
         $facts->paidOn = $line->bookedOn;
         $facts->paidBankId = $line->bankReference;
         $facts->isAccountedFor = true;
-        $seat->addLessons($facts->lessons);
+        $seat->addLessons($facts->lessons, $line->bookedOn);
         if (null !== $line->payerIban) {
             $book->payers[$line->payerIban][$seat->id][] = $line->payerName;
         }

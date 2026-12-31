@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Payments\Service\Matching;
 
 use App\Payments\Entity\MatchBasis;
+use App\Payments\Entity\PassRequestStatus;
 use App\Payments\Entity\ReviewReason;
 use App\Payments\Service\Code\References;
 use App\Payments\Service\Statement\ReturnText;
@@ -18,13 +19,18 @@ use App\Payments\Service\Statement\StatementLine;
  * when it could be for a pass, and is ignored when nothing points to one.
  *
  *  1. Our reference (check digits valid, known to this teacher) with the amount its code showed, unless
- *     the text names another student.
+ *     the text names another student. An older code pays the pass that is asked for now, unless one was
+ *     settled in cash just before.
  *  2. Our reference with one mistake, and the name and the amount of the same open request.
  *  3. Without a reference, only for a seat whose code was shown, or whose pass was used up, when the
  *     payment was made; and only when every word of the text is understood:
  *     a) the full name of one student, or a first name in the text with that family name as payer;
  *     b) an account that has paid for this seat before, under the same name.
- *     The student as payer says who paid, not for whom: then no relative may be due as well.
+ *     The student as payer says who paid, not for whom: then no relative may be due as well, and a joint
+ *     account must say what the money is for.
+ *     A payment up to three weeks early counts too, when it says what it is for and the last pass was not
+ *     added in the three weeks before it.
+ *     Not in the weeks after a shown code was settled in cash: the money may be for that pass.
  *  4. One transfer for several students whose passes add up to it exactly, all of them named.
  */
 final class PaymentMatcher
@@ -33,6 +39,10 @@ final class PaymentMatcher
     public const REUSE_AFTER_DAYS = 21;
     /** The same when the next pass was asked for: two transfers so close may be one sent twice. */
     private const SLIP_DAYS = 7;
+    /** People pay so many days before the last lesson. */
+    private const EARLY_DAYS = 21;
+    /** The same in lessons, for somebody in two courses. */
+    private const EARLY_LESSONS = 4;
 
     /** Many people pay through the one account of such a service. */
     private const COLLECTORS = ['twint', 'paypal', 'wise', 'stripe', 'sumup', 'klarna', 'postfinance', 'payrexx', 'adyen', 'acquiring', 'worldline', 'datatrans'];
@@ -130,6 +140,9 @@ final class PaymentMatcher
         $open = $seat->open();
         if (null !== $open && $open !== $request && $line->amount === $open->amount && $line->currency === $open->currency) {
             $isLater = null === $request->paidOn || $line->bookedOn > $request->paidOn;
+            if ($this->wasSettledAround($seat, $line->bookedOn)) {
+                return Decision::review(ReviewReason::PassAddedByHand, $seat);
+            }
 
             return $isLater && $line->bookedOn >= $open->askedOn && !$this->wasPaidAround($seat, $line->bookedOn, self::SLIP_DAYS)
                 ? $this->creditUnlessAddedByHand(MatchBasis::Reference, $seat, $open)
@@ -140,6 +153,10 @@ final class PaymentMatcher
         }
         if (null === $request->paidOn) {
             // Settled in cash or with a pass added by hand, and now the money comes as well.
+            return Decision::review(ReviewReason::PassAddedByHand, $seat);
+        }
+
+        if ($this->wasSettledAround($seat, $line->bookedOn)) {
             return Decision::review(ReviewReason::PassAddedByHand, $seat);
         }
 
@@ -217,7 +234,7 @@ final class PaymentMatcher
         $text = new Phrase($line->text, $payer);
         $byStudent = null === $known ? [] : [$known[0]->studentId => [$known]];
         foreach ($book->mentioned($text) as $seat) {
-            if (!$seat->live || $seat->studentId === ($known[0]->studentId ?? null) || !$text->has($seat->firstNames)) {
+            if ((!$seat->live && null === $seat->open()) || $seat->studentId === ($known[0]->studentId ?? null) || !$text->has($seat->firstNames)) {
                 continue;
             }
             $isFamily = $text->has($seat->lastName) || $payer->has($seat->lastName) || (null !== $known && $known[0]->sharesFamilyName($seat));
@@ -228,9 +245,14 @@ final class PaymentMatcher
                 return null;
             }
             $byStudent[$seat->studentId] ??= [];
-            if ($seat->isDue()) {
+            if ($seat->isDue() || null !== $seat->open()) {
                 $byStudent[$seat->studentId][] = [$seat, $seat->open()];
             }
+            $byStudent[$seat->studentId] = [...$byStudent[$seat->studentId], ...array_map(static fn (RequestFacts $request): array => [$seat, $request], $this->formerPrices($seat, $line))];
+        }
+        // The reference of one and "for Laura": both, or a wrong code? "+ Laura" is clear.
+        if (null !== $known && !$text->has(\array_slice($known[0]->firstNames, 0, 1)) && !(new Phrase(str_ireplace($line->payerName ?? '', ' ', $line->text)))->isJoint) {
+            return null;
         }
         if (\count($byStudent) < 2 || !$book->accountMatches) {
             return null;
@@ -250,28 +272,56 @@ final class PaymentMatcher
             return null;
         }
 
+        // Somebody with two passes due: only one choice may add up to the amount.
+        $choices = self::choices(array_values($byStudent), $line->amount);
+        if (1 !== \count($choices)) {
+            return null;
+        }
+
         $credits = [];
-        $sum = 0;
-        foreach ($byStudent as $passes) {
-            if (1 !== \count($passes)) {
-                return null;
-            }
-            [$seat, $request] = $passes[0];
+        foreach ($choices[0] as [$seat, $request]) {
             $isKnown = null !== $known && $request === $known[1];
-            if ($isKnown ? !$request->isUnpaid() || $this->isPaidByAnother($line, $seat, $request) : !$this->isTimely($line, $seat) || isset($book->waiting[$seat->id])) {
+            // The course was left, or has another price since then: it only shows that the money may be for it.
+            if (!$isKnown && (!$seat->live || $request !== $seat->open())) {
                 return null;
             }
-            if (($request->addedByHand ?? false) || $line->currency !== ($request->currency ?? $seat->currency) || $this->hasNamesake($seat, $book)) {
+            if ($isKnown ? !$request->isUnpaid() || $this->isPaidByAnother($line, $seat, $request) : !$this->isTimely($line, $seat, true) || isset($book->waiting[$seat->id])) {
                 return null;
             }
-            $sum += $request->amount ?? $seat->price;
+            if (($request->addedByHand ?? false) || $this->wasSettledAround($seat, $line->bookedOn) || $line->currency !== ($request->currency ?? $seat->currency) || $this->hasNamesake($seat, $book)) {
+                return null;
+            }
             $credits[] = [$seat, $request];
         }
         $seats = array_column($credits, 0);
 
-        return $sum === $line->amount && $this->isAboutAPass($line, $text, $payer, $seats, NameEvidence::Text, $book) && !$this->pointsElsewhere($text, $payer, $seats, $book)
+        return $this->isAboutAPass($line, $text, $payer, $seats, NameEvidence::Text, $book) && !$this->pointsElsewhere($text, $payer, $seats, $book)
             ? Decision::credit(MatchBasis::Name, $credits)
             : null;
+    }
+
+    /**
+     * Every way to take one pass of each student that costs exactly this.
+     *
+     * @param list<list<array{Seat, RequestFacts|null}>> $byStudent
+     *
+     * @return list<list<array{Seat, RequestFacts|null}>>
+     */
+    private static function choices(array $byStudent, int $amount): array
+    {
+        $first = array_shift($byStudent);
+        if (null === $first) {
+            return 0 === $amount ? [[]] : [];
+        }
+        $found = [];
+        foreach ($first as [$seat, $request]) {
+            $left = $amount - ($request->amount ?? $seat->price);
+            foreach ($left < 0 ? [] : self::choices($byStudent, $left) as $others) {
+                $found[] = [[$seat, $request], ...$others];
+            }
+        }
+
+        return $found;
     }
 
     private function withoutReference(StatementLine $line, Book $book): Decision
@@ -296,6 +346,9 @@ final class PaymentMatcher
             return $this->unplaced($line, $text, array_column($named, 0), $history, $book);
         }
 
+        if ($this->wasSettledAround($seat, $line->bookedOn)) {
+            return Decision::review(ReviewReason::PassAddedByHand, $seat);
+        }
         if ($this->isCertain($line, $text, $payer, $seat, $evidence, $named, $book)) {
             $open = $seat->open();
 
@@ -317,10 +370,14 @@ final class PaymentMatcher
             }
         }
 
+        // The name of the payer alone, without a word about lessons.
+        $saysWhatFor = NameEvidence::Payer !== $evidence || Words::speakOfAPass($text->words) || [] !== array_intersect($seat->courseWords, $text->words);
+
         return NameEvidence::Weak !== $evidence
+            && ($saysWhatFor || !$payer->isJoint)
             && $book->accountMatches
             && !isset($book->waiting[$seat->id])
-            && $this->isTimely($line, $seat)
+            && $this->isTimely($line, $seat, $saysWhatFor)
             && !$this->wasPaidAround($seat, $line->bookedOn, self::SLIP_DAYS)
             && !$this->pointsElsewhere($text, $payer, [$seat], $book)
             && !$this->hasRival($line, $text, $payer, $seat, $evidence, $named, $book)
@@ -347,17 +404,27 @@ final class PaymentMatcher
 
             return Decision::review($isPrice ? ReviewReason::NoReference : ReviewReason::AmountDiffers, 1 === \count($people) ? $people[0] : null);
         }
-        // Another amount "for the pass", from a family or for a first name we know.
         $payer = new Phrase($line->payerName);
-        if ($speaksOfAPass && array_any($book->mentioned($text, $payer), static fn (Seat $seat): bool => $seat->isDue() && ($text->has($seat->firstNames) || $payer->has($seat->lastName)))) {
-            return Decision::review(ReviewReason::NoReference);
-        }
-
         // Asked for, and then the student left the course.
         $left = array_values(array_filter($book->costing($line->amount, $line->currency), static fn (Seat $seat): bool => !$seat->live && null !== $seat->open()
             && ($payer->has($seat->lastName) || $text->has([...$seat->firstNames, ...$seat->lastName]) || isset($book->payers[$line->payerIban ?? ''][$seat->id]))));
         if ([] !== $left && !Words::speakOfSomethingElse($text->words)) {
             return Decision::review(ReviewReason::NotActive, 1 === \count($left) ? $left[0] : null);
+        }
+
+        // Another amount "for the pass", from a family or for a first name we know.
+        if ($speaksOfAPass && array_any($book->mentioned($text, $payer), static fn (Seat $seat): bool => ($seat->isDue() && $text->has($seat->firstNames)) || $payer->has($seat->lastName))) {
+            return Decision::review(ReviewReason::NoReference);
+        }
+
+        if ($speaksOfAPass && array_any($book->courses(), static fn (Seat $seat): bool => [] !== $seat->courseWords && [] === array_diff($seat->courseWords, $text->words))) {
+            return Decision::review([] === $book->costing($line->amount, $line->currency) ? ReviewReason::AmountDiffers : ReviewReason::NoReference);
+        }
+
+        // Two passes or more for a first name we know.
+        $severalFor = array_values(array_filter($book->mentioned($text), static fn (Seat $seat): bool => $seat->isDue() && $seat->price > 0 && $line->amount > $seat->price && 0 === $line->amount % $seat->price && $text->has($seat->firstNames)));
+        if ([] !== $severalFor && !Words::speakOfSomethingElse($text->words)) {
+            return Decision::review(ReviewReason::AmountDiffers, 1 === \count($severalFor) ? $severalFor[0] : null);
         }
 
         // The price of a pass, from somebody we cannot place: somebody owes one, or the text speaks of one.
@@ -475,13 +542,43 @@ final class PaymentMatcher
     }
 
     /**
-     * Without a reference a payment only counts for a pass that was asked for, or used up, when it was made.
+     * The price has changed since: the code shown when the money came had this amount.
      */
-    private function isTimely(StatementLine $line, Seat $seat): bool
+    private function didCost(Seat $seat, StatementLine $line): bool
     {
-        $open = $seat->open();
+        return array_any($this->formerPrices($seat, $line), static fn (RequestFacts $request): bool => $request->amount === $line->amount && $request->currency === $line->currency);
+    }
 
-        return (null !== $open && $line->bookedOn >= $open->askedOn) || (null !== $seat->usedUpOn && $line->bookedOn >= $seat->usedUpOn);
+    /**
+     * @return list<RequestFacts> codes shown before the money came that another price has replaced
+     */
+    private function formerPrices(Seat $seat, StatementLine $line): array
+    {
+        $price = $seat->open()->amount ?? $seat->price;
+
+        return array_values(array_filter($seat->requests, static fn (RequestFacts $request): bool => PassRequestStatus::Replaced === $request->status && null === $request->paidOn
+            && $request->amount !== $price && $request->askedOn <= $line->bookedOn));
+    }
+
+    /**
+     * Without a reference a payment only counts for a pass that was asked for, or used up, when it was made;
+     * or that was soon to be, when the text says what the money is for and it cannot be for the last pass.
+     */
+    private function isTimely(StatementLine $line, Seat $seat, bool $saysWhatFor): bool
+    {
+        $from = array_filter([$seat->open()?->askedOn, $seat->usedUpOn]);
+        if ([] === $from) {
+            return false;
+        }
+        $days = self::daysBetween($line->bookedOn, min($from));
+
+        return $days <= 0 || ($saysWhatFor && $days <= self::EARLY_DAYS
+            && (null === $seat->lastAddedOn || self::daysBetween($seat->lastAddedOn, $line->bookedOn) >= self::REUSE_AFTER_DAYS));
+    }
+
+    private static function daysBetween(\DateTimeImmutable $from, \DateTimeImmutable $to): int
+    {
+        return (int) $from->diff($to)->format('%r%a');
     }
 
     /**
@@ -499,8 +596,12 @@ final class PaymentMatcher
                 continue;
             }
             $isSameFirst = \array_slice($other->firstNames, 0, 1) === $first;
-            if ($text->has($isSameFirst ? [...$seat->firstNames, ...$seat->lastName] : $first)) {
+            if ($isSameFirst ? $text->has([...$seat->firstNames, ...$seat->lastName]) : $text->hasBeside($first, $text->hasInRow($whose = [...$other->firstNames, ...$other->lastName]) ? $whose : $other->firstNames)) {
                 continue;
+            }
+            // "Anna" is Anna Martin, not her sister Anna-Lena; and the other way round.
+            if (($other->isPartOfName($seat) || $seat->isPartOfName($other)) && $other->sharesFamilyName($seat) && $text->has($other->firstNames)) {
+                return true;
             }
             $hasLast = $whole->has($other->lastName);
             // The code says "Salsa, Anna M.": another Anna is only named with her family name.
@@ -546,7 +647,8 @@ final class PaymentMatcher
     /**
      * Another pass that this payment could just as well be for: same price, due as well, and of the same
      * student, of a relative or of somebody this account has paid for, unless the text tells them apart.
-     * A pass that was asked for before the student left the course counts too.
+     * A pass that was asked for before the student left the course counts too, and one of the same student
+     * with few lessons left: it may be paid early.
      *
      * @param list<array{Seat, NameEvidence}> $named
      */
@@ -555,7 +657,8 @@ final class PaymentMatcher
         $namedIds = array_map(static fn (array $found): string => $found[0]->id, $named);
         $paid = $book->payers[$line->payerIban ?? ''] ?? [];
         foreach ($book->seats as $other) {
-            if ($other->id === $seat->id || !($other->isDue() || null !== $other->open()) || !$this->costs($other, $line) || $this->isToldByCourse($text, $seat, $other)) {
+            $isSoonDue = $other->studentId === $seat->studentId && ($other->isDueWithin(self::EARLY_LESSONS) || $this->gotAPassSoonAfter($other, $line->bookedOn));
+            if ($other->id === $seat->id || !($isSoonDue || $other->isDue() || null !== $other->open()) || !($this->costs($other, $line) || $this->didCost($other, $line)) || $this->isToldByCourse($text, $seat, $other)) {
                 continue;
             }
             if ($other->studentId === $seat->studentId) {
@@ -571,6 +674,16 @@ final class PaymentMatcher
         }
 
         return false;
+    }
+
+    /**
+     * Then few lessons were left on that day.
+     */
+    private function gotAPassSoonAfter(Seat $seat, \DateTimeImmutable $day): bool
+    {
+        $days = null === $seat->lastAddedOn ? -1 : self::daysBetween($day, $seat->lastAddedOn);
+
+        return $days >= 0 && $days <= 2 * self::EARLY_DAYS;
     }
 
     /**
@@ -649,6 +762,19 @@ final class PaymentMatcher
     {
         return array_any($seat->requests, static fn (RequestFacts $request): bool => null !== $request->paidOn
             && abs((int) $request->paidOn->diff($day)->format('%r%a')) < $days);
+    }
+
+    /**
+     * A code shown shortly before was settled in cash or with a pass added by hand: without the reference of
+     * the next pass the money is more likely for that one.
+     */
+    private function wasSettledAround(Seat $seat, \DateTimeImmutable $day): bool
+    {
+        return array_any($seat->requests, static function (RequestFacts $request) use ($day): bool {
+            $days = (int) $request->askedOn->diff($day)->format('%r%a');
+
+            return (PassRequestStatus::Settled === $request->status || $request->addedByHand) && $days >= 0 && $days < self::REUSE_AFTER_DAYS;
+        });
     }
 
     private function addedByHandSinceLastPayment(Seat $seat): bool

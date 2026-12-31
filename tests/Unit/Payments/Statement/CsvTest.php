@@ -328,7 +328,7 @@ final class CsvTest extends TestCase
 
         self::assertSame([10000, 20000, -1000], $this->cents($statement));
         self::assertSame(['Hans Meier', 'Eva Huber', null], array_map(static fn (StatementLine $l): ?string => $l->payerName, $statement->lines));
-        self::assertSame('Eva Huber, 8001 Zürich Tango Gutschriften (2)', $statement->lines[1]->text);
+        self::assertSame('Eva Huber, 8001 Zürich Tango', $statement->lines[1]->text);
         self::assertSame('Z1', $statement->lines[1]->bankReference);
 
         $incomplete = $this->read($header.$batch."04.01.2026;Belastung;;;Z2;10.00;;04.01.2026;Miete\n");

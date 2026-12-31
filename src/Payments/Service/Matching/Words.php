@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Payments\Service\Matching;
 
+use App\Payments\Service\Statement\BankText;
+
 /**
  * Names and texts as comparable words: lower case, no accents, and one spelling for "ü", "ue" and "u"
- * (banks print all three).
+ * (banks print all three). The lists below are spelled like that too: "neu" is "neue", "steur" is "Steuer".
  */
 final class Words
 {
@@ -30,7 +32,7 @@ final class Words
         'rechnung', 'invoice', 'facture', 'fattura', 'privatstunde', 'privatstunden', 'privatlektion', 'privatlektionen', 'einzelstunde',
         'einzelstunden', 'einzellektion', 'probelektion', 'probestunde', 'schnupperstunde', 'schuhe', 'shirt', 'tshirt', 'kleid', 'kostum',
         'ticket', 'tickets', 'eintritt', 'reise', 'camp', 'festival', 'weekend', 'wochenende', 'ferien', 'spende', 'donation', 'darlehen',
-        'lohn', 'gehalt', 'salar', 'salary', 'rente', 'steuer', 'versicherung', 'anzahlung', 'teilzahlung', 'rate', 'rest', 'restbetrag',
+        'lohn', 'gehalt', 'salar', 'salary', 'rente', 'steur', 'versicherung', 'anzahlung', 'teilzahlung', 'rate', 'rest', 'restbetrag',
         'halfte', 'schulden', 'essen', 'dinner', 'lunch', 'benzin', 'fahrt', 'fahrgemeinschaft', 'taxi', 'hotel', 'musik', 'video', 'foto',
         'fotos', 'buch', 'mitgliederbeitrag', 'mitgliedsbeitrag', 'jahresbeitrag', 'verein', 'nachzahlung', 'intensivkurs', 'sonderkurs',
         'crashkurs', 'bootcamp', 'retreat', 'choreo', 'choreografie', 'firma', 'team', 'gruppe',
@@ -40,15 +42,15 @@ final class Words
      * Banks' own words and small talk: they say nothing about the purpose.
      */
     private const NEUTRAL = [
-        'notprovided', 'notavailable', 'gutschrift', 'dauerauftrag', 'uberweisung', 'uberweisungsgutschrift', 'zahlung', 'zahlungseingang',
+        'notprovided', 'notavailable', 'gutschrift', 'daurauftrag', 'uberweisung', 'uberweisungsgutschrift', 'zahlung', 'zahlungseingang',
         'eingang', 'sepa', 'credit', 'transfer', 'payment', 'paiement', 'virement', 'versement', 'bonifico', 'accredito', 'pagamento',
         'vergutung', 'einzahlung', 'uberweisungsgutschr', 'echtzeit', 'echtzeituberweisung', 'instant', 'iban', 'bic', 'svwz', 'eref', 'kref',
         'mref', 'abwa', 'abwe', 'end', 'ref', 'referenz', 'reference', 'referenznummer', 'mitteilung', 'mitteilungen', 'verwendungszweck',
         'zahlungszweck', 'auftraggeber', 'absender', 'online', 'banking', 'mobile', 'ebanking', 'twint', 'von', 'vom', 'fur', 'for', 'pour',
         'per', 'der', 'die', 'das', 'den', 'dem', 'und', 'and', 'mit', 'bei', 'bis', 'ein', 'eine', 'einen', 'mein', 'meine', 'mon', 'the',
         'danke', 'dankeschon', 'vielen', 'dank', 'besten', 'merci', 'thanks', 'thank', 'you', 'grazie', 'liebe', 'lieber', 'lieben', 'gruss',
-        'grusse', 'hallo', 'nachste', 'nachster', 'nachstes', 'neu', 'neue', 'neues', 'neuer', 'next', 'new', 'nouveau', 'nouvel', 'nuovo',
-        'verlangerung', 'erneuerung', 'renewal', 'renouvellement', 'rinnovo', 'zehn', 'ten', 'dix', 'dieci', 'mal', 'januar', 'janner', 'februar', 'marz',
+        'grusse', 'hallo', 'nachste', 'nachster', 'nachstes', 'neu', 'neus', 'neur', 'next', 'new', 'nouveau', 'nouvel', 'nuovo',
+        'verlangerung', 'erneurung', 'renewal', 'renouvellement', 'rinnovo', 'zehn', 'ten', 'dix', 'dieci', 'mal', 'januar', 'janner', 'februar', 'marz',
         'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'dezember', 'chf', 'eur', 'euro', 'franken',
         'absender', 'referenzen', 'sammelgutschrift', 'inland', 'ausland', 'fremdbank', 'auftrag', 'zahlungsauftrag', 'konto', 'betrag', 'kunde', 'herr', 'frau',
         'familie', 'fam', 'bitte', 'zum', 'zur', 'les', 'des', 'con', 'avec', 'del', 'della', 'mfg', 'freundliche', 'freundlichen', 'herzliche', 'herzlichen', 'viele',
@@ -125,7 +127,7 @@ final class Words
             default => [...self::PASS, ...self::NEUTRAL],
         };
 
-        return \in_array($word, $words, true);
+        return \in_array($word, $words, true) || (mb_strlen($word) > 2 && BankText::isWord($word));
     }
 
     /**
@@ -133,7 +135,12 @@ final class Words
      */
     public static function isCommon(string $word): bool
     {
-        return \in_array($word, self::PASS, true) || \in_array($word, self::NEUTRAL, true) || \in_array($word, self::OTHER_PURPOSE, true);
+        return \in_array($word, self::PASS, true) || self::isNeutral($word) || \in_array($word, self::OTHER_PURPOSE, true);
+    }
+
+    private static function isNeutral(string $word): bool
+    {
+        return \in_array($word, self::NEUTRAL, true) || BankText::isWord($word);
     }
 
     /**
@@ -144,7 +151,7 @@ final class Words
     public static function special(array $words): array
     {
         return array_values(array_filter($words, static fn (string $word): bool => mb_strlen($word) > 2
-            && !\in_array($word, self::PASS, true) && !\in_array($word, self::NEUTRAL, true) && 1 !== preg_match('/^\d+$/', $word)));
+            && !\in_array($word, self::PASS, true) && !self::isNeutral($word) && 1 !== preg_match('/^\d+$/', $word)));
     }
 
     /**
@@ -156,7 +163,7 @@ final class Words
     {
         return array_values(array_filter($words, static fn (string $word): bool => mb_strlen($word) > 1
             && (1 !== preg_match('/\d/', $word) || \in_array($word, self::PASS, true))
-            && !\in_array($word, self::NEUTRAL, true) && !\in_array($word, self::SHORT, true)));
+            && !self::isNeutral($word) && !\in_array($word, self::SHORT, true)));
     }
 
     /**
@@ -204,7 +211,7 @@ final class Words
             '/[\p{L}.\'’-]+ \d{1,4} ?[a-z]?[,; ]+(?:[A-Z]{1,2}[- ])?\d{4,5} \p{L}[\p{L}.\'’-]*(?: (?:[A-Z]{2}|\d{1,2})\b)?/u',
             '/\b[A-Z]{6}[A-Z0-9]{2}XXX\b/',
             '/(?<!\S)(?=\S*\d)\S{12,}/u',
-        ], ' ', $text);
+        ], ' ', BankText::withoutQrBill($text));
     }
 
     /**

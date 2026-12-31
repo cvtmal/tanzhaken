@@ -58,7 +58,8 @@ final class Movement
      */
     private function payer(): array
     {
-        return $this->payer ??= Words::of(Words::withoutAddress($this->payerName ?? ''));
+        // "Anna Müller, Im Feld 7, 8000 Zürich"
+        return $this->payer ??= Words::of(Words::withoutAddress((string) preg_replace('/[,;][^,;]*\d.*$/su', '', $this->payerName ?? '')));
     }
 
     /**
@@ -130,6 +131,31 @@ final class Movement
     public function saysExactly(self $other): bool
     {
         return [] !== $this->says() && [] === array_diff($this->says(), $other->says()) && [] === array_diff($other->says(), $this->says());
+    }
+
+    /**
+     * How many words of this one the other one lacks: "Sofia Peter, Tango Hans Peter" has all of "Tango Sofia", but not
+     * the other way round.
+     */
+    public function countWordsMissingIn(self $other): int
+    {
+        return \count(array_diff([...$this->says(), ...$this->payer()], $other->says(), $other->payer()));
+    }
+
+    /**
+     * Only one of the two says what the money is for.
+     */
+    public function saysMoreOrLessThan(self $other): bool
+    {
+        return ([] === $this->says()) !== ([] === $other->says());
+    }
+
+    /**
+     * Both say what the money is for, and it is not the same.
+     */
+    public function saysSomethingElseThan(self $other): bool
+    {
+        return [] !== $this->says() && [] !== $other->says() && !$this->saysTheSameAs($other);
     }
 
     /**

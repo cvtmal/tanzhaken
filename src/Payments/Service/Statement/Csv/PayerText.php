@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Payments\Service\Statement\Csv;
 
 use App\Payments\Service\Code\Iban;
+use App\Payments\Service\Statement\BankText;
 use App\Payments\Service\Statement\IbanText;
 
 /**
@@ -29,6 +30,7 @@ final class PayerText
         $kinds = '(?:'.self::RECEIVED.'|'.self::SENT.')';
         foreach ($cells as $cell) {
             $text = trim((string) preg_replace('/\s+/u', ' ', $cell));
+            $address = preg_match('/^([^,;]{3,60})[,;] ?(.+)$/u', $text, $match) && BankText::isKind($match[1]) ? $match[2] : $text;
             $name = self::match('/(?:^| )'.$labels.': ?(.+?)'.self::END.'/iu', $text)
                 // PostFinance prints the sender of a TWINT payment after the phone number.
                 ?? self::match('/ TELEFON-NR\. ?\+?[\d ]+ (\D.+?)'.self::END.'/iu', $text)
@@ -37,8 +39,8 @@ final class PayerText
                 ?? self::match('/^(?:Payment from|Zahlung von|Received money from) (.+?)(?=,| RF\d\d|$)/u', trim($text, '"'))
                 ?? self::match('/^To (.+)$/u', $isCredit ? '' : $text)
                 // "Name, street 1, 8000 town"
-                ?? self::match('/^(?:'.$kinds.'\b ?,?)? ?(?!'.$kinds.'\b)([^;:\d]{3,70});(?:[^;]*\d+ ?[a-z]?;)? ?(?:[A-Z]{1,2}-)?\d{4,5} \p{L}/iu', $text)
-                ?? self::match('/^(?:'.$kinds.'\b ?,?)? ?(?!'.$kinds.'\b)([^,;:\d]{3,70})[,;](?:[^,;]*\d+ ?[a-z]?[,;])? ?(?:[A-Z]{1,2}-)?\d{4,5} \p{L}/iu', $text)
+                ?? self::match('/^(?:'.$kinds.'\b ?,?)? ?(?!'.$kinds.'\b)([^;:\d]{3,70});(?:[^;]*\d+ ?[a-z]?;)? ?(?:[A-Z]{1,2}-)?\d{4,5} \p{L}/iu', $address)
+                ?? self::match('/^(?:'.$kinds.'\b ?,?)? ?(?!'.$kinds.'\b)([^,;:\d]{3,70})[,;](?:[^,;]*\d+ ?[a-z]?[,;])? ?(?:[A-Z]{1,2}-)?\d{4,5} \p{L}/iu', $address)
                 ?? ($isCredit ? self::match('/^'.self::RECEIVED.' ((?!TWINT|QR|Auftraggeber|Inland|Ausland|Fremdbank|SEPA)\p{Lu}[\p{L}\'’.-]+(?: \p{Lu}[\p{L}\'’.-]+){1,3})$/u', $text) : null);
             if (null === $name && substr_count($cell, "\n") >= 2) {
                 $name = self::match('/^([^\d:]{3,70})\n/u', $cell);

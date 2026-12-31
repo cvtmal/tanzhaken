@@ -6,6 +6,7 @@ namespace App\Payments\Service\Statement\Camt;
 
 use App\Payments\Exception\UnreadableStatement;
 use App\Payments\Service\Code\Iban;
+use App\Payments\Service\Statement\BankText;
 use App\Payments\Service\Statement\ParsedStatement;
 use App\Payments\Service\Statement\ReturnText;
 use App\Payments\Service\Statement\StatementLine;
@@ -207,6 +208,7 @@ final class CamtReader
         $isReversal = \in_array($entry->text('RvslInd'), ['true', '1'], true) || Transaction::isReturnCode($entry);
         $information = $entry->text('AddtlNtryInf');
         $isReversal = $isReversal || ($sign < 0 && ReturnText::isNamedIn(mb_substr($information ?? '', 0, 120)));
+        $information = null === $information || BankText::isKind($information) ? null : $information;
         $bankReference = Transaction::given($entry->text('AcctSvcrRef'));
 
         $amounts = $this->split($transactions, $sign * $cents, $currency, $entry, $announced);

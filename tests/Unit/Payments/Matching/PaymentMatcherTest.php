@@ -63,6 +63,96 @@ final class PaymentMatcherTest extends TestCase
         yield 'the payer is a student and says so' => [self::line(text: 'Noah Keller '.self::rf(3), payer: 'Noah Keller')];
     }
 
+    public function test_a_family_name_that_is_a_first_name_too(): void
+    {
+        $book = new Book([self::seat('peter', 'Peter', 'Peter', 'Salsa 1', [self::request(1)]), self::seat('laura', 'Laura', 'Peter', 'Zouk Monday', [self::request(2)])]);
+
+        self::assertSame(ReviewReason::Ambiguous, $this->decide(self::line(text: 'Laura Peter '.self::rf(1), payer: 'Oma Bianchi'), $book)->reason);
+        self::assertCredits($this->decide(self::line(text: 'Laura Peter '.self::rf(2), payer: 'Oma Bianchi'), $book), MatchBasis::Reference, ['laura']);
+        self::assertCredits($this->decide(self::line(text: 'Salsa 1, Peter P. '.self::rf(1), payer: 'Laura Peter'), $book), MatchBasis::Reference, ['peter']);
+
+        $sisters = new Book([self::seat('lena', 'Lena', 'Keller', 'Salsa 1', [self::request(1)]), self::seat('annalena', 'Anna-Lena', 'Keller', 'Zouk Monday', [self::request(2)])]);
+        self::assertSame(ReviewReason::Ambiguous, $this->decide(self::line(text: 'für Anna-Lena '.self::rf(1), payer: 'Lena Keller'), $sisters)->reason);
+        self::assertCredits($this->decide(self::line(text: 'für Lena '.self::rf(1), payer: 'Beat Keller'), $sisters), MatchBasis::Reference, ['lena']);
+    }
+
+    public function test_one_transfer_with_the_code_of_one_and_the_name_of_the_other(): void
+    {
+        $line = static fn (string $text): StatementLine => self::line(36000, payer: 'Karin Keller', text: $text, references: [self::rf(3)]);
+
+        self::assertCredits($this->decide($line('+ Noah'), self::book()), MatchBasis::Name, ['lea', 'noah']);
+        self::assertCredits($this->decide($line('Lea Noah'), self::book()), MatchBasis::Name, ['lea', 'noah']);
+        self::assertSame(ReviewReason::AmountDiffers, $this->decide($line('für Noah'), self::book())->reason);
+    }
+
+    public function test_one_transfer_that_may_be_for_a_course_left_or_with_another_price_since(): void
+    {
+        $line = self::line(36000, payer: 'Karin Keller', text: 'Abo Lea + Noah');
+        $replaced = [self::request(6, status: PassRequestStatus::Replaced), self::request(7, 20000)];
+        $lea = self::seat('lea', 'Lea', 'Keller', 'Salsa Beginners', [self::request(3)]);
+        $noah = self::seat('noah', 'Noah', 'Keller', 'Salsa Beginners', [self::request(4)]);
+
+        self::assertCredits($this->decide($line, new Book([$lea, $noah])), MatchBasis::Name, ['lea', 'noah']);
+        $left = self::seat('left', 'Noah', 'Keller', 'Tango Tuesday', [self::request(5)], live: false, studentId: 'noah');
+        self::assertSame(DecisionKind::Review, $this->decide($line, new Book([$lea, $noah, $left]))->kind);
+        $dearer = self::seat('dearer', 'Noah', 'Keller', 'Tango Tuesday', $replaced, studentId: 'noah');
+        self::assertSame(DecisionKind::Review, $this->decide($line, new Book([$lea, $noah, $dearer]))->kind);
+    }
+
+    public function test_another_second_first_name_is_another_person(): void
+    {
+        $book = new Book([self::seat('hans', 'Hans Jürg', 'Schmid', 'Salsa 1', [self::request(1)])]);
+
+        self::assertSame(DecisionKind::Review, $this->decide(self::line(payer: 'Hans Peter Schmid und Al Weber', text: '10er Abo'), $book)->kind);
+        self::assertCredits($this->decide(self::line(payer: 'Hans Jürg Schmid', text: '10er Abo'), $book), MatchBasis::Name, ['hans']);
+        self::assertCredits($this->decide(self::line(payer: 'Schmid Hans', text: '10er Abo'), $book), MatchBasis::Name, ['hans']);
+    }
+
+    public function test_a_student_in_two_courses_may_pay_early_for_the_other_one(): void
+    {
+        $due = self::seat('due', 'Mia', 'Frei', 'Salsa 1', [self::request(1)], studentId: 'mia');
+        $other = self::seat('other', 'Mia', 'Frei', 'Tango Tuesday', [], owes: false, studentId: 'mia');
+        $line = self::line(payer: 'Mia Frei', text: '10er Abo');
+
+        $other->lessonsLeft = 4;
+        self::assertSame(DecisionKind::Review, $this->decide($line, new Book([$due, $other]))->kind);
+        self::assertCredits($this->decide(self::line(payer: 'Mia Frei', text: 'Abo Salsa 1'), new Book([$due, $other])), MatchBasis::Name, ['due']);
+        $other->lessonsLeft = 5;
+        self::assertCredits($this->decide($line, new Book([$due, $other])), MatchBasis::Name, ['due']);
+        // A pass was added for the other course a week later: it was nearly used up.
+        $other->lastAddedOn = self::day('2026-03-20');
+        self::assertSame(DecisionKind::Review, $this->decide($line, new Book([$due, $other]))->kind);
+    }
+
+    public function test_what_may_be_for_a_pass_is_never_ignored(): void
+    {
+        $book = new Book([self::seat('luca', 'Luca', 'Martin', 'Salsa 1', [self::request(1)]), self::seat('mia', 'Mia', 'Frei', 'Salsa 1', [], owes: false)]);
+
+        self::assertSame(ReviewReason::AmountDiffers, $this->decide(self::line(36000, payer: 'Reto Bauer', text: 'Luca'), $book)->reason);
+        self::assertSame(DecisionKind::Review, $this->decide(self::line(20000, payer: 'Ursula Frei', text: 'Abo'), $book)->kind);
+        self::assertSame(DecisionKind::Other, $this->decide(self::line(20000, payer: 'Ursula Frei', text: 'Miete'), $book)->kind);
+    }
+
+    public function test_the_short_first_name_is_the_sister(): void
+    {
+        $book = new Book([self::seat('long', 'Anna-Lena', 'Martin', 'Tango Tuesday', [self::request(1)]), self::seat('short', 'Anna', 'Martin', 'Zouk Monday', [self::request(2)])]);
+        $line = static fn (string $text): StatementLine => self::line(payer: 'Anna-Lena Martin', text: $text, references: [self::rf(1)]);
+
+        self::assertSame(DecisionKind::Review, $this->decide($line('Anna'), $book)->kind);
+        self::assertSame(DecisionKind::Review, $this->decide(self::line(payer: 'Anna Martin', text: 'Abo Anna-Lena', references: [self::rf(2)]), $book)->kind);
+        self::assertCredits($this->decide($line('Tango Tuesday, Anna-Lena M.'), $book), MatchBasis::Reference, ['long']);
+        self::assertCredits($this->decide($line(''), $book), MatchBasis::Reference, ['long']);
+    }
+
+    public function test_a_student_with_one_name_twice(): void
+    {
+        $book = new Book([self::seat('martin', 'Martin', 'Martin', 'Salsa 1', [self::request(1)])]);
+
+        self::assertNotSame(DecisionKind::Credit, $this->decide(self::line(payer: 'Martin Kuhn und Rosa Lang', text: 'Tanz'), $book)->kind);
+        self::assertNotSame(DecisionKind::Credit, $this->decide(self::line(payer: 'Martin Kuhn', text: 'Tanz'), $book)->kind);
+        self::assertCredits($this->decide(self::line(payer: 'Martin Martin', text: 'Tanz'), $book), MatchBasis::Name, ['martin']);
+    }
+
     #[DataProvider('confirmedReferences')]
     public function test_a_reference_is_not_contradicted_by(StatementLine $line, string $seat): void
     {
@@ -150,6 +240,46 @@ final class PaymentMatcherTest extends TestCase
         yield 'both first names, the family name pays' => [self::line(amount: 36000, text: 'Abo Lea + Noah', payer: 'KELLER BEAT')];
     }
 
+    public function test_one_transfer_for_two_courses_with_their_own_prices(): void
+    {
+        $seat = static fn (string $student, string $course, int $price, int $n, string $askedOn): Seat => new Seat(
+            $student.$price, $student, $student, 'Keller', $course, true, true, $price, 'CHF', [new RequestFacts('r'.$n, self::number($n), 10, $price, 'CHF', self::day($askedOn), PassRequestStatus::Open)],
+        );
+        $lea = $seat('Lea', 'Hip-Hop Kids', 14000, 1, '2026-03-02');
+        $noah = $seat('Noah', 'Ballett Mini', 12000, 2, '2026-03-14');
+        $line = static fn (int $amount): StatementLine => self::line(amount: $amount, text: 'Hip-Hop Kids, Lea K. + Noah '.self::rf(1), payer: 'Sabine Berger');
+
+        self::assertCredits($this->decide($line(26000), new Book([$lea, $noah])), MatchBasis::Name, ['Lea14000', 'Noah12000']);
+        // Noah has two passes to pay: the amount tells which.
+        $other = $seat('Noah', 'Salsa 1', 16000, 3, '2026-03-02');
+        self::assertCredits($this->decide($line(26000), new Book([$lea, $noah, $other])), MatchBasis::Name, ['Lea14000', 'Noah12000']);
+        self::assertSame(DecisionKind::Review, $this->decide($line(26000), new Book([$lea, $noah, $seat('Noah', 'Salsa 2', 12000, 4, '2026-03-02')]))->kind);
+        self::assertSame(DecisionKind::Review, $this->decide($line(25000), new Book([$lea, $noah, $other]))->kind);
+    }
+
+    /**
+     * What the bank calls a payment is no word of the payer, also where it stands in the same field.
+     */
+    #[DataProvider('wordsOfBanks')]
+    public function test_the_words_of_the_bank_are_no_evidence_against_a_pass(string $words): void
+    {
+        self::assertCredits($this->decide(self::line(payer: 'Beat Keller', text: $words.' Abo Lea')), MatchBasis::Name, ['lea']);
+        self::assertCredits($this->decide(self::line(payer: 'Anna Müller', text: $words)), MatchBasis::Name, ['anna']);
+    }
+
+    /**
+     * @return iterable<array{string}>
+     */
+    public static function wordsOfBanks(): iterable
+    {
+        foreach ([
+            'GUTSCHR. UEBERWEISUNG', 'Überweisungsgutschr.', 'DAUERAUFTRAGSGUTSCHR', 'SEPA-Gutschrift', 'ECHTZEIT-GUTSCHRIFT', 'Echtzeitüberweisung', 'Instant', 'Zahlungseingang', 'Eingang',
+            'Gutschrift QR-Rechnung', 'Bonifico', 'Accredito', 'Virement reçu', 'Versement', 'Giroeingang', 'E-Banking Auftrag', 'TWINT Gutschrift', 'Vergütungseingang', 'Crédit', 'Credit transfer', 'Kontoübertrag',
+        ] as $words) {
+            yield $words => [$words];
+        }
+    }
+
     #[DataProvider('unclearFamilyTransfers')]
     public function test_a_transfer_for_several_students_that_is_not_clear(StatementLine $line): void
     {
@@ -165,7 +295,7 @@ final class PaymentMatcherTest extends TestCase
         yield 'a third name' => [self::line(amount: 36000, text: 'Abo Lea, Noah und Mia Keller')];
         yield 'something else' => [self::line(amount: 36000, text: 'Tanzlager Lea und Noah Keller')];
         yield 'one of them owes nothing' => [self::line(amount: 36000, text: self::rf(1).' und Sofia Weber', payer: 'Beat Weber')];
-        yield 'before it was asked for' => [self::line(amount: 36000, text: 'Abo Lea und Noah Keller', day: '2026-03-01')];
+        yield 'long before it was asked for' => [self::line(amount: 36000, text: 'Abo Lea und Noah Keller', day: '2026-02-01')];
         yield 'somebody of another family' => [self::line(amount: 36000, text: self::rf(1).' + Noah', payer: 'Peter Müller')];
     }
 
@@ -347,7 +477,9 @@ final class PaymentMatcherTest extends TestCase
         yield 'parent of two, no first name' => [self::line(payer: 'Beat Keller', text: 'Tanzkurs'), null];
         yield 'one sibling pays, perhaps for the other' => [self::line(payer: 'Lea Keller', text: 'Abo'), 'lea'];
         yield 'two students in one transfer' => [self::line(payer: 'Beat Keller', text: 'Lea und Noah'), null];
-        yield 'before the code was shown' => [self::line(payer: 'Anna Müller', text: 'Abo Salsa', day: '2026-03-01'), 'anna'];
+        yield 'long before the code was shown' => [self::line(payer: 'Anna Müller', text: 'Abo Salsa', day: '2026-02-01'), 'anna'];
+        yield 'before the code was shown, without a word' => [self::line(payer: 'Anna Müller', day: '2026-03-01'), 'anna'];
+        yield 'a joint account without a word' => [self::line(payer: 'Anna Müller und Peter Schmid', text: 'Danke'), 'anna'];
         yield 'has lessons left' => [self::line(payer: 'Sofia Weber', text: 'Abo Tango'), 'sofia'];
         yield 'fewer lessons at the same price' => [self::line(payer: 'Anna Müller', text: '3 Lektionen'), 'anna'];
         yield 'another kind of pass' => [self::line(payer: 'Anna Müller', text: '5er Abo'), 'anna'];
@@ -443,14 +575,51 @@ final class PaymentMatcherTest extends TestCase
 
     public function test_a_used_up_pass_is_paid_before_the_code_was_shown(): void
     {
-        $seat = static fn (?string $usedUpOn): Book => new Book([
-            new Seat('anna', 'anna', 'Anna', 'Müller', 'Salsa Beginners', true, true, 18000, 'CHF', [], lessonsLeft: 0, usedUpOn: null === $usedUpOn ? null : self::day($usedUpOn)),
+        $seat = static fn (?string $usedUpOn, string $lastAddedOn = '2026-01-05'): Book => new Book([
+            new Seat('anna', 'anna', 'Anna', 'Müller', 'Salsa Beginners', true, true, 18000, 'CHF', [], 10, 0, null === $usedUpOn ? null : self::day($usedUpOn), self::day($lastAddedOn)),
         ]);
         $line = self::line(payer: 'Anna Müller', text: '10er Abo');
 
         self::assertCredits($this->decide($line, $seat('2026-03-09')), MatchBasis::Name, ['anna']);
-        self::assertSame(DecisionKind::Review, $this->decide($line, $seat('2026-03-11'))->kind);
         self::assertSame(DecisionKind::Review, $this->decide($line, $seat(null))->kind);
+        // Some pay before the last lesson.
+        self::assertCredits($this->decide($line, $seat('2026-03-20')), MatchBasis::Name, ['anna']);
+        self::assertSame(DecisionKind::Review, $this->decide($line, $seat('2026-04-20'))->kind, 'weeks early');
+        self::assertSame(DecisionKind::Review, $this->decide($line, $seat('2026-03-20', '2026-02-25'))->kind, 'the last pass was added on trust');
+        self::assertSame(DecisionKind::Review, $this->decide(self::line(payer: 'Anna Müller'), $seat('2026-03-20'))->kind, 'without a word');
+    }
+
+    public function test_a_transfer_for_a_pass_that_was_settled_by_hand_does_not_pay_the_next_one(): void
+    {
+        // Two lessons were owed, so the next code came right after the pass was added by hand.
+        $next = new RequestFacts('r11', self::number(11), 10, 18000, 'CHF', self::day('2026-03-09'), PassRequestStatus::Open);
+        $book = new Book([self::anna([self::request(1, status: PassRequestStatus::Settled), $next])]);
+
+        self::assertSame(ReviewReason::PassAddedByHand, $this->decide(self::line(payer: 'Anna Müller', text: 'Abo'), $book)->reason);
+        self::assertSame(ReviewReason::PassAddedByHand, $this->decide(self::line(text: self::rf(1)), $book)->reason);
+        self::assertCredits($this->decide(self::line(text: self::rf(11)), $book), MatchBasis::Reference, ['anna']);
+        self::assertCredits($this->decide(self::line(payer: 'Anna Müller', text: 'Abo', day: '2026-03-23'), $book), MatchBasis::Name, ['anna']);
+        self::assertCredits($this->decide(self::line(text: self::rf(1), day: '2026-03-23'), $book), MatchBasis::Reference, ['anna']);
+    }
+
+    public function test_a_saved_code_does_not_pay_twice_for_a_pass_that_was_settled_by_hand(): void
+    {
+        $book = static fn (PassRequestStatus $status, bool $addedByHand): Book => new Book([
+            self::anna([self::paid(1, '2026-01-05'), self::request(2, status: $status, addedByHand: $addedByHand), self::paid(3, '2026-05-04')], owes: false),
+        ]);
+        $line = self::line(text: self::rf(1));
+
+        self::assertSame(ReviewReason::PassAddedByHand, $this->decide($line, $book(PassRequestStatus::Settled, false))->reason);
+        self::assertSame(ReviewReason::PassAddedByHand, $this->decide($line, $book(PassRequestStatus::Replaced, true))->reason);
+    }
+
+    public function test_a_course_that_had_this_price_when_the_money_came_is_a_rival(): void
+    {
+        $salsa = [self::request(1, status: PassRequestStatus::Replaced), new RequestFacts('r2', self::number(2), 10, 16000, 'CHF', self::day('2026-03-20'), PassRequestStatus::Open)];
+        $tango = self::seat('tango', 'Anna', 'Müller', 'Tango Tuesday', [self::request(3)], studentId: 'anna');
+
+        self::assertSame(DecisionKind::Review, $this->decide(self::line(payer: 'Beat Müller', text: 'Tanzkurs Anna'), new Book([self::anna($salsa), $tango]))->kind);
+        self::assertCredits($this->decide(self::line(payer: 'Beat Müller', text: 'Tango Anna'), new Book([self::anna($salsa), $tango])), MatchBasis::Name, ['tango']);
     }
 
     public function test_a_second_transfer_within_a_week_is_a_question(): void

@@ -24,6 +24,8 @@ final readonly class KnownPayment
         public int $occurrence,
         public BankPaymentStatus $status,
         public string $format,
+        /** Came and went: put aside because of a return. */
+        public bool $isUndone = false,
     ) {
     }
 }

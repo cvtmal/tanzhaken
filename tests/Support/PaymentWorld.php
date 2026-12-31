@@ -40,7 +40,7 @@ use Symfony\Component\Uid\Uuid;
  *
  * @phpstan-type Seat array{id: string, first: string, last: string, course: int, payer: int, live: bool}
  * @phpstan-type Person array{name: string, iban: string, way: string, text: string, bank: int, street: string}
- * @phpstan-type Truth array{kind: string, seats: list<int>, amount: int, day: string, payer: int, text: string, ref: ?string, returned: ?string, way: string, seen: bool, asked: bool, credited: ?string}
+ * @phpstan-type Truth array{kind: string, seats: list<int>, amount: int, day: string, payer: int, text: string, ref: ?string, returned: ?string, returnRef?: string, way: string, seen: bool, asked: bool, credited: ?string}
  */
 final class PaymentWorld
 {
@@ -66,6 +66,11 @@ final class PaymentWorld
     /** The same from strangers. */
     private const OTHER_STRANGER = ['Miete', 'Rechnung 180', 'Workshop', 'Abo', 'Tanzkurs', '', 'Danke', 'Abo N', 'Kurs N', 'Beitrag 2026', 'Tanz'];
     private const STRANGERS = ['Quentin', 'Ottilie', 'Bo', 'Ferdinand', 'Wanda', 'Xaver', 'Ida', 'Al'];
+    /** What banks call a payment that came in. */
+    private const BANK_WORDS = [
+        'GUTSCHRIFT', 'GUTSCHR. UEBERWEISUNG', 'Überweisungsgutschr.', 'DAUERAUFTRAGSGUTSCHR', 'SEPA-Gutschrift', 'ECHTZEIT-GUTSCHRIFT', 'Zahlungseingang', 'Gutschrift QR-Rechnung', 'Bonifico', 'Virement reçu',
+        'Giroeingang', 'Gutschrift',
+    ];
     private const FORMATS = ['053', '054', 'csv-iban', 'csv-text', 'csv-short'];
 
     public int $payments = 0;
@@ -276,6 +281,8 @@ final class PaymentWorld
             // "I paid it yesterday": the teacher adds the pass, and the money comes as well.
             $this->service(CreditLedger::class)->grant($this->teacher(), $seat);
             $this->pay($s, 'added by hand');
+            $id = (int) array_key_last($this->truth);
+            $this->truth[$id]['day'] = $this->day($this->truth[$id]['day'], $this->random->getInt(0, 14));
         } elseif ($dice <= 45) {
             $this->pay($s, 'odd', 2);
         } elseif ($dice <= 50) {
@@ -289,7 +296,18 @@ final class PaymentWorld
                 $this->truth[(int) array_key_last($this->truth)]['day'] = $this->day($first, $this->random->getInt(0, 6));
             } elseif ($dice <= 80) {
                 $id = (int) array_key_last($this->truth);
-                $this->truth[$id]['returned'] = $this->day($this->truth[$id]['day'], $this->random->getInt(0, 9));
+                $payment = $this->truth[$id];
+                $payment['returned'] = $back = $this->day($this->truth[$id]['day'], $this->random->getInt(0, 9));
+                if (isset($this->saved[$s]) && $this->chance(20)) {
+                    // The bank's text of the return has the wrong one of two references.
+                    $payment['returnRef'] = $this->saved[$s];
+                }
+                $this->truth[$id] = $payment;
+                if ($this->chance(40)) {
+                    // And the family sends it again.
+                    $this->pay($s, 'pass');
+                    $this->truth[(int) array_key_last($this->truth)]['day'] = $this->day($back, $this->random->getInt(1, 3));
+                }
             }
         }
     }
@@ -318,6 +336,7 @@ final class PaymentWorld
                 'text' => $this->pick([
                     $this->shown[$other]['ref'].' '.$this->shown[$s]['ref'],
                     $this->shown[$other]['ref'].' + '.$b['first'],
+                    $this->courses[$a['course']]['name'].', '.$a['first'].' '.mb_substr($a['last'], 0, 1).'. + '.$b['first'].' '.$this->shown[$other]['ref'],
                     '10er Abo '.$a['first'].' und '.$b['first'].' '.$b['last'],
                     'Abo '.$a['first'].' + '.$b['first'],
                 ]),
@@ -410,6 +429,11 @@ final class PaymentWorld
             } else {
                 $payer = $this->person($this->pick(self::STRANGERS), $this->pick(self::LAST), $this->chance(30));
                 $text = (string) preg_replace('/\bN\b/', $this->pick(self::STRANGERS), $this->pick(self::OTHER_STRANGER));
+                $name = $this->people[$payer]['name'];
+                if (\in_array($text, ['Abo', 'Tanzkurs', 'Tanz'], true) && array_any($this->seats, static fn (array $seat): bool => str_contains($name, $seat['first'].' '.$seat['last']))) {
+                    // Nobody could tell this from the payment of that student.
+                    continue;
+                }
             }
             $this->truth[] = [
                 'kind' => 'other', 'seats' => [], 'amount' => $amount, 'day' => $this->today->format('Y-m-d'), 'payer' => $payer, 'text' => $text, 'ref' => null,
@@ -541,6 +565,11 @@ final class PaymentWorld
      */
     private function check(int $id, array $credited, string $basis, bool $isReturned): void
     {
+        // Two equal transfers of which one was returned: it does not matter which of them counts.
+        $twin = $id >= 0 && $isReturned ? $this->twin($id) : null;
+        if (null !== $twin) {
+            [$id, $isReturned] = [$twin, false];
+        }
         if ($id < 0) {
             $id = -1 - $id;
             $problem = 'a returned payment';
@@ -575,6 +604,15 @@ final class PaymentWorld
             $given = array_filter($this->seats, static fn (array $seat): bool => \in_array($seat['id'], $credited, true));
             $this->wrong[] = \sprintf('seed %d, %s, by %s, given to %s: %s', $this->seed, $problem, $basis, $this->names(array_keys($given)), $this->describe($id));
         }
+    }
+
+    private function twin(int $id): ?int
+    {
+        $payment = $this->truth[$id];
+
+        return array_find_key($this->truth, static fn (array $other, int $key): bool => $key !== $id && 'pass' === $other['kind'] && null === $other['returned'] && null === $other['credited']
+            && [$other['seats'], $other['ref'], $other['text'], $other['amount'], $other['payer']] === [$payment['seats'], $payment['ref'], $payment['text'], $payment['amount'], $payment['payer']]
+            && abs((int) (new \DateTimeImmutable($payment['day']))->diff(new \DateTimeImmutable($other['day']))->format('%r%a')) <= 14);
     }
 
     /**
@@ -638,16 +676,21 @@ final class PaymentWorld
             $amount = \sprintf('%d.%02d', intdiv($payment['amount'], 100), $payment['amount'] % 100);
             $signed = ($isReturn ? '-' : '').$amount;
             $text = $payment['text'];
-            $whole = trim($text.' '.$payment['ref']);
+            $ref = $payment['ref'];
+            if ($isReturn && isset($payment['returnRef'])) {
+                [$ref, $text] = [null, 'Rückgabe '.$payment['returnRef']];
+            }
+            $whole = trim($text.' '.$ref);
+            $kind = self::BANK_WORDS[($person['bank'] + $id) % \count(self::BANK_WORDS)];
             $date = implode('.', array_reverse(explode('-', $day)));
             $ids[] = $isReturn ? -1 - $id : $id;
             $out .= match ($format) {
-                'csv-iban' => implode(';', [$date, $isReturn && $id % 2 ? 'Storno' : 'Gutschrift', $name, $person['iban'], '"'.($isReturn && 0 === $id % 2 ? 'Retoure ' : '').$whole.'"', $signed, $this->currency])."\n",
+                'csv-iban' => implode(';', [$date, $isReturn && $id % 2 ? 'Storno' : $kind, $name, $person['iban'], '"'.($isReturn && 0 === $id % 2 ? 'Retoure ' : '').$whole.'"', $signed, $this->currency])."\n",
                 'csv-text' => implode(';', [
-                    $date, '"'.($isReturn ? 'Rückbuchung ' : '').'Gutschrift, '.$name.', '.$person['street'].', 8000 Zürich, '.mb_substr(trim($payment['ref'].' '.$text), 0, 70).'"', $signed,
+                    $date, '"'.($isReturn ? 'Rückbuchung ' : '').$kind.', '.$name.', '.$person['street'].', 8000 Zürich, '.mb_substr(trim($ref.' '.$text), 0, 70).'"', $signed,
                 ])."\n",
-                'csv-short' => implode(';', [$date, $isReturn ? 'Rückweisung' : 'Gutschrift', '"'.$name.', '.$person['street'].', 8000 Zürich"', '"'.$whole.'"', substr($this->bankId($id, $isReturn), 0, 12), $signed])."\n",
-                default => $this->entry($format, $day, $id, $isReturn, $name, $person, $amount, $text, $payment['ref']),
+                'csv-short' => implode(';', [$date, $isReturn ? 'Rückweisung' : $kind, '"'.$name.', '.$person['street'].', 8000 Zürich"', '"'.$whole.'"', substr($this->bankId($id, $isReturn), 0, 12), $signed])."\n",
+                default => $this->entry($format, $day, $id, $isReturn, $name, $person, $amount, $text, $ref, $kind),
             };
         }
 
@@ -663,7 +706,7 @@ final class PaymentWorld
     /**
      * @param Person $person
      */
-    private function entry(string $format, string $day, int $id, bool $isReturn, string $name, array $person, string $amount, string $text, ?string $ref): string
+    private function entry(string $format, string $day, int $id, bool $isReturn, string $name, array $person, string $amount, string $text, ?string $ref, string $kind): string
     {
         $x = static fn (string $value): string => htmlspecialchars($value, \ENT_XML1);
         $money = '<Amt Ccy="'.$this->currency.'">'.$amount.'</Amt><CdtDbtInd>'.($isReturn ? 'DBIT' : 'CRDT').'</CdtDbtInd>';
@@ -672,8 +715,8 @@ final class PaymentWorld
         $remittance = ('' === $text ? '' : '<Ustrd>'.$x(mb_substr($text, 0, 140)).'</Ustrd>')
             .(null === $ref ? '' : '<Strd><CdtrRefInf><Tp><CdOrPrtry><Cd>SCOR</Cd></CdOrPrtry></Tp><Ref>'.$ref.'</Ref></CdtrRefInf></Strd>');
         $information = match ($person['bank'] % 3) {
-            0 => 'GUTSCHRIFT',
-            1 => 'GUTSCHRIFT '.$person['iban'].' ABSENDER: '.$x($name).' '.$x($person['street']).' 8000 Zürich',
+            0 => $kind,
+            1 => $kind.' '.$person['iban'].' ABSENDER: '.$x($name).' '.$x($person['street']).' 8000 Zürich',
             default => '',
         };
 

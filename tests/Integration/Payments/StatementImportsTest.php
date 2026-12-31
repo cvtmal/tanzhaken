@@ -16,6 +16,7 @@ use App\Payments\Exception\InvalidPaymentAction;
 use App\Payments\Exception\PaymentNotFound;
 use App\Payments\Exception\UnreadableStatement;
 use App\Payments\ReadModel\OpenPasses;
+use App\Payments\ReadModel\PaymentRow;
 use App\Payments\ReadModel\Payments;
 use App\Payments\Repository\PassRequestRepository;
 use App\Payments\Service\Code\References;
@@ -26,6 +27,7 @@ use App\Payments\Service\PaymentSettings;
 use App\Payments\Service\StatementImports;
 use App\Tests\Factory\CourseFactory;
 use App\Tests\Factory\EnrollmentFactory;
+use App\Tests\Factory\PassRequestFactory;
 use App\Tests\Factory\PaymentProfileFactory;
 use App\Tests\Factory\StudentFactory;
 use App\Tests\Factory\TeacherFactory;
@@ -314,6 +316,136 @@ final class StatementImportsTest extends KernelTestCase
         yield 'only our reference' => ['RF', 'Belastung RF', false];
     }
 
+    public function test_a_return_takes_back_no_later_payment(): void
+    {
+        $rf = $this->ask($this->anna);
+        // The first try failed on the way, the second one arrived.
+        $report = $this->import($this->file()->returned('2026-03-07', '180.00', 'Anna Müller', $rf)->credit('2026-03-09', '180.00', 'Anna Müller', $rf));
+
+        self::assertSame(1, $report->credited);
+        self::assertSame(10, $this->balance($this->anna));
+    }
+
+    public function test_a_payment_sent_again_after_its_return_counts(): void
+    {
+        $rf = $this->ask($this->anna);
+        $file = $this->file()->credit('2026-03-04', '180.00', 'Anna Müller', $rf)->returned('2026-03-07', '180.00', 'Anna Müller', $rf)->credit('2026-03-07', '180.00', 'Anna Müller', $rf);
+
+        self::assertSame([1, 0, 0, 2, 0], self::counts($this->import($file)));
+        self::assertSame('2026-03-07', self::service(Payments::class)->credited($this->teacher)[0]->bookedOn->format('Y-m-d'));
+    }
+
+    /**
+     * The bank's text of a return has another reference of the same person, of a payment long ago or of none.
+     */
+    #[DataProvider('mixedUpReturns')]
+    public function test_a_return_with_another_reference_of_the_payer(bool $isOldPaymentKnown): void
+    {
+        $old = $this->ask($this->anna);
+        if ($isOldPaymentKnown) {
+            $this->import($this->file()->credit('2026-01-05', '180.00', 'Anna Müller', $old, payerIban: 'CH5604835012345678009'));
+        } else {
+            self::service(PassRenewals::class)->settleByHand($this->teacher, $this->anna->getId(), 'cash');
+        }
+        $next = References::creditorReference(PassRequestFactory::createOne(['enrollment' => $this->anna])->getReferenceNumber());
+        $file = $this->file()->credit('2026-03-04', '180.00', 'Anna Müller', $next, payerIban: 'CH5604835012345678009')->returned('2026-03-10', '180.00', 'Anna Müller', $old);
+        $report = $this->import($file);
+
+        self::assertSame(10, $this->balance($this->anna));
+        self::assertSame([0, 2], [$report->credited, $report->toReview]);
+    }
+
+    /**
+     * @return iterable<string, array{bool}>
+     */
+    public static function mixedUpReturns(): iterable
+    {
+        yield 'of a payment two months ago' => [true];
+        yield 'of a pass paid in cash' => [false];
+    }
+
+    public function test_a_return_with_another_reference_and_the_payer_only_in_the_text(): void
+    {
+        $old = $this->ask($this->anna);
+        $this->import($this->file()->credit('2026-01-05', '180.00', 'Anna Müller', $old));
+        $next = References::creditorReference(PassRequestFactory::createOne(['enrollment' => $this->anna])->getReferenceNumber());
+        $csv = "Datum;Text;Betrag CHF\n04.03.2026;\"Gutschrift, Anna Müller, Lindenweg 4, 8000 Zürich, $next\";180.00\n"
+            ."10.03.2026;\"Rückbuchung Gutschrift, Anna Müller, Lindenweg 4, 8000 Zürich, $old\";-180.00\n";
+        $report = self::service(StatementImports::class)->import($this->teacher, $csv);
+
+        self::assertSame([0, 2], [$report->credited, $report->toReview]);
+    }
+
+    public function test_a_return_that_may_be_about_two_payments_puts_none_aside(): void
+    {
+        $this->ask($this->anna);
+        $this->ask($this->marco);
+        $file = $this->file()->credit('2026-03-04', '180.00', 'Anna Müller', '10er Abo')->credit('2026-03-06', '180.00', 'Anna Müller', '10er Abo Marco Rossi')
+            ->returned('2026-03-09', '180.00', 'Anna Müller', 'Rückgabe wegen Widerspruch');
+
+        self::assertSame([0, 3], [($report = $this->import($file))->credited, $report->toReview]);
+    }
+
+    public function test_a_return_without_a_text_goes_with_the_payment_without_a_text(): void
+    {
+        $rf = $this->ask($this->anna);
+        $file = $this->file()->credit('2026-03-04', '180.00', 'Karin Keller', $rf)->credit('2026-03-07', '180.00', 'Karin Keller', '')
+            ->returned('2026-03-07', '180.00', 'Karin Keller', '');
+
+        self::assertSame(1, $this->import($file)->credited);
+        self::assertSame(10, $this->balance($this->anna));
+    }
+
+    public function test_a_return_goes_with_the_payment_that_has_its_text(): void
+    {
+        $rf = $this->ask($this->anna);
+        // Two transfers with one saved code; the second one is for the code, the first one came back.
+        $file = $this->file()->credit('2026-03-04', '180.00', 'Karin Müller', 'Abo Lena '.$rf)->credit('2026-03-06', '180.00', 'Karin Müller', $rf.' Salsa Beginners, Anna M.')
+            ->returned('2026-03-09', '180.00', 'Karin Müller', 'Abo Lena '.$rf);
+
+        self::assertSame(1, $this->import($file)->credited);
+        self::assertStringStartsWith('2026-03-06', (string) self::connection()->fetchOne("SELECT booked_on FROM bank_payment WHERE status = 'credited'"));
+    }
+
+    /**
+     * The words of the first payment are all in the return, because the payer has the name of a student.
+     */
+    public function test_a_return_goes_with_the_payment_that_has_all_its_words(): void
+    {
+        $this->ask($this->anna);
+        $this->ask($this->marco);
+        $csv = "Datum;Buchungstext;Betrag;Währung\n02.03.2026;\"Gutschrift, Anna Müller, Im Feld 7, 8000 Zürich, Abo Anna\";180.00;CHF\n"
+            ."06.03.2026;\"Gutschrift, Anna Müller, Im Feld 7, 8000 Zürich, Abo Marco Rossi\";180.00;CHF\n"
+            ."06.03.2026;\"Rückbuchung Gutschrift, Anna Müller, Im Feld 7, 8000 Zürich, Abo Marco Rossi\";-180.00;CHF\n";
+        $this->service(StatementImports::class)->import($this->teacher, $csv);
+
+        self::assertSame([10, 0], [$this->balance($this->anna), (int) $this->balance($this->marco)]);
+    }
+
+    public function test_the_same_return_in_a_second_file_takes_back_nothing_more(): void
+    {
+        $rf = $this->ask($this->anna);
+        $again = $this->file()->returned('2026-03-09', '180.00', 'Anna Müller', $rf)->credit('2026-03-09', '180.00', 'Anna Müller', $rf);
+        self::assertSame(0, $this->import($again)->credited);
+
+        $all = $this->file()->credit('2026-03-05', '180.00', 'Anna Müller', $rf)->returned('2026-03-09', '180.00', 'Anna Müller', $rf)->credit('2026-03-09', '180.00', 'Anna Müller', $rf);
+        self::assertSame(1, $this->import($all)->credited);
+        self::assertSame(10, $this->balance($this->anna));
+    }
+
+    /**
+     * The return fits the second transfer, but it names the payer only and the first one paid a pass.
+     */
+    public function test_a_return_that_may_be_about_a_credited_payment_is_a_question(): void
+    {
+        $rf = $this->ask($this->anna);
+        $this->import($this->file()->credit('2026-03-02', '180.00', 'Anna Müller, Im Feld 7, 8000 Zürich', '10er Abo'));
+        self::assertSame(10, $this->balance($this->anna));
+        $report = $this->import($this->file()->returned('2026-03-09', '180.00', 'Anna Müller', 'Rückgabe '.$rf)->credit('2026-03-09', '180.00', 'Anna Müller', $rf));
+
+        self::assertSame([0, 2], [$report->credited, $report->toReview]);
+    }
+
     public function test_an_expense_of_the_same_amount_is_no_return(): void
     {
         $rf = $this->ask($this->anna);
@@ -377,6 +509,17 @@ final class StatementImportsTest extends KernelTestCase
         self::assertSame(0, $this->balance($this->anna));
     }
 
+    public function test_the_return_of_a_credited_payment_that_another_export_shows_on_another_day(): void
+    {
+        $rf = $this->ask($this->anna);
+        self::assertSame(1, $this->import($this->file()->credit('2026-03-07', '180.00', 'Anna Müller', $rf))->credited);
+        $csv = "Datum;Auftraggeber;Zahlungszweck;Betrag CHF\n09.03.2026;Anna Müller;$rf;180.00\n11.03.2026;Anna Müller;Rückbuchung $rf;-180.00\n";
+        self::service(StatementImports::class)->import($this->teacher, $csv);
+
+        $returned = array_filter(self::service(Payments::class)->toReview($this->teacher), static fn (PaymentRow $row): bool => $row->amount < 0);
+        self::assertCount(1, $returned);
+    }
+
     public function test_a_payment_with_a_date_to_come_is_a_question(): void
     {
         $rf = $this->ask($this->anna);
@@ -424,6 +567,33 @@ final class StatementImportsTest extends KernelTestCase
         $payment = self::service(Payments::class)->toReview($other)[0];
         $this->expectException(PaymentNotFound::class);
         self::service(PaymentReview::class)->creditTo($other, $payment->id, $this->anna->getId());
+    }
+
+    public function test_the_return_of_another_payment_does_not_hide_one_without_a_reference(): void
+    {
+        $rf = $this->ask($this->anna);
+        self::mockTime('2026-03-20 09:00:00');
+
+        // The payment that came back is in an older file.
+        $report = $this->import($this->file()
+            ->credit('2026-03-06', '180.00', 'Ursula Müller', 'Abo')
+            ->returned('2026-03-12', '180.00', 'Ursula Müller', 'Rückgabe '.$rf));
+
+        self::assertSame(0, $report->credited);
+        self::assertGreaterThanOrEqual(1, $report->toReview);
+        self::assertContains('Abo', array_column(self::service(Payments::class)->toReview($this->teacher), 'text'));
+    }
+
+    public function test_a_return_with_another_text_does_not_hide_a_payment(): void
+    {
+        $this->ask($this->anna);
+        self::mockTime('2026-03-20 09:00:00');
+
+        $this->import($this->file()
+            ->credit('2026-03-06', '180.00', 'Ursula Müller', 'Tanzkurs Anna')
+            ->returned('2026-03-07', '180.00', 'Ursula Müller', 'Tanzkurs Zoé'));
+
+        self::assertContains('Tanzkurs Anna', array_column(self::service(Payments::class)->toReview($this->teacher), 'text'));
     }
 
     public function test_an_unreadable_file_changes_nothing(): void

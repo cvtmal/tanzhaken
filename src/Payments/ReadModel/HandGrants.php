@@ -72,4 +72,26 @@ final class HandGrants
 
         return $found;
     }
+
+    /**
+     * When each enrollment of the teacher got its last pass, by hand or paid.
+     *
+     * @return array<string, \DateTimeImmutable> keyed by enrollment id (RFC 4122)
+     */
+    public function lastAdded(Teacher $teacher): array
+    {
+        $rows = $this->connection->executeQuery(
+            'SELECT g.enrollment_id, MAX(g.granted_at) FROM credit_grant g'
+            .' INNER JOIN enrollment e ON e.id = g.enrollment_id INNER JOIN course c ON c.id = e.course_id'
+            .' WHERE c.teacher_id = :teacher AND g.voided_at IS NULL GROUP BY g.enrollment_id',
+            ['teacher' => $teacher->getId()],
+            ['teacher' => UuidType::NAME],
+        );
+        $last = [];
+        foreach ($rows->iterateNumeric() as [$id, $at]) {
+            $last[Uuid::fromBinary((string) $id)->toRfc4122()] = new \DateTimeImmutable((string) $at, new \DateTimeZone('UTC'));
+        }
+
+        return $last;
+    }
 }

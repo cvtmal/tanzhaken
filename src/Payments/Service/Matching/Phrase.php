@@ -15,6 +15,8 @@ final readonly class Phrase
     public array $spelled;
     /** @var list<list<string>> the persons of a joint account, each as Words::spelled() */
     private array $parts;
+    /** Whether the name lists several people: "Müller Peter und Anna". */
+    public bool $isJoint;
 
     /**
      * @param self|null $payer whose name is taken out of the text: many banks print it there once more, which
@@ -35,6 +37,7 @@ final readonly class Phrase
             }
         }
         $this->words = $words;
+        $this->isJoint = 1 === preg_match('/[\/&+]|(?<!\pL)(?:und|and|et|oder|ou|od|u)(?!\pL)|(?<=\s)[eo](?=\s)/iu', $raw);
         $this->spelled = $spelled;
         $parts = preg_split('/[,;\/&+]|(?<!\pL)(?:und|and|et|oder|ou|od|u|o|e)(?!\pL)\.?/iu', $raw);
         $this->parts = array_values(array_filter(array_map(Words::spelled(...), false === $parts ? [] : $parts)));
@@ -46,6 +49,26 @@ final readonly class Phrase
     public function has(array $name): bool
     {
         return self::covers($this->spelled, $name);
+    }
+
+    /**
+     * The words of the name, beside those of somebody else: "Laura Peter" has no Peter beside Laura Peter,
+     * and "Anna-Lena" no Lena beside Anna-Lena.
+     *
+     * @param list<list<string>> $name  each word with its spellings
+     * @param list<list<string>> $other
+     */
+    public function hasBeside(array $name, array $other): bool
+    {
+        $words = $this->spelled;
+        foreach ($other as $spellings) {
+            $at = array_find_key($words, static fn (string $word): bool => \in_array($word, $spellings, true));
+            if (null !== $at) {
+                unset($words[$at]);
+            }
+        }
+
+        return self::covers(array_values($words), $name);
     }
 
     /**
@@ -81,8 +104,11 @@ final readonly class Phrase
         foreach ($this->parts as $part) {
             $hasFirst = self::covers($part, $first);
             $hasLast = self::covers($part, $lastName);
-            if ($hasFirst && $hasLast) {
-                return \count(self::others($part, [...$firstNames, ...$lastName])) <= 1;
+            if (self::covers($part, [...$first, ...$lastName])) {
+                // "Hans Peter Schmid" is not Hans Jürg Schmid.
+                $mayHaveMore = self::covers($part, $firstNames);
+
+                return \count(self::others($part, [...$firstNames, ...$lastName])) <= ($mayHaveMore ? 1 : 0);
             }
             $isAlone = $isAlone || ($hasFirst && [] === self::others($part, $firstNames));
             $hasFamily = $hasFamily || $hasLast;
@@ -92,12 +118,22 @@ final readonly class Phrase
     }
 
     /**
+     * Each word counts once: "Martin Kuhn" is not Martin Martin.
+     *
      * @param list<string>       $words
      * @param list<list<string>> $name
      */
     private static function covers(array $words, array $name): bool
     {
-        return [] !== $name && array_all($name, static fn (array $spellings): bool => [] !== array_intersect($spellings, $words));
+        foreach ($name as $spellings) {
+            $at = array_find_key($words, static fn (string $word): bool => \in_array($word, $spellings, true));
+            if (null === $at) {
+                return false;
+            }
+            unset($words[$at]);
+        }
+
+        return [] !== $name;
     }
 
     /**

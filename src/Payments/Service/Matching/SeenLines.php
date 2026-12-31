@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Payments\Service\Matching;
 
+use App\Payments\Entity\BankPaymentStatus;
 use App\Payments\Service\Statement\StatementLine;
 
 /**
@@ -97,12 +98,14 @@ final class SeenLines
     /**
      * Whether a line that claimed nothing may still be a payment we have, with the day of another export:
      * enough to ask before a pass is added.
+     *
+     * @param bool $credited only look at payments that added a pass
      */
-    public function mayHave(StatementLine $line): bool
+    public function mayHave(StatementLine $line, bool $credited = false): bool
     {
         $new = Movement::ofLine($line);
         foreach ($this->similar($line, self::DAYS_BETWEEN_EXPORTS) as [$payment, $known]) {
-            if (!isset($this->claimed[$payment->id]) && !$new->contradicts($known)
+            if (!isset($this->claimed[$payment->id]) && (!$credited || BankPaymentStatus::Credited === $payment->status) && !$new->contradicts($known)
                 && ($new->sharesReferenceWith($known) || (($new->hasPayerOf($known) || $new->hasNoPayer() || $known->hasNoPayer()) && $new->saysTheSameAs($known)))) {
                 return true;
             }

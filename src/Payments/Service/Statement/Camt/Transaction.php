@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Payments\Service\Statement\Camt;
 
 use App\Payments\Service\Code\Iban;
+use App\Payments\Service\Statement\BankText;
 
 /**
  * One TxDtls of an entry, reduced to what a statement line needs.
@@ -71,7 +72,7 @@ final readonly class Transaction
                 ] : []),
                 self::given($details->text('Refs/EndToEndId')),
                 ...$details->texts('RtrInf/AddtlInf'),
-                ...$details->texts('AddtlTxInf'),
+                ...array_filter($details->texts('AddtlTxInf'), static fn (string $text): bool => !BankText::isKind($text)),
             ], static fn (?string $part): bool => null !== $part && '' !== $part)),
             $references,
             self::given($details->text('Refs/AcctSvcrRef')),

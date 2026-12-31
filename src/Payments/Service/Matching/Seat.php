@@ -35,6 +35,7 @@ final class Seat
      * @param int                     $lessons     lessons of the next pass today
      * @param int|null                $lessonsLeft null when not known
      * @param \DateTimeImmutable|null $usedUpOn    the day the last paid lesson was used, for a seat that owes; teacher's timezone, midnight UTC
+     * @param \DateTimeImmutable|null $lastAddedOn the day the last pass was added, by hand or paid; null when there was none
      */
     public function __construct(
         public readonly string $id,
@@ -50,6 +51,7 @@ final class Seat
         public readonly int $lessons = 10,
         public ?int $lessonsLeft = null,
         public ?\DateTimeImmutable $usedUpOn = null,
+        public ?\DateTimeImmutable $lastAddedOn = null,
     ) {
         $this->firstNames = array_map(Words::spellings(...), self::split($firstName));
         $this->lastName = array_map(Words::spellings(...), self::split($lastName));
@@ -69,6 +71,14 @@ final class Seat
     public function isDue(): bool
     {
         return $this->live && (null !== $this->open() || $this->owes || (null !== $this->lessonsLeft && $this->lessonsLeft <= self::SOON));
+    }
+
+    /**
+     * Also for a course the student left since: they may have paid before that.
+     */
+    public function isDueWithin(int $lessons): bool
+    {
+        return null !== $this->lessonsLeft && $this->lessonsLeft <= $lessons;
     }
 
     /**
@@ -92,11 +102,12 @@ final class Seat
     /**
      * A pass was added while a file is read.
      */
-    public function addLessons(int $lessons): void
+    public function addLessons(int $lessons, \DateTimeImmutable $day): void
     {
         $this->lessonsLeft = null === $this->lessonsLeft ? null : $this->lessonsLeft + $lessons;
         $this->owes = null !== $this->lessonsLeft && $this->lessonsLeft <= 0;
         $this->usedUpOn = null;
+        $this->lastAddedOn = max($this->lastAddedOn, $day);
     }
 
     /**

@@ -6,6 +6,7 @@ namespace App\Payments\Service\Statement\Csv;
 
 use App\Payments\Exception\UnreadableStatement;
 use App\Payments\Service\Code\Iban;
+use App\Payments\Service\Statement\BankText;
 use App\Payments\Service\Statement\ReturnText;
 use App\Payments\Service\Statement\StatementLine;
 
@@ -120,7 +121,7 @@ final class TableReader
                 $this->addDetail($row, $this->profile->amounts->parse($detail));
             } else {
                 // UBS once explained a booking in further rows without any amount.
-                array_push($this->open->texts, ...array_diff($this->texts($row), $this->open->texts));
+                array_push($this->open->texts, ...array_diff($this->purpose($row), $this->open->texts));
             }
 
             return;
@@ -213,7 +214,7 @@ final class TableReader
         $balance = null === $this->layout->balance ? null : $this->profile->amounts->parse($row[$this->layout->balance] ?? '');
         $booking = new Booking($date, $amount, $currency, $balance, $isAssumed);
         [$booking->name, $booking->iban, $rest] = $this->party($row, $amount);
-        $booking->texts = [...$this->texts($row), ...$rest];
+        $booking->texts = [...$this->purpose($row), ...$rest];
         $cells = $this->rawTexts($row);
         $booking->name ??= PayerText::name($cells, $amount > 0);
         $booking->iban ??= PayerText::iban($cells, $amount > 0, $this->ownIbans);
@@ -295,7 +296,7 @@ final class TableReader
             'currency' => Currency::isCode($currency) ? $currency : null,
             'name' => $name,
             'iban' => $iban,
-            'text' => $this->join([...$this->texts($row), ...$rest]),
+            'text' => $this->join([...$this->purpose($row), ...$rest]),
             'bankReference' => $this->bankReference($row),
         ];
     }
@@ -611,6 +612,20 @@ final class TableReader
     private function texts(array $row): array
     {
         return $this->cells($row, $this->layout->texts);
+    }
+
+    /**
+     * The texts without what only names the kind of booking, in the column for it.
+     *
+     * @param list<string> $row
+     *
+     * @return list<string>
+     */
+    private function purpose(array $row): array
+    {
+        $isKind = fn (int $i): bool => \in_array($i, $this->layout->kinds, true) && BankText::isKind($row[$i] ?? '');
+
+        return $this->cells($row, array_values(array_filter($this->layout->texts, static fn (int $i): bool => !$isKind($i))));
     }
 
     /**
