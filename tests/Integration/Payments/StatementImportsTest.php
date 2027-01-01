@@ -155,6 +155,27 @@ final class StatementImportsTest extends KernelTestCase
         self::assertSame(0, (int) $this->balance($this->anna));
     }
 
+    /**
+     * The first payment came in a file of another bank format, whose text looks more like the one of the return.
+     */
+    #[TestWith(['2026-05-21'])]
+    #[TestWith(['2026-03-10'])]
+    #[TestWith(['2026-05-21', '+20 days'])]
+    #[TestWith(['2026-03-10', '+20 days'])]
+    public function test_a_return_is_about_the_last_payment_with_its_code_not_about_one_that_waits(string $again, string $later = '+1 day'): void
+    {
+        $rf = $this->ask($this->anna);
+        $text = "$rf Salsa Beginners, Anna M.";
+        $this->import($this->file()->credit('2026-03-04', '180.00', 'Anna Strauss', $text));
+        self::service(PaymentReview::class)->undo($this->teacher, self::service(Payments::class)->credited($this->teacher)[0]->id);
+        $file = $this->file()->debit('2026-03-10', '20.00', 'Laden', 'Kreide')->credit($again, '180.00', 'Anna Strauß', "Auftraggeber: Anna Strauß Verwendungszweck: $text BIC Auftraggeber: VBOEATWWXXX")
+            ->returned((new \DateTimeImmutable($again))->modify($later)->format('Y-m-d'), '180.00', 'Anna Strauß', "ONLINE BANKING Empfänger: Anna Strauß Zahlungsreferenz: $text BIC Empfänger: VBOEATWWXXX");
+        self::mockTime('2026-06-30 09:00:00');
+
+        $this->import($file);
+        self::assertSame(0, (int) $this->balance($this->anna));
+    }
+
     #[TestWith([false, 1, 10])]
     #[TestWith([true, 0, 0])]
     public function test_a_payment_for_two_waits_for_the_teacher_when_a_part_of_it_went_back(bool $wentBack, int $credited, int $lessons): void

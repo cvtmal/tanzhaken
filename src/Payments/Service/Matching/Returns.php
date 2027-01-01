@@ -171,6 +171,11 @@ final class Returns
                 && array_any($credits, fn (Movement $other, string $one): bool => !isset($this->wasUndone[$one]) && $credit->daysTo($other) > 0 && null !== self::rank($return, $other, false))) {
                 continue;
             }
+            // One code paid twice, weeks apart: the later payment went back. The texts do not tell, each export has its own.
+            if ($return->sharesReferenceWith($credit)
+                && array_any($credits, static fn (Movement $other): bool => $credit->daysTo($other) > self::SOON_BACK && $other->daysTo($return) >= 0 && $return->sharesReferenceWith($other) && null !== self::evidence($return, $other))) {
+                continue;
+            }
             $rank = self::rank($return, $credit, isset($this->wasUndone[$key]));
             if (null !== $rank && (null === $highest || $rank > $highest)
                 && ($isClear || (str_starts_with($key, 'line') && $return->hasPayerOf($credit) && $return->saysExactly($credit)))) {
@@ -185,7 +190,7 @@ final class Returns
         }
         $credit = $this->credits[-$return->amount][$best];
         unset($this->credits[-$return->amount][$best]);
-        $isGuess = $this->doubtRivals($return, $credit, $highest[0], str_starts_with($best, 'line'), isset($this->wasUndone[$best])) && str_starts_with($best, 'line');
+        $isGuess = $this->doubtRivals($return, $credit, $highest[0], str_starts_with($best, 'line'), str_starts_with($best, 'stored') && !isset($this->credited[$best])) && str_starts_with($best, 'line');
         // The same person, but each text says something else: the payment it is about may not be here.
         $isGuess = $isGuess || (self::SAME_PERSON === $highest[0] && str_starts_with($best, 'line') && $return->saysSomethingElseThan($credit));
         if (!isset($this->credited[$best]) && !isset($this->wasUndone[$best]) && !($highest[0] > self::SAME_TEXT && $highest[3])) {
@@ -206,20 +211,21 @@ final class Returns
     /**
      * Other payments of the same person and amount that the return may be about as well. One that came
      * after the payment the return names: banks and payers mix up such references. Any one of these days
-     * when the return only tells who and how much, or when the payment it fits best had gone back before.
+     * when the return only tells who and how much, or when the payment it fits best is an earlier one that added no pass.
      *
      * @return bool whether the return only tells who and how much, and there are others
      */
-    private function doubtRivals(Movement $return, Movement $best, int $evidence, bool $isLine, bool $wasUndone): bool
+    private function doubtRivals(Movement $return, Movement $best, int $evidence, bool $isLine, bool $addedNoPass): bool
     {
         $isVague = $evidence <= self::SAME_PERSON;
         $hasRival = false;
         foreach ($this->credits[-$return->amount] ?? [] as $key => $credit) {
             $days = $credit->daysTo($return);
             $other = self::evidence($return, $credit);
+            $isSameCode = $addedNoPass && $return->sharesReferenceWith($credit);
             // With one reference for both, the text has told which.
-            $isTold = !$wasUndone && self::SAME_REFERENCE_AND_TEXT === $evidence && $return->sharesReferenceWith($credit);
-            if ($isTold || null === $other || $days < 0 || $days > self::SOON_BACK || !(self::isOfSamePerson($return, $credit) || ($wasUndone && $return->sharesReferenceWith($credit)))
+            $isTold = !$addedNoPass && self::SAME_REFERENCE_AND_TEXT === $evidence && $return->sharesReferenceWith($credit);
+            if ($isTold || null === $other || $days < 0 || !($isSameCode || ($days <= self::SOON_BACK && self::isOfSamePerson($return, $credit)))
                 || ($isVague ? $credit->saysExactly($best) : $best->daysTo($credit) <= 0 || ($isLine && $other >= $evidence))) {
                 continue;
             }
