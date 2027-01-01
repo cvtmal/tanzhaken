@@ -220,7 +220,7 @@ final class TableReader
         $booking->iban ??= PayerText::iban($cells, $amount > 0, $this->ownIbans);
         $booking->bankReference = $this->bankReference($row);
         $booking->isReversal = $this->isReversal($row, $booking);
-        foreach ([...$this->layout->kinds, $this->layout->texts[0] ?? -1] as $i) {
+        foreach ($this->layout->isUnsigned ? $this->layout->texts : [] as $i) {
             $this->hasDebitKind = $this->hasDebitKind || Words::isDebitKind($row[$i] ?? '');
         }
         if (null !== $this->layout->direction && Words::isReversedDirection($row[$this->layout->direction] ?? '')) {
@@ -264,13 +264,11 @@ final class TableReader
 
             return;
         }
-        // Raiffeisen puts such a text into varying columns.
-        $texts = array_values(array_filter(
-            $this->cells($row, array_keys($row)),
-            static fn (string $cell): bool => !Amounts::looksLikeAmount($cell) && !Dates::looksLikeDate($cell) && !Currency::isCode($cell),
-        ));
+        // Raiffeisen puts such a text into varying columns, a line of it can be nothing but the reference.
+        $texts = $this->cells($row, array_keys($row));
         if ([] === $this->open->details) {
             array_push($this->open->texts, ...$texts);
+            $this->open->isContinued = true;
         } else {
             $last = array_key_last($this->open->details);
             $this->open->details[$last]['text'] = $this->join([$this->open->details[$last]['text'], ...$texts]);
@@ -309,6 +307,11 @@ final class TableReader
             return;
         }
 
+        // The address may stand in the lines below the name.
+        if (null === $booking->name && $booking->isContinued) {
+            $booking->name = PayerText::name([implode("\n", $booking->texts)], $booking->amount > 0);
+        }
+
         $position = \count($this->chain);
         $this->chain[] = [$booking->amount, $booking->balance];
         if (0 === $booking->amount) {
@@ -316,6 +319,10 @@ final class TableReader
         }
 
         $amounts = $this->split($booking);
+        if (null === $amounts && null !== $booking->balance) {
+            // The payments inside do not explain the total, but the balance proves it or finish() drops it.
+            $amounts = [];
+        }
         if (null === $amounts || !$this->isCurrencyPlausible($booking)) {
             ++$this->unreadable;
 

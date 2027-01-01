@@ -29,8 +29,9 @@ final readonly class Columns
      * Null when the row is not a header we can use: it must name a date and an amount.
      *
      * @param list<string> $row
+     * @param bool         $isGuessing also take names that no bank we know uses
      */
-    public static function fromHeader(array $row): ?self
+    public static function fromHeader(array $row, bool $isGuessing = false): ?self
     {
         if (\count($row) < 3) {
             return null;
@@ -45,7 +46,7 @@ final readonly class Columns
                 return null;
             }
             ++$names;
-            $role = HeaderWords::role($cell);
+            $role = HeaderWords::role($cell) ?? ($isGuessing ? HeaderGuess::role($cell) : null);
             if (null !== $role) {
                 $roles[$i] = $role;
             }
@@ -60,7 +61,8 @@ final readonly class Columns
         $columns = new self($row, $roles, $isNeon || $isBekb ? 'CHF' : null, $isYuh);
         $isHeader = \count($roles) >= 3 && 3 * \count($roles) >= $names
             && [] !== $columns->all(Role::Booking, Role::Date, Role::Value, Role::Trade)
-            && [] !== $columns->all(Role::Amount, Role::Credit, Role::Debit, Role::Direction);
+            && [] !== $columns->all(Role::Amount, Role::Credit, Role::Debit, Role::Direction)
+            && ($columns->has(Role::Balance) || !HeaderGuess::isBookkeeping($row));
 
         return $isHeader ? $columns : null;
     }

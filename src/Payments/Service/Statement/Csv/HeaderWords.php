@@ -37,15 +37,15 @@ final class HeaderWords
         'Credit' => ['Importo di accredito', 'Montant crédité',
             'Gutschrift', 'Gutschriften', 'Gutschriftsbetrag', 'Haben', 'Betrag Haben', 'Haben-Betrag', 'Eingang', 'Eingänge', 'Einnahme', 'Einnahmen', 'Einzahlung', 'Einzahlungen', 'Zugang',
             'Credit', 'Credits', 'Credit amount', 'Money in', 'Paid in', 'Deposit', 'Deposits', 'Crédit', 'Crédits', 'Montant crédit', 'Montant au crédit', 'Avoir', 'Entrées',
-            'Accredito', 'Accrediti', 'Avere', 'Entrate', 'Entrata', 'Importo accredito', 'Bonifico in entrata',
+            'Accredito', 'Accrediti', 'Accreditamento', 'Avere', 'Entrate', 'Entrata', 'Importo accredito', 'Bonifico in entrata',
         ],
         'Debit' => ['Importo di addebito', 'Montant débité',
             'Belastung', 'Belastungen', 'Belastungsbetrag', 'Lastschrift', 'Lastschriften', 'Soll', 'Betrag Soll', 'Soll-Betrag', 'Ausgang', 'Ausgänge', 'Ausgabe', 'Ausgaben', 'Auszahlung',
             'Auszahlungen', 'Abgang', 'Debit', 'Debits', 'Debit amount', 'Money out', 'Paid out', 'Withdrawal', 'Withdrawals', 'Débit', 'Débits', 'Montant débit', 'Montant au débit',
-            'Doit', 'Sorties', 'Addebito', 'Addebiti', 'Dare', 'Uscite', 'Uscita', 'Importo addebito',
+            'Doit', 'Sorties', 'Addebito', 'Addebiti', 'Debito', 'Dare', 'Uscite', 'Uscita', 'Importo addebito',
         ],
         'Detail' => [
-            'Einzelbetrag', 'Betrag Detail', 'Detailbetrag', 'Teilbetrag', 'Betrag Einzelbuchung', 'Individual amount', 'Detail amount', 'Amount details', 'Sub-amount', 'Subamount', 'Single amount',
+            'Einzelbetrag', 'Betrag Einzelzahlung', 'Einzelzahlung', 'Betrag Detail', 'Detailbetrag', 'Teilbetrag', 'Betrag Einzelbuchung', 'Individual amount', 'Detail amount', 'Amount details', 'Sub-amount', 'Subamount', 'Single amount',
             'Sous-montant', 'Montant détail', 'Montant détails', 'Montant du détail', 'Montant individuel', 'Importo dettaglio', 'Importo dettagli', 'Importo parziale', 'Importo singolo', 'Importo individuale',
         ],
         'Direction' => [
@@ -57,7 +57,7 @@ final class HeaderWords
             'Währung Betrag', 'Transaction currency', 'Valuta (Währung)',
         ],
         'Balance' => [
-            'Saldo', 'Kontostand', 'Kontosaldo', 'Buchungssaldo', 'Neuer Saldo', 'Laufender Saldo', 'Saldo nach Buchung', 'Saldo nach Umsatz', 'Balance', 'Running Balance', 'Account balance', 'Solde', 'Solde après opération',
+            'Saldo', 'Saldo in', 'Kontostand', 'Kontosaldo', 'Buchungssaldo', 'Neuer Saldo', 'Laufender Saldo', 'Saldo nach Buchung', 'Saldo nach Umsatz', 'Balance', 'Running Balance', 'Account balance', 'Solde', 'Solde après opération',
             'Saldo contabile', 'Saldo progressivo', 'Zwischensaldo', 'Balance after transaction', 'Saldo nach Transaktion',
         ],
         'Party' => ['Name Auftraggeber / Begünstigter', 'Name Begünstigter / Auftraggeber',
@@ -104,6 +104,9 @@ final class HeaderWords
         ],
     ];
 
+    /** @var array<string, Role|null> */
+    private static array $seen = [];
+
     /** @var array<string, Role>|null */
     private static ?array $roles = null;
 
@@ -111,6 +114,17 @@ final class HeaderWords
      * The role of a header cell; null for a word no bank we know uses.
      */
     public static function role(string $cell): ?Role
+    {
+        // Every booking is looked at as if it were a header: remember the last words, not all of them.
+        if (!\array_key_exists($cell, self::$seen)) {
+            self::$seen = \count(self::$seen) > 500 ? [] : self::$seen;
+            self::$seen[$cell] = self::find($cell);
+        }
+
+        return self::$seen[$cell];
+    }
+
+    private static function find(string $cell): ?Role
     {
         $roles = self::$roles ??= self::build();
 

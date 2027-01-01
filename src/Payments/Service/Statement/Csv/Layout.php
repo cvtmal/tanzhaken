@@ -170,6 +170,28 @@ final readonly class Layout
                 $roles[$i] = null !== $values && self::areDirections($values) ? Role::Direction : Role::Text;
             }
         }
+        // "Betrag" abroad and "Betrag in CHF": the second moved the account.
+        $stated = array_values(array_filter($amounts, static fn (int $i): bool => null !== Currency::find($columns->headers[$i] ?? '')));
+        if (1 !== \count($stated)) {
+            $stated = array_values(array_filter($amounts, static fn (int $i): bool => null !== HeaderWords::role($columns->headers[$i] ?? '')));
+        }
+        if ($profile->hasTwoAmounts && 1 === \count($stated)) {
+            foreach (array_diff($amounts, $stated) as $i) {
+                $roles[$i] ??= Role::Ignored;
+            }
+        }
+        // A number that several bookings share is not that of a booking.
+        foreach ($columns->all(Role::BankReference) as $n => $i) {
+            if ($n > 0) {
+                $roles[$i] = Role::Text;
+            } elseif (null !== ($values = $profile->values($i)) && $profile->rows > 3 * \count($values)) {
+                $roles[$i] = Role::Text;
+            }
+        }
+        // "Name" next to "Recipient" is the one who paid.
+        if (1 === \count($columns->all(Role::Party)) && 'name' === CsvText::key($columns->headers[$columns->all(Role::Party)[0]] ?? '') && !$columns->has(Role::Payer) && $columns->has(Role::Payee)) {
+            $roles[$columns->all(Role::Party)[0]] = Role::Payer;
+        }
         // N26 calls the other party "payee" also when it paid.
         if (!$columns->has(Role::Party) && !$columns->has(Role::Payer)) {
             foreach ($columns->all(Role::Payee) as $i) {

@@ -584,6 +584,26 @@ final class StatementImportsTest extends KernelTestCase
         self::assertContains('Abo', array_column(self::service(Payments::class)->toReview($this->teacher), 'text'));
     }
 
+    #[DataProvider('otherAccounts')]
+    public function test_a_file_with_one_of_our_references_is_of_the_right_account(string $text, int $credited): void
+    {
+        $text = str_replace('RF', $this->ask($this->anna), $text);
+        $this->ask($this->marco);
+        self::mockTime('2026-03-12 09:00:00');
+        $file = (new CamtFile('CH5604835012345678009'))->credit('2026-03-04', '180.00', 'Marco Rossi', 'Abo Salsa Beginners')->credit('2026-03-05', '180.00', 'Oma Müller', $text);
+
+        self::assertSame($credited, $this->import($file)->credited);
+    }
+
+    /**
+     * @return iterable<string, array{string, int}>
+     */
+    public static function otherAccounts(): iterable
+    {
+        yield 'no reference: names are not enough' => ['Danke', 0];
+        yield 'a reference proves the account' => ['RF', 2];
+    }
+
     #[DataProvider('refunds')]
     public function test_money_given_back_to_the_student_stops_the_pass_a_parent_paid(string $day, string $text, int $credited, bool $isFileOfItsOwn = false): void
     {

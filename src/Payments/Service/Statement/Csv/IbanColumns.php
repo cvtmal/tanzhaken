@@ -12,6 +12,7 @@ use App\Payments\Service\Code\Iban;
  */
 final class IbanColumns
 {
+    private const MANY = 4;
     private const NAMED = [Role::PartyIban, Role::PayerIban, Role::PayeeIban];
 
     /** @var array<int, Role> the columns that hold IBANs by their header */
@@ -33,6 +34,9 @@ final class IbanColumns
 
     /** @var array<string, array{int, int, int}> by IBAN: on our side when money came in, when it went out, and on the other side */
     private array $sides = [];
+
+    /** @var array<string, true> names of other parties, a few are enough */
+    private array $names = [];
 
     public function __construct(private readonly Columns $columns)
     {
@@ -63,6 +67,9 @@ final class IbanColumns
             }
         }
         foreach ($row as $i => $cell) {
+            if ('' !== $cell && \count($this->names) < self::MANY && \in_array($this->columns->roles[$i] ?? null, [Role::Party, Role::Payer, Role::Payee], true)) {
+                $this->names[mb_strtolower($cell)] = true;
+            }
             if (\count($this->unnamed) < 2 && !isset($this->columns->roles[$i]) && preg_match('/^[A-Z]{2}\d{2}/', $cell)) {
                 $iban = Iban::normalise($cell);
                 if (null !== $iban) {
@@ -134,6 +141,10 @@ final class IbanColumns
             return Role::PartyIban;
         }
         if ($isLeft && $isBankKnown) {
+            return Role::OwnIban;
+        }
+        if (!$isBankKnown && \is_string($this->only[$column]) && $this->filled[$column] === $this->rows && \count($this->names) >= self::MANY) {
+            // So many people do not share one account.
             return Role::OwnIban;
         }
         $hasOther = $this->hasOther($column);

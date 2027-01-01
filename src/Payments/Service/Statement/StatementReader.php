@@ -106,9 +106,10 @@ final class StatementReader
                 if (!preg_match('/\.xml$/iD', $name) || str_starts_with(basename($name), '.') || str_contains($name, '__MACOSX/')) {
                     continue;
                 }
-                // The size in the directory is a claim: read at most one byte more than allowed.
-                $xml = $zip->getFromIndex($i, min($left, self::MAX_BYTES) + 1);
-                if (false === $xml) {
+                // The size in the directory is a claim: read at most one byte more than it or than allowed.
+                $size = $zip->statIndex($i)['size'] ?? 0;
+                $xml = $zip->getFromIndex($i, min($left, self::MAX_BYTES, $size) + 1);
+                if (false === $xml || (\strlen($xml) > $size && $size < min($left, self::MAX_BYTES))) {
                     throw new UnreadableStatement(UnreadableStatement::BROKEN, 'ZIP entry');
                 }
                 $left -= \strlen($xml);

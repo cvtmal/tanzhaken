@@ -15,6 +15,9 @@ final class Profile
     public readonly IbanColumns $ibans;
 
     /** @var list<int> */
+    private readonly array $signedColumns;
+
+    /** @var list<int> */
     private readonly array $debitColumns;
 
     /** @var list<int> */
@@ -50,6 +53,9 @@ final class Profile
     /** @var list<int> */
     private readonly array $moneyColumns;
 
+    /** Two amount columns of one row say something different. */
+    public bool $hasTwoAmounts = false;
+
     public int $rows = 0;
 
     /** Some row has a date and something in an amount column that is no amount. */
@@ -59,6 +65,7 @@ final class Profile
     {
         $this->amounts = new Amounts();
         $this->ibans = new IbanColumns($columns);
+        $this->signedColumns = $columns->all(Role::Amount);
         $this->debitColumns = $columns->all(Role::Debit);
         $this->directionColumns = $columns->all(Role::Direction);
         $this->dateColumns = $columns->all(Role::Booking, Role::Date, Role::Value, Role::Trade);
@@ -78,6 +85,11 @@ final class Profile
     {
         foreach ($this->moneyColumns as $i) {
             $this->amounts->observe($row[$i] ?? '');
+        }
+
+        if (\count($this->signedColumns) > 1) {
+            $digits = array_map(static fn (int $i): string => (string) preg_replace('/\D/', '', $row[$i] ?? ''), $this->signedColumns);
+            $this->hasTwoAmounts = $this->hasTwoAmounts || \count(array_unique(array_filter($digits, static fn (string $d): bool => '' !== $d))) > 1;
         }
 
         $isBooking = $isMoneyOut = false;

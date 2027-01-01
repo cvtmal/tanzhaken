@@ -397,13 +397,15 @@ final class PaymentMatcher
     {
         foreach ($named as [$other, $how]) {
             // Two people are named; the two of a joint account are looked at as rivals below.
-            if ($other->studentId !== $seat->studentId && NameEvidence::Payer !== $how) {
+            if ($other->studentId !== $seat->studentId && $other->nameWords !== $seat->nameWords && NameEvidence::Payer !== $how) {
                 return false;
             }
         }
 
         // The name of the payer alone, without a word about lessons.
         $saysWhatFor = NameEvidence::Payer !== $evidence || Words::speakOfAPass($text->words) || [] !== array_intersect($seat->courseWords, $text->words);
+
+        $paid = $book->payers[$line->payerIban ?? ''] ?? [];
 
         return NameEvidence::Weak !== $evidence
             && ($saysWhatFor || !$payer->isJoint)
@@ -413,7 +415,7 @@ final class PaymentMatcher
             && !$this->wasPaidAround($seat, $line->bookedOn, self::SLIP_DAYS)
             && !$this->pointsElsewhere($line, $payer, [$seat], $book)
             && !$this->hasRival($line, $text, $payer, $seat, $evidence, $named, $book)
-            && !$this->hasNamesake($seat, $book)
+            && !$this->hasNamesake($seat, $book, $text, $paid)
             && $this->isAboutAPass($line, $text, $payer, [$seat], $evidence, $book);
     }
 
@@ -713,6 +715,11 @@ final class PaymentMatcher
         $paid = $book->payers[$line->payerIban ?? ''] ?? [];
         foreach ($book->seats as $other) {
             $isSoonDue = $other->studentId === $seat->studentId && ($other->isDueWithin(self::EARLY_LESSONS) || $this->gotAPassSoonAfter($other, $line->bookedOn) || $this->wasPaidAround($other, $line->bookedOn, self::SLIP_DAYS));
+            // Somebody who pays for two students has to say for whom, also when only one pass has this price.
+            if (NameEvidence::Payer === $evidence && $other->studentId !== $seat->studentId && ($other->isDue() || null !== $other->open())
+                && (isset($paid[$other->id]) || ($other->sharesFamilyName($seat) && !$payer->isPerson($seat->firstNames, $seat->lastName))) && !$this->isToldByCourse($text, $seat, $other)) {
+                return true;
+            }
             // The pass of a brother was added by hand, and here is the money for it.
             $isSettled = NameEvidence::Payer === $evidence && $this->wasSettledAround($other, $line->bookedOn);
             if ($other->id === $seat->id || !($isSoonDue || $isSettled || $other->isDue() || null !== $other->open()) || !($this->costs($other, $line) || $this->didCost($other, $line)) || $this->isToldByCourse($text, $seat, $other)) {
@@ -745,11 +752,15 @@ final class PaymentMatcher
     }
 
     /**
-     * Somebody of the same name who left: the money may be theirs.
+     * Somebody of the same name, also one who left: the money may be theirs, unless the text has the course of
+     * this one only and the account never paid for the other.
+     *
+     * @param array<string, list<?string>> $paid the seats this account paid for before
      */
-    private function hasNamesake(Seat $seat, Book $book): bool
+    private function hasNamesake(Seat $seat, Book $book, ?Phrase $text = null, array $paid = []): bool
     {
-        return array_any($book->seats, static fn (Seat $other): bool => $other->studentId !== $seat->studentId && $other->nameWords === $seat->nameWords);
+        return array_any($book->seats, fn (Seat $other): bool => $other->studentId !== $seat->studentId && $other->nameWords === $seat->nameWords
+            && (null === $text || (isset($paid[$other->id]) && !isset($paid[$seat->id])) || !$this->isToldByCourse($text, $seat, $other)));
     }
 
     /**
@@ -786,7 +797,10 @@ final class PaymentMatcher
         }
         $initials = array_map(static fn (string $word): string => mb_substr($word, 0, 1), [...$names, ...$payer->words]);
 
-        return array_all($text->words, static fn (string $word): bool => Words::isKnown($word) || \in_array($word, $known, true) || \in_array($word, $initials, true));
+        $isKnown = static fn (string $word): bool => Words::isKnown($word) || \in_array($word, $known, true) || \in_array($word, $initials, true);
+
+        // The bank may have broken "Aufbaukurs" at the end of a line.
+        return array_all($text->words, $isKnown) || array_all((new Phrase($book->mended($line->text), $payer))->words, $isKnown);
     }
 
     /**

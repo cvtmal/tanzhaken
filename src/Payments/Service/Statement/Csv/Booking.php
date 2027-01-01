@@ -20,6 +20,9 @@ final class Booking
     public ?string $bankReference = null;
     public bool $isReversal = false;
 
+    /** Further rows added to its text. */
+    public bool $isContinued = false;
+
     public function __construct(
         public readonly \DateTimeImmutable $bookedOn,
         public readonly int $amount,

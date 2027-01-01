@@ -166,6 +166,58 @@ final class PaymentMatcherTest extends TestCase
         self::assertCredits($this->decide(self::line(payer: 'Martin Reto und Jan', text: 'Tanzen'), new Book([$jan])), MatchBasis::Name, ['jan']);
     }
 
+    public function test_a_parent_of_two_who_owe_has_to_say_for_whom(): void
+    {
+        $theresa = self::seat('theresa', 'Theresa', 'Haas', 'Bollywood', [self::request(1)]);
+        $marlene = new Seat('marlene', 'marlene', 'Marlene', 'Haas', 'Ballett', true, true, 11500, 'CHF', [self::request(2, 11500)]);
+        $paid = ['ACCOUNT' => ['theresa' => ['Marija Haas'], 'marlene' => ['Marija Haas']]];
+        $line = static fn (string $text): StatementLine => self::line(payer: 'Marija Haas', text: $text, iban: 'ACCOUNT');
+
+        self::assertSame(DecisionKind::Review, $this->decide($line('Tanzabo'), new Book([$theresa, $marlene], $paid))->kind);
+        self::assertSame(DecisionKind::Review, $this->decide($line('Tanzabo'), new Book([$theresa, $marlene], ['ACCOUNT' => ['theresa' => ['Marija Haas']]]))->kind);
+        self::assertCredits($this->decide($line('Tanzabo Theresa'), new Book([$theresa, $marlene], $paid)), MatchBasis::Name, ['theresa']);
+        self::assertCredits($this->decide($line('Tanzabo Bollywood'), new Book([$theresa, $marlene], $paid)), MatchBasis::Payer, ['theresa']);
+        self::assertCredits($this->decide($line('Tanzabo'), new Book([$theresa], $paid)), MatchBasis::Payer, ['theresa']);
+    }
+
+    public function test_two_students_of_one_name_are_told_apart_by_the_course(): void
+    {
+        $tango = self::seat('tango', 'Silke', 'Bauer', 'Tango Argentino', [self::request(1)]);
+        $salsa = self::seat('salsa', 'Silke', 'Bauer', 'Salsa Basis', [self::request(2)]);
+        $line = static fn (string $text, ?string $iban = null): StatementLine => self::line(payer: 'Bauer, Silke', text: $text, iban: $iban);
+
+        self::assertCredits($this->decide($line('Zehnerkarte Tango Argentino'), new Book([$tango, $salsa])), MatchBasis::Name, ['tango']);
+        self::assertSame(DecisionKind::Review, $this->decide($line('Zehnerkarte'), new Book([$tango, $salsa]))->kind);
+        self::assertSame(DecisionKind::Review, $this->decide($line('Zehnerkarte Tango Argentino', 'ACCOUNT'), new Book([$tango, $salsa], ['ACCOUNT' => ['salsa' => ['Silke Bauer']]]))->kind);
+        // Another Silke Bauer, who left this very course.
+        $left = self::seat('left', 'Silke', 'Bauer', 'Tango Argentino', [], live: false, owes: false);
+        self::assertSame(DecisionKind::Review, $this->decide($line('Zehnerkarte Tango Argentino'), new Book([$tango, $left]))->kind);
+    }
+
+    #[DataProvider('bankTexts')]
+    public function test_what_the_bank_writes_around_the_text_says_nothing(string $text): void
+    {
+        $book = new Book([self::seat('leonie', 'Leonie', 'Sutter', 'Ballett Aufbaukurs', [self::request(1)])]);
+
+        self::assertCredits($this->decide(self::line(payer: 'Regula Hess', text: $text), $book), MatchBasis::Name, ['leonie']);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function bankTexts(): iterable
+    {
+        foreach ([
+            'Regula Hess,Lindenweg 9, 3999 Musterlingen Gutschrift Zahlungsgrund: Zehnerkarte Leonie Sutter, Kosten: E-Banking CHF Inland, Transaktions-Nr. 260330920470D01181',
+            'Regula Hess Lindenweg 9 9999 St. Muster Zehnerkarte Leonie Sutter',
+            'Auftraggeber: Regula Hess Zahlungsreferenz: TANZKARTE LEONIE SUTTER BIC Auftraggeber: MUSTATWWXXX',
+            'Tanzabo für Leonie Sutter End-to-End-Ref.: NOTPROVIDED Kundenreferenz: 260331158688E34208',
+            'Leonie Sutter, Ballett Aufbauk urs, näch ste 10 Stunden',
+        ] as $text) {
+            yield $text => [$text];
+        }
+    }
+
     public function test_the_short_first_name_is_the_sister(): void
     {
         $book = new Book([self::seat('long', 'Anna-Lena', 'Martin', 'Tango Tuesday', [self::request(1)]), self::seat('short', 'Anna', 'Martin', 'Zouk Monday', [self::request(2)])]);

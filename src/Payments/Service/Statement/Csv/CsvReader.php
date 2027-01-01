@@ -39,28 +39,38 @@ final class CsvReader
 
     private function withHeader(string $text, ?string $fallbackCurrency): ?ParsedStatement
     {
-        $delimiter = null;
-        $best = 0;
-        foreach (self::DELIMITERS as $candidate) {
-            foreach ($this->firstRows($text, $candidate) as $row) {
-                $score = \count(Columns::fromHeader($row)->roles ?? []);
-                if ($score > $best) {
-                    $best = $score;
-                    $delimiter = $candidate;
+        $delimiter = $header = null;
+        foreach ([false, true] as $isGuessing) {
+            $best = 0;
+            foreach (self::DELIMITERS as $candidate) {
+                foreach ($this->firstRows($text, $candidate) as $row) {
+                    $score = \count(Columns::fromHeader($row, $isGuessing)->roles ?? []);
+                    if ($score > $best) {
+                        $best = $score;
+                        $delimiter = $candidate;
+                        $header = $row;
+                    }
                 }
             }
+            if (null !== $header) {
+                break;
+            }
         }
-        if (null === $delimiter) {
+        if (null === $delimiter || null === $header) {
             return null;
         }
+
+        $sample = $this->firstRows($text, $delimiter);
+        $sample = \array_slice($sample, 1 + (int) array_search($header, $sample, true));
 
         // First pass: a file may have several tables, one per account.
         $tables = [];
         $current = null;
         $preamble = [];
         foreach (CsvText::rows($text, $delimiter) as $row) {
-            $columns = Columns::fromHeader($row);
+            $columns = Columns::fromHeader($row, $row === $header);
             if (null !== $columns) {
+                $columns = ColumnCheck::apply($columns, $sample);
                 $current = \count($tables);
                 $tables[] = [$columns, new Profile($columns)];
             } elseif (null !== $current) {
@@ -70,7 +80,7 @@ final class CsvReader
             }
         }
 
-        return $this->bookings($text, $delimiter, $tables, $preamble, $fallbackCurrency);
+        return $this->bookings($text, $delimiter, $tables, $preamble, $fallbackCurrency, $header);
     }
 
     private function withoutHeader(string $text, ?string $fallbackCurrency): ?ParsedStatement
@@ -94,10 +104,10 @@ final class CsvReader
     /**
      * @param list<array{Columns, Profile}> $tables   one without header names when the file has no header
      * @param list<list<string>>            $preamble
+     * @param list<string>|null             $header
      */
-    private function bookings(string $text, string $delimiter, array $tables, array $preamble, ?string $fallbackCurrency): ParsedStatement
+    private function bookings(string $text, string $delimiter, array $tables, array $preamble, ?string $fallbackCurrency, ?array $header = null): ParsedStatement
     {
-        $hasHeader = [] !== $tables[0][0]->headers;
         $currency = $this->preambleCurrency($preamble);
         $accounts = $this->preambleAccounts($preamble);
         $bank = BankName::guess($tables[0][0], array_map(static fn (array $row): string => implode(' ', $row), $preamble));
@@ -107,7 +117,7 @@ final class CsvReader
         $next = 0;
         $reader = null;
         foreach (CsvText::rows($text, $delimiter) as $row) {
-            if ($hasHeader ? null !== Columns::fromHeader($row) : 0 === $next) {
+            if (null !== $header ? null !== Columns::fromHeader($row, $row === $header) : 0 === $next) {
                 [$columns, $profile] = $tables[$next++];
                 if (0 === $profile->rows && $profile->hasUnreadableAmounts) {
                     throw new UnreadableStatement(UnreadableStatement::UNKNOWN_FORMAT, 'no amounts');
@@ -117,7 +127,7 @@ final class CsvReader
                 if (null !== $reader) {
                     $readers[] = $reader;
                 }
-                if ($hasHeader) {
+                if (null !== $header) {
                     continue;
                 }
             }
@@ -133,6 +143,9 @@ final class CsvReader
             $accounts += $reader->ownIbans;
         }
 
+        if (null !== $header && null === Columns::fromHeader($header) && $unreadable >= \count($lines)) {
+            throw new UnreadableStatement(UnreadableStatement::UNKNOWN_FORMAT, 'no certain columns');
+        }
         $this->refuseWrongCurrency($readers, $tables, $preamble, $bank);
 
         return new ParsedStatement(

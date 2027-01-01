@@ -127,6 +127,9 @@ final class StatementImports
         $import = new StatementImport($teacher, $statement->format, $this->clock->now());
         $this->em->persist($import);
         $book = $this->books->load($teacher, $profile, $statement->accountIban);
+        // A file may have the IBAN where the codes have the QR-IBAN of one account: money with one of our references proves it.
+        $book->accountMatches = $book->accountMatches || array_any($statement->lines, static fn (StatementLine $line): bool => $line->amount > 0
+            && array_any(PaymentMatcher::numbers($line), static fn (string $number): bool => null !== $book->byNumber($number)));
         $stored = $this->knownPayments->of($teacher, $statement->lines);
         $known = new SeenLines($stored, $statement->format);
         $this->forgetLoadedRows();

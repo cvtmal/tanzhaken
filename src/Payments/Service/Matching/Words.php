@@ -19,7 +19,9 @@ final class Words
         'abo', 'abonnement', 'abonnements', 'abos', 'zehnerkarte', 'zehnerabo', 'karte', 'pass', 'lektion', 'lektionen', 'stunden',
         'tanzstunden', 'kurs', 'tanzkurs', 'tanzen', 'tanz', 'dance', 'lessons', 'lesson', 'classes', 'course', 'cours', 'carnet',
         'lecons', 'corso', 'lezioni', 'abbonamento', 'zehner', 'block', 'zehnerblock', '10er', '10x', 'unterricht', 'kursgebuhr',
-        'kursgebuhren', '10erabo', '10erkarte', '10erblock', '10erpass',
+        'kursgebuhren', '10erabo', '10erkarte', '10erblock', '10erpass', 'karten', 'tanzkarte', 'tanzkarten', 'tanzabo', 'tanzabos', 'tanzpass', 'tanzstunde',
+        'tanzunterricht', 'tanzlektionen', 'zehnerkarten', 'zehnerabos', 'zehnerpass', '10erkarten', '10erabos', 'kurskarte', 'kursabo', 'kurspass', 'kurskosten', 'kursgeld',
+        'kursbeitrag', 'tanzkursgebuhr',
     ];
 
     /**
@@ -54,8 +56,13 @@ final class Words
         'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'dezember', 'chf', 'eur', 'euro', 'franken',
         'absender', 'referenzen', 'sammelgutschrift', 'inland', 'ausland', 'fremdbank', 'auftrag', 'zahlungsauftrag', 'konto', 'betrag', 'kunde', 'herr', 'frau',
         'familie', 'fam', 'bitte', 'zum', 'zur', 'les', 'des', 'con', 'avec', 'del', 'della', 'mfg', 'freundliche', 'freundlichen', 'herzliche', 'herzlichen', 'viele',
-        'schone', 'schonen',
+        'schone', 'schonen', 'kosten', 'spesen', 'gebuhren', 'frais', 'transaktion', 'transaktions', 'sonstiges', 'sonstige', 'kto', 'blz', 'girokonto', 'valuta', 'nachricht',
+        'message', 'motif', 'causale', 'communication', 'comunicazione', 'remarqu', 'zweck', 'grund', 'details',
     ];
+
+    /** What banks write before a part of the text: "Zahlungsgrund:", "Kundenreferenz:", "Transaktionsnr.". */
+    private const LABEL = '/^(?:zahlungs?|kunden?|auftrags?|buchungs?|transaktions?|mandats?|beleg|uberweisungs?|verwendungs?|konto|bank|auftraggeber|empfanger)'
+        .'(?:referenz(?:en)?|ref|nr|nummer|text|grund|zweck|id|details?|datum|art|angaben?|information(?:en)?|info)$/';
 
     /**
      * Two letters that are words, as of() folds them ("rue" is "ru"). Any other pair may be a name: Jo, Bo, Al.
@@ -127,7 +134,7 @@ final class Words
             default => [...self::PASS, ...self::NEUTRAL],
         };
 
-        return \in_array($word, $words, true) || (mb_strlen($word) > 2 && BankText::isWord($word));
+        return \in_array($word, $words, true) || (mb_strlen($word) > 2 && (BankText::isWord($word) || 1 === preg_match(self::LABEL, $word)));
     }
 
     /**
@@ -140,7 +147,7 @@ final class Words
 
     private static function isNeutral(string $word): bool
     {
-        return \in_array($word, self::NEUTRAL, true) || BankText::isWord($word);
+        return \in_array($word, self::NEUTRAL, true) || BankText::isWord($word) || 1 === preg_match(self::LABEL, $word);
     }
 
     /**
@@ -208,7 +215,7 @@ final class Words
     {
         return (string) preg_replace([
             // "Lindenweg 4, 3999 Musterlingen"
-            '/[\p{L}.\'’-]+ \d{1,4} ?[a-z]?[,; ]+(?:[A-Z]{1,2}[- ])?\d{4,5} \p{L}[\p{L}.\'’-]*(?: (?:[A-Z]{2}|\d{1,2})\b)?/u',
+            '/[\p{L}.\'’-]+ \d{1,4} ?[a-z]?[,; ]+(?:[A-Z]{1,2}[- ])?\d{4,5} (?:(?:St|Ste|Sankt|Bad|La|Le|San|Santa)\.?[ -])?\p{L}[\p{L}.\'’-]*(?: (?:[A-Z]{2}|\d{1,2})\b)?/u',
             '/\b[A-Z]{6}[A-Z0-9]{2}XXX\b/',
             '/(?<!\S)(?=\S*\d)\S{12,}/u',
         ], ' ', BankText::withoutQrBill($text));

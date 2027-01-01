@@ -40,7 +40,7 @@ final class Book
         public readonly array $seats,
         public array $payers = [],
         public array $waiting = [],
-        public readonly bool $accountMatches = true,
+        public bool $accountMatches = true,
         public readonly array $ownWords = [],
     ) {
         foreach ($seats as $i => $seat) {
@@ -130,7 +130,7 @@ final class Book
             $next = array_shift($pieces);
             $start = 1 === preg_match('/\pL+$/u', $whole, $match) ? $match[0] : '';
             $end = 1 === preg_match('/^\pL+/u', $next, $match) ? $match[0] : '';
-            if ($isOurs($start.$end)) {
+            if ($isOurs($start.$end) || (mb_strlen($start.$end) > 4 && Words::isKnown(Words::of($start.$end)[0] ?? ''))) {
                 $glue = '';
             } elseif ($end === $next && 1 === preg_match('/^\pL+/u', $pieces[0] ?? '', $match) && $isOurs($start.$end.$match[0])) {
                 $glue = '';

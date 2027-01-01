@@ -128,6 +128,10 @@ final class CsvText
         if (str_starts_with($cell, '=')) {
             $cell = trim(substr($cell, 1), ' "');
         }
+        // Or the apostrophe: 'DE12345'.
+        if (str_starts_with($cell, "'") && preg_match('/^\'([A-Z0-9]{5,40})\'?$/D', $cell, $match)) {
+            $cell = $match[1];
+        }
         if (str_contains($cell, "\u{A0}")) {
             $cell = mb_trim($cell);
         }
