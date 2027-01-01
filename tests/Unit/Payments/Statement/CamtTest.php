@@ -226,6 +226,15 @@ final class CamtTest extends TestCase
         self::assertSame('Zoë Müller', $this->read($utf16)->lines[0]->payerName);
     }
 
+    public function test_a_booking_with_a_note_that_it_is_open_is_marked(): void
+    {
+        $entry = self::entry('180.00', 'CRDT');
+        foreach (['Vorgemerkte Gutschrift' => true, 'Gutschrift avisiert' => true, 'Paiement en attente' => true, 'Gutschrift QR-Rechnung' => false] as $note => $isDoubtful) {
+            $line = $this->read(self::statement(str_replace('<AddtlNtryInf>Info', "<AddtlNtryInf>$note", $entry)))->lines[0];
+            self::assertSame($isDoubtful, $line->isDoubtful, $note);
+        }
+    }
+
     public function test_several_accounts_in_one_file_have_no_single_account(): void
     {
         $xml = self::statement(self::entry('10.00', 'CRDT'));

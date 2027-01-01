@@ -6,6 +6,8 @@ namespace App\Payments\Service\Statement\Camt;
 
 use App\Payments\Service\Code\Iban;
 use App\Payments\Service\Statement\BankText;
+use App\Payments\Service\Statement\ReturnText;
+use App\Payments\Service\Statement\StateText;
 
 /**
  * One TxDtls of an entry, reduced to what a statement line needs.
@@ -24,6 +26,7 @@ final readonly class Transaction
         public array $amounts,
         public ?int $sign,
         public bool $isReturn,
+        public bool $isDoubtful,
         public bool $hasCharges,
         public ?string $debtorName,
         public ?string $debtorIban,
@@ -51,7 +54,8 @@ final readonly class Transaction
         return new self(
             $amounts,
             self::sign($details->text('CdtDbtInd')),
-            null !== $details->first('RtrInf') || 'true' === $details->text('RvslInd') || self::isReturnCode($details),
+            null !== $details->first('RtrInf') || self::isTrue($details->text('RvslInd')) || self::isReturnCode($details),
+            self::isDoubt($details, 'AddtlTxInf'),
             null !== $details->first('Chrgs'),
             $debtorName,
             self::iban($details, 'RltdPties/DbtrAcct/Id/IBAN'),
@@ -114,8 +118,23 @@ final readonly class Transaction
      */
     public static function isReturnCode(Element $element): bool
     {
-        return \in_array($element->text('BkTxCd/Domn/Fmly/SubFmlyCd'), ['RRTN', 'RPCR', 'UPDD', 'RCDD'], true)
+        return \in_array($element->text('BkTxCd/Domn/Fmly/SubFmlyCd'), ['RRTN', 'RPCR', 'UPDD', 'RCDD', 'PRDD', 'UPCT', 'UPCQ', 'CQRV', 'RPBC', 'ARPD', 'RVSL'], true)
             || 1 === preg_match('/^[A-Z]{4}\+(108|109|159)(\+|$)/', $element->text('BkTxCd/Prtry/Cd') ?? '');
+    }
+
+    public static function isTrue(?string $value): bool
+    {
+        return \in_array(strtolower($value ?? ''), ['true', '1'], true);
+    }
+
+    /**
+     * What the bank says about the payment may mean that the money is not there: an adjustment, a fee, or a word like
+     * "Vorabinformation".
+     */
+    public static function isDoubt(Element $element, string $information): bool
+    {
+        return \in_array($element->text('BkTxCd/Domn/Fmly/SubFmlyCd'), ['CAJT', 'DAJT', 'ADJT', 'COMM', 'CHRG', 'FEES'], true)
+            || array_any($element->texts($information), static fn (string $text): bool => StateText::isDoubtful($text) || StateText::isOpen($text) || ReturnText::isKind($text));
     }
 
     private static function iban(Element $details, string $path): ?string

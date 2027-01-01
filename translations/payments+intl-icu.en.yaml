@@ -142,6 +142,7 @@ review:
     pass_added_by_hand: You added a pass by hand after this student was asked to pay. The money may be for that pass.
     unknown_reference: We do not know the payment reference.
     not_booked_yet: The date of this payment is still to come, so the money may not have arrived yet.
+    not_certain: Something in the file may mean that this money has not arrived. Check your bank account first.
     not_active: This student has left the course, or the course or student is archived.
     returned: The bank took this payment back, so the pass is not paid. Take the pass back, and the student is asked to pay again.
     returned_other: The bank took this payment back, so the pass may not be paid. Check the lessons on the student’s page and talk to the student.

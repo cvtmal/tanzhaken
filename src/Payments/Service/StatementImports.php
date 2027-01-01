@@ -130,6 +130,8 @@ final class StatementImports
         // A file may have the IBAN where the codes have the QR-IBAN of one account: money with one of our references proves it.
         $book->accountMatches = $book->accountMatches || array_any($statement->lines, static fn (StatementLine $line): bool => $line->amount > 0
             && array_any(PaymentMatcher::numbers($line), static fn (string $number): bool => null !== $book->byNumber($number)));
+        $isOurs = $this->areOnOurAccount($statement, $book, $profile);
+        $matches = $book->accountMatches;
         $stored = $this->knownPayments->of($teacher, $statement->lines);
         $known = new SeenLines($stored, $statement->format);
         $this->forgetLoadedRows();
@@ -164,6 +166,7 @@ final class StatementImports
                 ++$counts['other'];
                 continue;
             }
+            $book->accountMatches = $isOurs[$line->accountIban ?? ''] ?? $matches;
             $decision = $this->matcher->decide($line, $book);
             if (isset($returns->undone[$key])) {
                 // The money that came is kept, so that a file without its return does not credit it later.
@@ -181,6 +184,8 @@ final class StatementImports
                     $decision = Decision::review(ReviewReason::Returned, $seat);
                 } elseif ($known->mayHave($line)) {
                     $decision = Decision::review(ReviewReason::PaidTwice, $seat);
+                } elseif ($line->isDoubtful) {
+                    $decision = Decision::review(ReviewReason::NotCertain, $seat);
                 }
             }
             ++$counts[$this->carryOut($teacher, $profile, $import, $line, $known, $decision, $book)];
@@ -190,6 +195,27 @@ final class StatementImports
         $this->audit->record($teacher->getId(), ActorType::Teacher, 'statement.imported', 'statement_import', $import->getId(), $counts + ['format' => $import->getFormat()]);
 
         return new ImportReport($import->getId(), $import->getFormat(), $counts['credited'], $counts['review'], $counts['already'], $counts['other'], $statement->unreadable);
+    }
+
+    /**
+     * For each account of a file with several: whether it is the one on the codes. Money on another one may be a
+     * transfer between them.
+     *
+     * @return array<string, bool>
+     */
+    private function areOnOurAccount(ParsedStatement $statement, Book $book, PaymentProfile $profile): array
+    {
+        $isOurs = [];
+        foreach (null === $statement->accountIban ? $statement->lines : [] as $line) {
+            $account = $line->accountIban;
+            if (null !== $account) {
+                $isOurs[$account] ??= BookLoader::accountMatches($profile->getIban(), $account);
+                $isOurs[$account] = $isOurs[$account] || ($line->amount > 0
+                    && array_any(PaymentMatcher::numbers($line), static fn (string $number): bool => null !== $book->byNumber($number)));
+            }
+        }
+
+        return $isOurs;
     }
 
     /**
@@ -224,7 +250,7 @@ final class StatementImports
         return array_any($refunds, static function (array $refund) use ($line, $seats): bool {
             $days = (int) $line->bookedOn->diff($refund[1]->bookedOn)->format('%r%a');
 
-            return $refund[1]->amount === -$line->amount && $refund[1]->currency === $line->currency && \in_array($refund[0], $seats, true) && $days >= 0 && $days <= self::REFUND_DAYS;
+            return $refund[1]->currency === $line->currency && \in_array($refund[0], $seats, true) && $days >= 0 && $days <= self::REFUND_DAYS;
         });
     }
 

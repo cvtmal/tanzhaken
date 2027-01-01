@@ -18,6 +18,8 @@ enum ReviewReason: string
     case UnknownReference = 'unknown_reference';
     /** The date lies in the future: the money may not have arrived. */
     case NotBookedYet = 'not_booked_yet';
+    /** The file marks it in a way that may mean the money has not arrived. */
+    case NotCertain = 'not_certain';
     case NotActive = 'not_active';
     /** The bank took a credited payment back. */
     case Returned = 'returned';

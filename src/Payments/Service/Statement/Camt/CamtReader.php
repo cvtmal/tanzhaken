@@ -205,8 +205,9 @@ final class CamtReader
             return [];
         }
 
-        $isReversal = \in_array($entry->text('RvslInd'), ['true', '1'], true) || Transaction::isReturnCode($entry);
+        $isReversal = Transaction::isTrue($entry->text('RvslInd')) || Transaction::isReturnCode($entry);
         $information = $entry->text('AddtlNtryInf');
+        $isDoubtful = $sign > 0 && Transaction::isDoubt($entry, 'AddtlNtryInf');
         $isReversal = $isReversal || ($sign < 0 && ReturnText::isNamedIn(mb_substr($information ?? '', 0, 120)));
         $information = null === $information || BankText::isKind($information) ? null : $information;
         $bankReference = Transaction::given($entry->text('AcctSvcrRef'));
@@ -231,6 +232,8 @@ final class CamtReader
                 $references,
                 $bankReference,
                 $isReversal,
+                $isDoubtful || array_any($transactions, static fn (Transaction $t): bool => $t->isDoubtful),
+                $account,
             )];
         }
 
@@ -251,6 +254,8 @@ final class CamtReader
                 $transaction->references,
                 $transaction->bankReference ?? $bankReference,
                 $reversal,
+                $isDoubtful || $transaction->isDoubtful,
+                $account,
             );
         }
 

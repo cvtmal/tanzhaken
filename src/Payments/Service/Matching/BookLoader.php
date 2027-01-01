@@ -124,7 +124,7 @@ final class BookLoader
      * A QR-IBAN is a second number of an account whose statements show the ordinary one, so the two
      * cannot be compared; without an account in the file there is nothing to compare either.
      */
-    private static function accountMatches(string $profileIban, ?string $accountIban): bool
+    public static function accountMatches(string $profileIban, ?string $accountIban): bool
     {
         return null === $accountIban || $accountIban === $profileIban || Iban::isQrIban($profileIban);
     }

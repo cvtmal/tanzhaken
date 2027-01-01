@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Payments\Service\Statement\Csv;
 
+use App\Payments\Service\Statement\StateText;
+
 /**
  * What a first pass over all rows of a table learned: notations, signs, and the values of short columns.
  */
@@ -32,7 +34,7 @@ final class Profile
     /** @var array<int, int> by date column: rows with an amount and something else there, but not "pending" */
     public array $undated = [];
 
-    /** @var array<int, array<string, true>|false> distinct values by column; false when there are many */
+    /** @var array<int, array<string, int>|false> how often each value of a column is there; false when there are many */
     private array $values = [];
 
     /** @var array<int, array{int, int}> negative and positive numbers by amount column */
@@ -127,14 +129,14 @@ final class Profile
             $cell = $row[$i] ?? '';
             if (Dates::looksLikeDate($cell)) {
                 ++$this->dated[$i];
-            } elseif ('' !== $cell && false !== Words::isBooked($cell)) {
+            } elseif ('' !== $cell && false !== StateText::isBooked($cell)) {
                 ++$this->undated[$i];
             }
         }
         foreach ($row as $i => $cell) {
             $values = $this->values[$i] ?? [];
-            if ('' !== $cell && false !== $values && !isset($values[$cell])) {
-                $values[$cell] = true;
+            if ('' !== $cell && false !== $values) {
+                $values[$cell] = ($values[$cell] ?? 0) + 1;
                 $this->values[$i] = \count($values) > self::MAX_VALUES || \strlen($cell) > 60 ? false : $values;
             }
         }
@@ -150,6 +152,35 @@ final class Profile
         $values = $this->values[$column] ?? false;
 
         return false === $values || [] === $values ? null : array_map(strval(...), array_keys($values));
+    }
+
+    /**
+     * Almost every row has one of a few values there.
+     */
+    public function isUsuallyFilled(int $column): bool
+    {
+        $values = $this->values[$column] ?? false;
+
+        return false !== $values && 2 * array_sum($values) > $this->rows;
+    }
+
+    /**
+     * The values of a column that set some rows apart from most others, '' for an empty cell.
+     *
+     * @return list<string>
+     */
+    public function rareValues(int $column): array
+    {
+        $values = $this->values[$column] ?? [];
+        if (false === $values) {
+            return [];
+        }
+        $values['-'] = ($values['-'] ?? 0) + $this->rows - array_sum($values);
+        $values = array_filter($values);
+        $usual = \count($values) > 1 ? array_keys($values, max($values), true) : array_keys($values);
+
+        // Of as many with and without a mark, those with it are the special ones.
+        return array_map(static fn (int|string $value): string => '-' === $value ? '' : (string) $value, array_keys(array_diff_key($values, [1 === \count($usual) ? $usual[0] : '-' => 0])));
     }
 
     public function negatives(int $column): int

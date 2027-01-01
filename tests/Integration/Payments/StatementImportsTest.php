@@ -459,6 +459,48 @@ final class StatementImportsTest extends KernelTestCase
         self::assertSame([0, 2], [$report->credited, $report->toReview]);
     }
 
+    /**
+     * @return iterable<string, array{string, string, string}>
+     */
+    public static function returnsInOtherWords(): iterable
+    {
+        yield 'nothing but the amount' => ['180.00', '', ''];
+        yield 'the bank and no name' => ['180.00', 'Musterbank', 'Storno Gutschrift'];
+        yield 'with a fee' => ['185.00', 'Anna Müller', 'Retoure'];
+        yield 'the fee alone' => ['5.00', '', 'Retourenspesen Anna Müller'];
+        yield 'several in one order' => ['360.00', '', 'Rückzahlung Anna Müller, Marco Rossi'];
+        yield 'to the family' => ['180.00', 'Familie Müller', 'Belastung Rückzahlung Tanzkurs'];
+        yield 'to the student, without a word' => ['180.00', 'Anna Müller', ''];
+        yield 'to the student, course cancelled' => ['180.00', 'Anna Müller', 'Kurs abgesagt'];
+    }
+
+    #[DataProvider('returnsInOtherWords')]
+    public function test_a_return_that_names_no_payment_is_a_question(string $amount, string $name, string $text): void
+    {
+        $rf = $this->ask($this->anna);
+        $report = $this->importCsv("04.03.2026;Anna Müller;$rf;180.00\n06.03.2026;$name;$text;-$amount\n");
+
+        self::assertSame(0, $report->credited);
+        self::assertSame(0, $this->balance($this->anna));
+    }
+
+    public function test_money_that_the_file_marks_is_a_question(): void
+    {
+        $rf = $this->ask($this->anna);
+        $report = $this->importCsv("04.03.2026;Anna Müller;* $rf (avisiert);180.00\n03.03.2026;Musterladen;Einkauf;-20.00\n");
+
+        self::assertSame([0, 1, 0, 1, 0], self::counts($report));
+        self::assertSame('not_certain', self::connection()->fetchOne('SELECT reason FROM bank_payment'));
+        self::assertSame(0, $this->balance($this->anna));
+    }
+
+    private function importCsv(string $rows): ImportReport
+    {
+        self::mockTime('2026-03-12 09:00:00');
+
+        return self::service(StatementImports::class)->import($this->teacher, "Datum;Name;Zahlungszweck;Betrag CHF\n".$rows);
+    }
+
     public function test_an_expense_of_the_same_amount_is_no_return(): void
     {
         $rf = $this->ask($this->anna);
@@ -547,9 +589,9 @@ final class StatementImportsTest extends KernelTestCase
         $rf = $this->ask($this->anna);
         self::mockTime('2026-03-12 09:00:00');
 
-        $report = self::service(StatementImports::class)->import($this->teacher, "Datum;Auftraggeber;Zahlungszweck;Betrag\n04.03.2026;Anna Müller;$rf;180.00\n");
+        $report = self::service(StatementImports::class)->import($this->teacher, "Datum;Auftraggeber;Zahlungszweck;Betrag\n04.03.2026;Anna Müller;$rf;180.00\n03.03.2026;Musterladen;Einkauf;-20.00\n");
 
-        self::assertSame([1, 0, 0, 0, 0], self::counts($report));
+        self::assertSame([1, 0, 0, 1, 0], self::counts($report));
         self::assertSame('CHF', self::connection()->fetchOne('SELECT currency FROM bank_payment'));
         self::assertSame(10, $this->balance($this->anna));
     }

@@ -96,6 +96,7 @@ final class Returns
             }
         }
         $this->doubtTotals($lines, [...$out, ...$elsewhere]);
+        $this->doubtUnsigned($lines);
         $seen = [...array_values($before), ...array_values($out)];
         foreach ($elsewhere as $i => $return) {
             if (!(self::isReturn($others[$i]) || [] !== $return->numbers()) || array_any($seen, static fn (Movement $one): bool => self::isSameReturn($one, $return))) {
@@ -110,29 +111,46 @@ final class Returns
     }
 
     /**
-     * A larger payment with the reference of a return: a part of it went back.
+     * Another amount with the reference of a return: a part of it went back, or all of it with a fee.
      *
      * @param array<int, StatementLine> $lines
      * @param list<Movement>            $returns
      */
     private function doubtTotals(array $lines, array $returns): void
     {
-        $least = [];
+        $amounts = [];
         foreach ($returns as $return) {
             foreach ($return->numbers() as $number) {
-                $least[$number] = min($least[$number] ?? \PHP_INT_MAX, -$return->amount);
+                $amounts[$number][-$return->amount] = true;
             }
         }
-        foreach ([] === $least ? [] : $lines as $key => $line) {
-            if ($line->amount > 0 && array_any(PaymentMatcher::numbers($line), static fn (string $number): bool => $line->amount > ($least[$number] ?? \PHP_INT_MAX))) {
+        foreach ([] === $amounts ? [] : $lines as $key => $line) {
+            if ($line->amount > 0 && array_any(PaymentMatcher::numbers($line), static fn (string $number): bool => [] !== array_diff_key($amounts[$number] ?? [], [$line->amount => true]))) {
                 $this->doubtful[$key] = true;
+            }
+        }
+    }
+
+    /**
+     * "Storno" without a minus sign, with the reference of the payment beside it. Only with a name it may be
+     * money of the teacher that came back.
+     *
+     * @param array<int, StatementLine> $lines
+     */
+    private function doubtUnsigned(array $lines): void
+    {
+        foreach (array_filter($lines, static fn (StatementLine $line): bool => $line->amount > 0 && ($line->isReversal || ReturnText::opens($line->text))) as $key => $return) {
+            foreach ($lines as $other => $line) {
+                if ($other !== $key && $line->amount === $return->amount && $line->bookedOn <= $return->bookedOn && [] !== array_intersect(PaymentMatcher::numbers($return), PaymentMatcher::numbers($line))) {
+                    $this->doubtful[$other] = true;
+                }
             }
         }
     }
 
     private static function isReturn(StatementLine $line): bool
     {
-        return $line->isReversal || ReturnText::isNamedIn($line->text);
+        return $line->isReversal || ReturnText::isKind($line->text) || 1 === preg_match('/\br(?:ü|ue)ck(?:gabe|zahlung|erstattung)/iu', $line->text);
     }
 
     /**
@@ -155,6 +173,7 @@ final class Returns
         }
         if (null === $best || null === $highest) {
             $this->doubt($return, $isClear && $isOtherFile);
+            $this->doubtAnyPayer($return, $isClear);
 
             return null;
         }
@@ -224,6 +243,20 @@ final class Returns
         foreach ($isOtherFile ? $this->credits[-$return->amount] ?? [] : [] as $key => $credit) {
             $days = $credit->daysTo($return);
             if (str_starts_with($key, 'line') && $days < 0 && $days >= -self::TOLERANCE && null !== self::evidence($return, $credit)) {
+                $this->doubtful[(int) substr($key, 5)] = true;
+            }
+        }
+    }
+
+    /**
+     * "STORNO -180.00" from "Bank" or "Familie Müller": any payment of this amount, or of this family, may be the one.
+     */
+    private function doubtAnyPayer(Movement $return, bool $isClear): void
+    {
+        foreach ([] === $return->numbers() ? $this->credits[-$return->amount] ?? [] : [] as $key => $credit) {
+            $days = $credit->daysTo($return);
+            if (str_starts_with($key, 'line') && $days >= 0 && $days <= self::SOON_BACK && $credit->currency === $return->currency
+                && ($isClear ? $return->isOfNobody() || $return->sharesNameWith($credit) : $return->saysNothing())) {
                 $this->doubtful[(int) substr($key, 5)] = true;
             }
         }

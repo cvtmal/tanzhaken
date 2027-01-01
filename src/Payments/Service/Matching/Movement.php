@@ -100,6 +100,24 @@ final class Movement
     }
 
     /**
+     * No name, or only one word as "Bank".
+     */
+    public function isOfNobody(): bool
+    {
+        return null === $this->payerIban && \count($this->payer()) < 2;
+    }
+
+    public function sharesNameWith(self $other): bool
+    {
+        return [] !== array_intersect($this->payer(), $other->payer());
+    }
+
+    public function saysNothing(): bool
+    {
+        return null === $this->payerIban && '' === trim($this->payerName.$this->text);
+    }
+
+    /**
      * The payer of the other one is in this text: some banks have no field for it.
      */
     public function mentionsPayerOf(self $other): bool

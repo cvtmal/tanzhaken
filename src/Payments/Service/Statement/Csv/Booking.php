@@ -23,6 +23,12 @@ final class Booking
     public ?string $bankReference = null;
     public bool $isReversal = false;
 
+    /** The row may be about money that is not there; true when it says so, false when it only looks unlike the others. */
+    public ?bool $doubt = null;
+
+    /** The account it was booked on, when the row or its table says it. */
+    public ?string $account = null;
+
     /** Further rows added to its text. */
     public bool $isContinued = false;
 

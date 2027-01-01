@@ -7,6 +7,7 @@ namespace App\Payments\Service\Statement\Csv;
 use App\Payments\Exception\UnreadableStatement;
 use App\Payments\Service\Statement\IbanText;
 use App\Payments\Service\Statement\ParsedStatement;
+use App\Payments\Service\Statement\StateText;
 
 /**
  * Reads the CSV export of any bank: finds the header row, learns the notations of the file from all of
@@ -67,8 +68,10 @@ final class CsvReader
         $tables = [];
         $current = null;
         $preamble = [];
+        $signs = [];
         foreach (CsvText::rows($text, $delimiter) as $row) {
             $columns = Columns::fromHeader($row, $row === $header);
+            $signs[] = \count($row) < 10 ? StateText::legend(trim(implode(' ', $row))) : null;
             if (null !== $columns) {
                 $columns = ColumnCheck::apply($columns, $sample);
                 $current = \count($tables);
@@ -80,7 +83,7 @@ final class CsvReader
             }
         }
 
-        return $this->bookings($text, $delimiter, $tables, $preamble, $fallbackCurrency, $header);
+        return $this->bookings($text, $delimiter, $tables, $preamble, $fallbackCurrency, $header, array_values(array_unique(array_filter($signs))));
     }
 
     private function withoutHeader(string $text, ?string $fallbackCurrency): ?ParsedStatement
@@ -105,8 +108,9 @@ final class CsvReader
      * @param list<array{Columns, Profile}> $tables   one without header names when the file has no header
      * @param list<list<string>>            $preamble
      * @param list<string>|null             $header
+     * @param list<string>                  $signs    that the file explains as "not booked"
      */
-    private function bookings(string $text, string $delimiter, array $tables, array $preamble, ?string $fallbackCurrency, ?array $header = null): ParsedStatement
+    private function bookings(string $text, string $delimiter, array $tables, array $preamble, ?string $fallbackCurrency, ?array $header = null, array $signs = []): ParsedStatement
     {
         $currency = $this->preambleCurrency($preamble);
         $accounts = $this->preambleAccounts($preamble);
@@ -116,22 +120,37 @@ final class CsvReader
         $readers = [];
         $next = 0;
         $reader = null;
+        $section = new Section();
+        $hasBalance = array_any($tables, static fn (array $table): bool => $table[0]->has(Role::Balance));
         foreach (CsvText::rows($text, $delimiter) as $row) {
             if (null !== $header ? null !== Columns::fromHeader($row, $row === $header) : 0 === $next) {
                 [$columns, $profile] = $tables[$next++];
                 if (0 === $profile->rows && $profile->hasUnreadableAmounts) {
                     throw new UnreadableStatement(UnreadableStatement::UNKNOWN_FORMAT, 'no amounts');
                 }
+                // Another account may begin with another table.
+                $currency = 1 === $next ? $currency : $this->preambleCurrency($section->above) ?? $currency;
+                $own = 1 === $next ? [] : $this->preambleAccounts($section->above);
                 // A statement without bookings is fine.
-                $reader = 0 === $profile->rows ? null : new TableReader(Layout::resolve($columns, $profile), $profile, $currency ?? $columns->currency, $fallbackCurrency, $accounts);
+                $reader = 0 === $profile->rows ? null : new TableReader(Layout::resolve($columns, $profile), $profile, $currency ?? $columns->currency, $fallbackCurrency, [] === $own ? $accounts : $own, $signs);
                 if (null !== $reader) {
                     $readers[] = $reader;
                 }
+                $section->startTable();
+                // Beside a list with a balance, one without may be about money that is not in it.
+                $section->isMixed = $section->isMixed || ($hasBalance && !$columns->has(Role::Balance));
                 if (null !== $header) {
                     continue;
                 }
             }
-            $reader?->read($row);
+            $section->read($row);
+            if ($section->isOpen) {
+                $reader?->leaveOut();
+            } elseif (null !== $reader) {
+                $reader->isMixed = $reader->isMixed || $section->isMixed;
+                $reader->currency = $section->currency ?? $reader->currency;
+                $reader->read($row);
+            }
         }
 
         // One table that cannot be trusted refuses the whole file: nobody would notice the gap.

@@ -107,13 +107,18 @@ final class PaymentMatcher
             }
         }
         if ($line->isReversal || ReturnText::isNamedIn($line->text)) {
-            $seats = $this->paidOutTo($line, $book);
+            $seats = array_values(array_filter($this->paidOutTo($line, $book), static fn (Seat $seat): bool => $seat->price <= -$line->amount));
             if ([] !== $seats) {
                 return Decision::review(ReviewReason::Returned, 1 === \count($seats) ? $seats[0] : null);
             }
         }
 
         return Decision::other();
+    }
+
+    private static function isReturn(StatementLine $line): bool
+    {
+        return $line->isReversal || ReturnText::isKind($line->text);
     }
 
     /**
@@ -134,8 +139,8 @@ final class PaymentMatcher
         $payee = new Phrase($line->payerName);
 
         // "Aushilfe" to a student is a wage.
-        return array_values(array_filter($this->paidOutTo($line, $book), fn (Seat $seat): bool => $line->isReversal || ReturnText::isNamedIn($line->text) || \in_array('zuruck', Words::of($line->text), true)
-            || $this->isAboutAPass($line, new Phrase($line->text, $payee), $payee, [$seat], NameEvidence::Text, $book)));
+        return array_values(array_filter($this->paidOutTo($line, $book), static fn (Seat $seat): bool => self::isReturn($line) || \in_array('zuruck', Words::of($line->text), true)
+            || !Words::speakOfSomethingElse(array_values(array_diff((new Phrase($line->text, $payee))->words, $payee->words, $seat->nameWords)))));
     }
 
     /**
@@ -145,9 +150,12 @@ final class PaymentMatcher
     {
         $payee = new Phrase($line->payerName);
 
+        // The bank may take a fee with the money or on its own, and one order may pay back several.
+        $isReturn = self::isReturn($line);
+
         return array_values(array_filter(
             array_column($this->named(new Phrase($line->text, $payee), $payee, $book), 0),
-            static fn (Seat $seat): bool => $seat->currency === $line->currency && $seat->price === -$line->amount,
+            static fn (Seat $seat): bool => $seat->currency === $line->currency && ($isReturn || $seat->price === -$line->amount),
         ));
     }
 

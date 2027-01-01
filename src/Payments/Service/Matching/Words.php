@@ -39,7 +39,7 @@ final class Words
         'rechnung', 'invoice', 'facture', 'fattura', 'privatstunde', 'privatstunden', 'privatlektion', 'privatlektionen', 'einzelstunde',
         'einzelstunden', 'einzellektion', 'probelektion', 'probestunde', 'schnupperstunde', 'schuhe', 'shirt', 'tshirt', 'kleid', 'kostum',
         'ticket', 'tickets', 'eintritt', 'reise', 'camp', 'festival', 'weekend', 'wochenende', 'ferien', 'spende', 'donation', 'darlehen',
-        'lohn', 'gehalt', 'salar', 'salary', 'rente', 'steur', 'versicherung', 'anzahlung', 'teilzahlung', 'rate', 'rest', 'restbetrag',
+        'aushilfe', 'lohn', 'gehalt', 'salar', 'salary', 'rente', 'steur', 'versicherung', 'anzahlung', 'teilzahlung', 'rate', 'rest', 'restbetrag',
         'halfte', 'schulden', 'essen', 'dinner', 'lunch', 'benzin', 'fahrt', 'fahrgemeinschaft', 'taxi', 'hotel', 'musik', 'video', 'foto',
         'fotos', 'buch', 'mitgliederbeitrag', 'mitgliedsbeitrag', 'jahresbeitrag', 'verein', 'nachzahlung', 'intensivkurs', 'sonderkurs',
         'crashkurs', 'bootcamp', 'retreat', 'choreo', 'choreografie', 'firma', 'team', 'gruppe',

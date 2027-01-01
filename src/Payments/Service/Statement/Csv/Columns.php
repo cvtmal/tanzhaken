@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Payments\Service\Statement\Csv;
 
+use App\Payments\Service\Statement\StateText;
+
 /**
  * The columns of a table: what the header says each one holds.
  */
@@ -48,7 +50,8 @@ final readonly class Columns
             ++$names;
             $role = HeaderWords::role($cell) ?? ($isGuessing ? HeaderGuess::role($cell) : null);
             if (null !== $role) {
-                $roles[$i] = $role;
+                $isMoneyOrDay = \in_array($role, [Role::Amount, Role::Credit, Role::Debit, Role::Booking, Role::Date, Role::Value], true);
+                $roles[$i] = $isMoneyOrDay && (StateText::isOpenColumn($cell) || preg_match('/(?<!\pL)(?:rappen|cents|centimes|TCHF|TEUR|tausend)(?!\pL)/iu', $cell)) ? Role::Ignored : $role;
             }
         }
         // Swiss banks that keep these accounts in francs only and never say so.

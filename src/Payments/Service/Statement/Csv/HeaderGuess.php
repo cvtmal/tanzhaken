@@ -41,7 +41,7 @@ final class HeaderGuess
             $has('\b(bic|swift|blz|bankleitzahl|clearing)\b') && !$has('iban') => Role::Ignored,
             $has('\biban|iban\b|konto|\bkto\b|account|\bcompte|\bconti?o?\b') => self::account($words),
             $has('kartennummer|card number|numero? de carte|numero di carta|\bbankname\b') => Role::Ignored,
-            $has('stat(us|o|ut|e)\b|\betat\b') => Role::Status,
+            $has('stat(us|o|ut|e)\b|\betat\b|zustand') => Role::Status,
             $has('vorzeichen|kennzeichen|richtung|direction|indicator') => Role::Direction,
             !$isAmount && $has('creditor|debitor|debtor|glaeubiger|glaubiger|mandat') && $has('\bid\b|ident|ref|mandat') => Role::Text,
             $has('\b(transa[a-z]*|buchungs?|umsatz|bank|record|txn?|operations?)[a-z]* ?(id|nr|no|nummer|number|referenz|reference|numero)\b|\b(no?|numero|id) (de|di|of)? ?(la )?transa') => Role::BankReference,
@@ -62,7 +62,7 @@ final class HeaderGuess
     public static function isBookkeeping(array $headers): bool
     {
         return !array_any($headers, static fn (string $header): bool => false !== stripos($header, 'iban')) && array_any($headers, static fn (string $header): bool => 1 === preg_match(
-            '/^(rechnungs? ?(nr|nummer|no|datum|betrag)|rg (nr|datum)|invoice ?(number|no|date|id|amount)?|faellig|faelligkeits?datum|due( date)?|facture|numero de facture|date de facture|fattura|numero fattura|data fattura|journal ?(number|date|no|nr)?|belegfeld.*|bu schluessel|kost ?\d|g ?kto|gegenkonto ohne.*)$/',
+            '/^(rechnungs? ?(nr|nummer|no|datum|betrag)|rg (nr|datum)|invoice ?(number|no|date|id|amount)?|faellig|faelligkeits?datum|due( date)?|facture|numero de facture|date de facture|fattura|numero fattura|data fattura|zahlbar( bis)?|bezahlt|versendet|rhythmus|intervall|periodizitaet|haeufigkeit|frequenz|frequency|frequence|frequenza|(erste|naechste|letzte) ausfuehrung|next (execution|payment)|offen|open|angefordert am|requested from|account debit|account credit|journal ?(number|date|no|nr)?|belegfeld.*|bu schluessel|kost ?\d|g ?kto|gegenkonto ohne.*)$/',
             self::words($header),
         ));
     }
@@ -72,7 +72,7 @@ final class HeaderGuess
         $is = static fn (string $pattern): bool => 1 === preg_match('/'.$pattern.'/', $words);
 
         return match (true) {
-            $is('valuation|evaluat|valutaz|bewert|\b(von|bis|from|to|until|au|al)$|faellig|fallig|\bdue\b|echeance|scaden|erstellt|erfasst|creat|update|geaendert|geburt|birth|sequence|saldo|rechnung|invoice|druck|export') => Role::Ignored,
+            $is('valuation|evaluat|valutaz|bewert|\b(von|bis|from|to|until|au|al)$|faellig|fallig|\bdue\b|echeance|scaden|erstellt|erfasst|creat|update|geaendert|geburt|birth|sequence|saldo|rechnung|invoice|druck|export|ablauf|expir|gueltig|erstell|erfass|frist|termin') => Role::Ignored,
             $is('valut|wert|valeur|value|valore|interest|settle') => Role::Value,
             $is('buch|book|post|entry|comptab|contab|registr|ausfuehr|ausfuhr|execut|esecuz|complet|erfass|process|effect|clear') => Role::Booking,
             $is('trans|umsatz|auftrag|order|ordine|ordre|kauf|purchas|achat|acquis|abschluss|trade|start|initi|operat|operaz|beleg|einsatz|document') => Role::Trade,

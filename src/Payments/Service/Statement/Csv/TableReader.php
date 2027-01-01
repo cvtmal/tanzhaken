@@ -9,6 +9,7 @@ use App\Payments\Service\Code\Iban;
 use App\Payments\Service\Statement\BankText;
 use App\Payments\Service\Statement\ReturnText;
 use App\Payments\Service\Statement\StatementLine;
+use App\Payments\Service\Statement\StateText;
 
 /**
  * Turns the rows below one header into statement lines.
@@ -18,6 +19,9 @@ final class TableReader
     /** What a whole cell holds when the bank has nothing to say, or only that money came in. */
     private const SAYS_NOTHING = '/^(?:null|nil|none|n\/?a|-+|yes|no|ja|nein|true|false|income|einnahmen?|entrate|revenus?)$/iD';
 
+    /** Money that came in is worth something soon after the booking. */
+    private const LATEST_VALUE_DAY = 10;
+
     public int $unreadable = 0;
 
     private ?Booking $open = null;
@@ -26,6 +30,7 @@ final class TableReader
     private bool $isContinuing = false;
     private bool $hasDebitKind = false;
     private int $lastWidth = 0;
+    private bool $endsInAmount = false;
     private bool $lacksCurrency = false;
 
     /** @var array<string, CurrencyHints> by currency that no part of the file states */
@@ -34,11 +39,20 @@ final class TableReader
     /** @var array<string, true> what the file states as currencies of its bookings, known to us or not */
     public array $stated = [];
 
-    /** @var list<array{?int, ?int}> amount and balance of every booking, readable or not */
+    /** @var list<array{?int, ?int, string}> amount, balance and day of every booking, readable or not */
     private array $chain = [];
 
     /** @var array<int, list<StatementLine>> by position in the chain */
     private array $lines = [];
+
+    /** @var array<int, bool> by position in the chain: why the money may not be there; true when no balance can prove that it is */
+    private array $doubts = [];
+
+    /** Some row says that it is not booked, so those that are not would say it. */
+    private bool $hasOpenRow = false;
+
+    /** The list has booked rows and others, and only they can tell which they are. */
+    public bool $isMixed = false;
 
     private readonly Dates $dates;
 
@@ -46,13 +60,15 @@ final class TableReader
      * @param string|null         $currency from the lines above the header, for files without a currency column
      * @param string|null         $fallback what to assume when nothing states a currency
      * @param array<string, true> $ownIbans the statement's own accounts; those in the rows are added
+     * @param list<string>        $signs    signs that a note in the file explains as "not booked"
      */
     public function __construct(
         private readonly Layout $layout,
         private readonly Profile $profile,
-        private readonly ?string $currency,
+        public ?string $currency,
         private readonly ?string $fallback,
         public array $ownIbans,
+        private readonly array $signs = [],
     ) {
         if (null === $layout->date) {
             throw new UnreadableStatement(UnreadableStatement::UNKNOWN_FORMAT, 'no dates');
@@ -80,6 +96,9 @@ final class TableReader
             return;
         }
         $this->lastWidth = \count($row);
+        // "180" at the very end of a file with "180.00" may have been 1800.
+        $this->endsInAmount = $this->profile->amounts->hasCents && \in_array($this->lastWidth - 1, [...$this->layout->amounts, ...$this->layout->credits, ...$this->layout->debits], true)
+            && '' !== $row[$this->lastWidth - 1] && !Amounts::hasCents($row[$this->lastWidth - 1]);
 
         if (CsvText::hasRowInside($row)) {
             $this->fail(array_sum(array_map(static fn (string $cell): int => substr_count($cell, "\n"), $row)));
@@ -87,8 +106,8 @@ final class TableReader
             return;
         }
         $status = null === $this->layout->status ? '' : $row[$this->layout->status] ?? '';
-        if (false === Words::isBooked($status) || $this->isPending($row)) {
-            $this->skip();
+        if (false === StateText::isBooked($status) || $this->isPending($row)) {
+            $this->leaveOut();
 
             return;
         }
@@ -99,8 +118,8 @@ final class TableReader
         if (null === $date) {
             if (!$hasAmount) {
                 $this->continue($row);
-            } elseif (false === Words::isBooked($dateCell) || $this->isOnlyOrdered($row)) {
-                $this->skip();
+            } elseif (false === StateText::isBooked($dateCell) || $this->isOnlyOrdered($row)) {
+                $this->leaveOut();
             } elseif (!array_any($row, Words::isSummary(...))) {
                 if (null !== $this->open && $this->isContinuing && !$this->hasAny($row, $this->layout->dates)) {
                     $this->addDetail($row, $this->amount($row));
@@ -112,7 +131,7 @@ final class TableReader
             return;
         }
 
-        if ('' !== $status && null === Words::isBooked($status)) {
+        if ('' !== $status && null === StateText::isBooked($status)) {
             $this->fail();
 
             return;
@@ -143,7 +162,7 @@ final class TableReader
         // Volksbanken end with "closing balance" rows that look like a credit but have no value date.
         $isOdd = null !== $this->layout->valueDate && '' === ($row[$this->layout->valueDate] ?? '')
             && !$this->hasAny($row, [...$this->layout->parties, ...$this->layout->payers, ...$this->layout->payees]);
-        if (null === $amount || $isOdd || $isShifted) {
+        if (null === $amount || $isOdd || $isShifted || $this->hasWordForDate($row)) {
             $this->fail();
 
             return;
@@ -159,8 +178,58 @@ final class TableReader
      */
     private function isPending(array $row): bool
     {
-        return array_any($row, Words::isPending(...))
-            || array_any([...$this->layout->dates, ...$this->layout->orderDates], static fn (int $i): bool => false === Words::isBooked($row[$i] ?? ''));
+        return array_any($this->layout->dates, static fn (int $i): bool => false === StateText::isBooked($row[$i] ?? ''))
+            || array_any(array_diff_key($row, array_flip([...$this->layout->parties, ...$this->layout->payers, ...$this->layout->texts])), static fn (string $cell): bool => StateText::isOpen($cell, true))
+            || array_any($this->layout->flags, static fn (bool $isBooked, int $i): bool => (Words::isYes($row[$i] ?? '') ?? true) !== $isBooked);
+    }
+
+    /**
+     * Where other rows have a day, this one has something we do not understand.
+     *
+     * @param list<string> $row
+     */
+    private function hasWordForDate(array $row): bool
+    {
+        return array_any($this->usualDates(), static fn (int $i): bool => !\in_array($row[$i] ?? '', ['', '-', '--', 'N/A', 'n/a'], true) && !Dates::looksLikeDate($row[$i]));
+    }
+
+    /**
+     * @return list<int> the date columns that most rows fill in, without that of the order
+     */
+    private function usualDates(): array
+    {
+        return array_values(array_filter(
+            array_diff($this->layout->dates, $this->layout->orderDates),
+            fn (int $i): bool => 2 * $this->profile->dated[$i] >= $this->profile->rows && $this->profile->dated[$i] > $this->profile->undated[$i],
+        ));
+    }
+
+    /**
+     * Whether something in the row may mean that the money is not there. True: it says so; false: the row looks
+     * unlike the others, and a balance can prove that it is booked; null: nothing.
+     *
+     * @param list<string> $row
+     */
+    private function doubt(array $row, \DateTimeImmutable $date): ?bool
+    {
+        $texts = [...$this->rawTexts($row), ...$this->cells($row, [...$this->layout->parties, ...$this->layout->payers])];
+        if (array_any($row, static fn (string $cell): bool => StateText::isOpen($cell)) || array_any($texts, StateText::isDoubtful(...)) || StateText::isSigned($row, $this->signs)
+            || array_any($texts, static fn (string $text): bool => Words::startsWithTotal($text) || ReturnText::isKind($text))) {
+            return true;
+        }
+        // Not one minus in the file: it may be a list of what was paid out, or the sign is missing.
+        if ($this->layout->isUnsigned && !$this->layout->isBankKnown && !array_any($texts, Words::saysMoneyIn(...))) {
+            return false;
+        }
+        if (array_any($this->layout->marks, static fn (array $values, int $i): bool => \in_array(trim($row[$i] ?? '', '-'), $values, true))) {
+            return false;
+        }
+
+        return array_any($this->usualDates(), function (int $i) use ($row, $date): bool {
+            $other = $this->profile->dates[$i]->parse($row[$i] ?? '');
+
+            return null === $other || (int) $date->diff($other)->format('%r%a') > self::LATEST_VALUE_DAY;
+        }) ? false : null;
     }
 
     /**
@@ -181,7 +250,7 @@ final class TableReader
      */
     public function finish(bool $isCut): array
     {
-        if ($isCut && null !== $this->open && $this->isContinuing && $this->lastWidth < (1 < $this->profile->rows ? $this->profile->usualCells() : $this->layout->width)) {
+        if ($isCut && null !== $this->open && $this->isContinuing && ($this->endsInAmount || $this->lastWidth < (1 < $this->profile->rows ? $this->profile->usualCells() : $this->layout->width))) {
             $this->open = null;
             ++$this->unreadable;
         }
@@ -196,6 +265,15 @@ final class TableReader
         if ($this->layout->isUnsigned && $this->hasDebitKind && 0 === $check->confirmed) {
             throw new UnreadableStatement(UnreadableStatement::UNKNOWN_FORMAT, 'money in and money out cannot be told apart');
         }
+        $parts = $this->partsOfMoneyOut();
+        foreach ($this->lines as $position => $lines) {
+            $isProven = isset($check->included[$position]);
+            $isDoubtful = isset($check->leftOut[$position]) || ($this->doubts[$position] ?? false)
+                || (!$isProven && (isset($this->doubts[$position]) || isset($parts[$position]) || ($this->isMixed && !$this->hasOpenRow && null === $this->layout->status)));
+            if ($isDoubtful) {
+                $this->lines[$position] = array_map(static fn (StatementLine $line): StatementLine => $line->withDoubt(), $lines);
+            }
+        }
         foreach ($check->contradicted as $position) {
             if (isset($this->lines[$position])) {
                 unset($this->lines[$position]);
@@ -204,6 +282,31 @@ final class TableReader
         }
 
         return array_merge([], ...array_values($this->lines));
+    }
+
+    /**
+     * An order to several people, and beside it the payments in it without a minus sign.
+     *
+     * @return array<int, true> the positions of these payments
+     */
+    private function partsOfMoneyOut(): array
+    {
+        $parts = [];
+        foreach ($this->chain as $position => [$total, , $day]) {
+            foreach (($total ?? 0) < 0 ? [-1, 1] : [] as $step) {
+                $sum = 0;
+                $found = [];
+                for ($i = $position + $step; $sum < -$total && ($this->chain[$i][0] ?? 0) > 0 && $this->chain[$i][2] === $day; $i += $step) {
+                    $sum += $this->chain[$i][0];
+                    $found[$i] = true;
+                }
+                if (\count($found) > 1 && $sum === -$total) {
+                    $parts += $found;
+                }
+            }
+        }
+
+        return $parts;
     }
 
     /**
@@ -219,11 +322,11 @@ final class TableReader
             return;
         }
         $this->close();
-        foreach ($this->layout->ownIbans as $i) {
-            $iban = Iban::normalise($row[$i] ?? '');
-            if (null !== $iban) {
-                $this->ownIbans[$iban] = true;
-            }
+        $account = $this->iban($row, $this->layout->ownIbans);
+        if (null !== $account) {
+            $this->ownIbans[$account] = true;
+        } elseif ([] === $this->layout->ownIbans && 1 === \count($this->ownIbans)) {
+            $account = (string) array_key_first($this->ownIbans);
         }
         $balance = null === $this->layout->balance ? null : $this->profile->amounts->parse($row[$this->layout->balance] ?? '');
         $booking = new Booking($date, $amount, $currency, $balance, $isAssumed);
@@ -237,9 +340,14 @@ final class TableReader
         foreach ($this->layout->isUnsigned ? $this->layout->texts : [] as $i) {
             $this->hasDebitKind = $this->hasDebitKind || Words::isDebitKind($row[$i] ?? '');
         }
+        if ($amount < 0 && $this->hasAny($row, $this->layout->credits) && !$this->hasAny($row, $this->layout->debits)) {
+            $booking->isReversal = true;
+        }
         if (null !== $this->layout->direction && Words::isReversedDirection($row[$this->layout->direction] ?? '')) {
             $booking->isReversal = true;
         }
+        $booking->account = $account;
+        $booking->doubt = $this->doubt($row, $date);
         $this->open = $booking;
         $this->isContinuing = true;
     }
@@ -357,7 +465,13 @@ final class TableReader
         }
 
         $position = \count($this->chain);
-        $this->chain[] = [$booking->amount, $booking->balance];
+        $this->chain[] = [$booking->amount, $booking->balance, $booking->bookedOn->format('Ymd')];
+        if ($booking->isContinued && array_any($booking->texts, StateText::isDoubtful(...))) {
+            $booking->doubt = true;
+        }
+        if (null !== $booking->doubt) {
+            $this->doubts[$position] = $booking->doubt;
+        }
         if (0 === $booking->amount) {
             return;
         }
@@ -383,6 +497,7 @@ final class TableReader
                 [],
                 $booking->bankReference,
                 $booking->isReversal,
+                accountIban: $booking->account,
             )];
 
             return;
@@ -399,6 +514,7 @@ final class TableReader
                 [],
                 $detail['bankReference'] ?? $booking->bankReference,
                 $booking->isReversal,
+                accountIban: $booking->account,
             );
         }
     }
@@ -455,13 +571,22 @@ final class TableReader
     private function skip(): void
     {
         $this->close();
-        $this->chain[] = [null, null];
         $this->isContinuing = false;
+    }
+
+    /**
+     * A row that is no booking, or not yet: the balance goes on without it.
+     */
+    public function leaveOut(): void
+    {
+        $this->skip();
+        $this->hasOpenRow = true;
     }
 
     private function fail(int $rows = 1): void
     {
         $this->skip();
+        $this->chain[] = [null, null, ''];
         $this->unreadable += $rows;
     }
 
@@ -539,6 +664,9 @@ final class TableReader
                 $value = $this->profile->amounts->parse($cell);
                 if (0 === $value) {
                     $hasZero = true;
+                } elseif (null !== $value && $sign > 0 && $value < 0 && $this->profile->positives($i) > $this->profile->negatives($i)) {
+                    // Money that came in is taken back in the column where it stood.
+                    $found[] = $value;
                 } elseif (null === $value || ($sign > 0 && $value < 0) || ($sign < 0 && $value < 0 !== $this->layout->debitsAreNegative)) {
                     $isBad = true;
                 } else {
@@ -562,16 +690,13 @@ final class TableReader
             if ('' === ($row[$i] ?? '')) {
                 continue;
             }
-            $inCell = Amounts::currency($row[$i]);
+            $inCell = Amounts::currency($row[$i]) ?? $this->layout->headerCurrencies[$i] ?? null;
             if (null !== $inCell) {
                 return [$inCell, false];
             }
             if ('' === $cell) {
                 $cell = $row[$this->layout->currencies[$i] ?? -1] ?? '';
             }
-        }
-        if (null !== $this->layout->headerCurrency) {
-            return [$this->layout->headerCurrency, false];
         }
         if ('' !== $cell) {
             // A currency we do not know is not the one of the account.
@@ -582,7 +707,7 @@ final class TableReader
 
             return [$currency, false];
         }
-        $currency = $this->layout->balanceCurrency ?? $this->currency;
+        $currency = array_values($this->layout->headerCurrencies)[0] ?? $this->layout->balanceCurrency ?? $this->currency;
         if (null !== $currency) {
             return [$currency, false];
         }

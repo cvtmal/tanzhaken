@@ -20,6 +20,8 @@ final readonly class StatementLine
      * @param list<string>       $references    structured creditor references exactly as given (QRR, SCOR), if the file has them
      * @param string|null        $bankReference the bank's own id of this transaction (AcctSvcrRef or a CSV id column)
      * @param bool               $isReversal    the bank took back or corrected an earlier booking
+     * @param bool               $isDoubtful    something in the file may mean that the money is not there: ask before it pays for a pass
+     * @param string|null        $accountIban   the account it was booked on, when the file says it
      */
     public function __construct(
         public \DateTimeImmutable $bookedOn,
@@ -31,6 +33,13 @@ final readonly class StatementLine
         public array $references = [],
         public ?string $bankReference = null,
         public bool $isReversal = false,
+        public bool $isDoubtful = false,
+        public ?string $accountIban = null,
     ) {
+    }
+
+    public function withDoubt(): self
+    {
+        return new self($this->bookedOn, $this->amount, $this->currency, $this->payerName, $this->payerIban, $this->text, $this->references, $this->bankReference, $this->isReversal, true, $this->accountIban);
     }
 }

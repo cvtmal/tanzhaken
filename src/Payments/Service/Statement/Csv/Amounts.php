@@ -16,9 +16,13 @@ final class Amounts
     /** Some amount is printed as "1'234.56". */
     public bool $hasApostrophe = false;
 
+    /** Some amount is printed with its cents. */
+    public bool $hasCents = false;
+
     public function observe(string $cell): void
     {
         $this->hasApostrophe = $this->hasApostrophe || (1 === preg_match('/\d[\'’‘`´]\d{3}/u', $cell) && self::looksLikeAmount($cell));
+        $this->hasCents = $this->hasCents || self::hasCents($cell);
         $decimal = $this->decimal($this->digits($cell)[1] ?? '');
         if (null !== $decimal) {
             $this->decimals[$decimal] = true;

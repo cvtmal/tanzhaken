@@ -112,14 +112,28 @@ final class CsvText
      */
     public static function key(string $words): string
     {
-        $words = strtr(mb_strtolower($words), [
+        $words = (string) preg_replace('/[^a-z0-9]+/', '', self::plain($words));
+
+        return str_replace(['ae', 'oe', 'ue'], ['a', 'o', 'u'], $words);
+    }
+
+    /**
+     * Lower case without accents, one blank between words.
+     */
+    public static function words(string $text): string
+    {
+        $words = (string) preg_replace(['/[^\p{L}\p{N}]+/u', '/[^a-z0-9 ]+/', '/ {2,}/'], [' ', '', ' '], self::plain($text));
+
+        return trim(str_replace(['ae', 'oe', 'ue'], ['a', 'o', 'u'], $words));
+    }
+
+    private static function plain(string $text): string
+    {
+        return strtr(mb_strtolower($text), [
             'ä' => 'a', 'ö' => 'o', 'ü' => 'u', 'ß' => 'ss', 'à' => 'a', 'â' => 'a', 'á' => 'a', 'é' => 'e', 'è' => 'e',
             'ê' => 'e', 'ë' => 'e', 'î' => 'i', 'ï' => 'i', 'ì' => 'i', 'ô' => 'o', 'ò' => 'o', 'ù' => 'u', 'û' => 'u',
             'ç' => 'c', 'œ' => 'o', '€' => '',
         ]);
-        $words = (string) preg_replace('/[^a-z0-9]+/', '', $words);
-
-        return str_replace(['ae', 'oe', 'ue'], ['a', 'o', 'u'], $words);
     }
 
     private static function cell(?string $cell): string

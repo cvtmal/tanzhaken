@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Payments\Service\Statement\Csv;
 
 use App\Payments\Exception\UnreadableStatement;
+use App\Payments\Service\Statement\StateText;
 
 /**
  * Which column to read for what, decided from the header and from the values of all rows.
@@ -12,26 +13,30 @@ use App\Payments\Exception\UnreadableStatement;
 final readonly class Layout
 {
     /**
-     * @param list<int>       $dates             every date column
-     * @param list<int>       $orderDates        of the order, not of the booking
-     * @param array<int, int> $currencies        the currency column of every money column
-     * @param list<int>       $amounts           columns with one signed amount
-     * @param list<int>       $credits
-     * @param list<int>       $debits
-     * @param list<int>       $parties
-     * @param list<int>       $payers
-     * @param list<int>       $payees
-     * @param list<int>       $partyIbans
-     * @param list<int>       $payerIbans
-     * @param list<int>       $payeeIbans
-     * @param list<int>       $ownIbans
-     * @param string|null     $ownOfPairs        the account in every pair of payer and payee
-     * @param list<int>       $kinds
-     * @param list<int>       $categories
-     * @param list<int>       $texts             in file order, kinds and categories included
-     * @param int             $width             cells further right belong to no column
-     * @param bool            $isUnsigned        nothing in the table says which bookings are money out
-     * @param bool|null       $debitsAreNegative null when the debit column mixes signs without a majority
+     * @param list<int>                $dates             every date column
+     * @param list<int>                $orderDates        of the order, not of the booking
+     * @param array<int, int>          $currencies        the currency column of every money column
+     * @param list<int>                $amounts           columns with one signed amount
+     * @param list<int>                $credits
+     * @param list<int>                $debits
+     * @param list<int>                $parties
+     * @param list<int>                $payers
+     * @param list<int>                $payees
+     * @param list<int>                $partyIbans
+     * @param list<int>                $payerIbans
+     * @param list<int>                $payeeIbans
+     * @param list<int>                $ownIbans
+     * @param string|null              $ownOfPairs        the account in every pair of payer and payee
+     * @param list<int>                $kinds
+     * @param list<int>                $categories
+     * @param list<int>                $texts             in file order, kinds and categories included
+     * @param array<int, bool>         $flags             columns named after a state, as "pending" or "booked": what a yes in them says about being booked
+     * @param array<int, list<string>> $marks             values that set some rows apart, and nothing says why
+     * @param int                      $width             cells further right belong to no column
+     * @param array<int, string>       $headerCurrencies
+     * @param bool                     $isUnsigned        nothing in the table says which bookings are money out
+     * @param bool                     $isBankKnown       by its header: then the amounts have a sign when they need one
+     * @param bool|null                $debitsAreNegative null when the debit column mixes signs without a majority
      */
     private function __construct(
         public ?int $date,
@@ -44,7 +49,7 @@ final readonly class Layout
         public ?int $detail,
         public ?int $balance,
         public array $currencies,
-        public ?string $headerCurrency,
+        public array $headerCurrencies,
         public ?string $balanceCurrency,
         public ?int $valueDate,
         public ?int $status,
@@ -60,16 +65,22 @@ final readonly class Layout
         public array $kinds,
         public array $categories,
         public array $texts,
+        public array $flags,
+        public array $marks,
         public int $width,
         public bool $isSigned,
         public bool $isUnsigned,
+        public bool $isBankKnown,
         public ?bool $debitsAreNegative,
     ) {
     }
 
     public static function resolve(Columns $columns, Profile $profile): self
     {
+        $flags = self::flags($columns, $profile);
+        $status = $columns->all(Role::Status);
         $columns = $columns->with(self::corrections($columns, $profile));
+        $columns = $columns->with(array_map(static fn (): Role => Role::Ignored, $flags));
         $amounts = $columns->all(Role::Amount);
         $credits = $columns->all(Role::Credit);
         $debits = $columns->all(Role::Debit);
@@ -87,10 +98,7 @@ final readonly class Layout
         $direction = self::direction($columns, $profile, 0 === $negatives && [] === $credits && [] === $debits);
 
         $money = [...$amounts, ...$credits, ...$debits];
-        $headerCurrency = null;
-        foreach ($money as $i) {
-            $headerCurrency ??= Currency::find($columns->headers[$i] ?? '');
-        }
+        $headerCurrencies = array_filter(array_map(static fn (int $i): ?string => Currency::find($columns->headers[$i] ?? ''), array_combine($money, $money)));
         $balance = $columns->all(Role::Balance)[0] ?? null;
 
         $width = $profile->usualWidth();
@@ -107,6 +115,16 @@ final readonly class Layout
             }
         }
         sort($texts);
+        $marks = [];
+        foreach ($texts as $i) {
+            $rare = $profile->rareValues($i);
+            $isStatus = \in_array($i, $status, true) || ('' === ($columns->headers[$i] ?? null) && $profile->isUsuallyFilled($i));
+            $isMark = $isStatus ? static fn (string $value): bool => null === StateText::isBooked($value) : self::isMark(...);
+            // More letters than that are a code of the bank.
+            if ([] !== $rare && (\count($rare) < 3 || $isStatus) && array_all($profile->values($i) ?? [], $isMark)) {
+                $marks[$i] = $rare;
+            }
+        }
 
         $negativeDebits = $positiveDebits = 0;
         foreach ($debits as $i) {
@@ -125,7 +143,7 @@ final readonly class Layout
             $columns->all(Role::Detail)[0] ?? null,
             $balance,
             self::currencies($columns, [...$money, ...$columns->all(Role::Detail)]),
-            $headerCurrency,
+            $headerCurrencies,
             null === $balance ? null : Currency::find($columns->headers[$balance] ?? ''),
             array_find($columns->all(Role::Value), static fn (int $i): bool => 2 * $profile->dated[$i] >= $profile->rows),
             $columns->all(Role::Status)[0] ?? null,
@@ -141,9 +159,12 @@ final readonly class Layout
             $columns->all(Role::Type),
             $columns->all(Role::Category),
             $texts,
+            $flags,
+            $marks,
             max(\count($columns->headers), $width),
             $negatives > 0,
             0 === $negatives && null === $direction && [] !== $amounts && [] === $credits,
+            null !== BankName::guess($columns, []),
             $negativeDebits === $positiveDebits && $negativeDebits > 0 ? null : $negativeDebits > $positiveDebits,
         );
     }
@@ -239,7 +260,7 @@ final readonly class Layout
         // "Status" or "Info" can be anything.
         foreach ($columns->all(Role::Status) as $i) {
             $values = $profile->values($i);
-            if (null === $values || !array_any($values, static fn (string $v): bool => null !== Words::isBooked($v))) {
+            if (null === $values || !array_any($values, static fn (string $v): bool => null !== StateText::isBooked($v))) {
                 $roles[$i] = Role::Text;
             }
         }
@@ -250,6 +271,43 @@ final readonly class Layout
         }
 
         return $roles;
+    }
+
+    /**
+     * "Vorgemerkt" or "Gebucht" as the name of a column with yes and no, a cross, or the day it happened.
+     *
+     * @return array<int, bool>
+     */
+    private static function flags(Columns $columns, Profile $profile): array
+    {
+        $flags = [];
+        foreach ($columns->headers as $i => $header) {
+            $name = (string) preg_replace('/ (?:am|on|at|le|il|in|betrag|amount|montant|importo|chf|eur)$/i', '', $header);
+            $isBooked = StateText::isOpen($name) ? false : StateText::isBooked($name);
+            $isDate = ($profile->dated[$i] ?? 0) > 0;
+            // A day in every row is no exception: "created on".
+            if (StateText::isReasonColumn($header)) {
+                $flags[$i] = false;
+                continue;
+            }
+            if (null === $isBooked || ($isDate && ($isBooked || $profile->dated[$i] >= $profile->rows)) || \in_array(HeaderWords::role($header), [Role::Amount, Role::Credit, Role::Debit], true)) {
+                continue;
+            }
+            $values = $profile->values($i);
+            if (null !== $values ? array_all($values, static fn (string $value): bool => null !== Words::isYes($value)) : $isDate) {
+                $flags[$i] = $isBooked;
+            }
+        }
+
+        return $flags;
+    }
+
+    /**
+     * A sign or a single letter.
+     */
+    private static function isMark(string $value): bool
+    {
+        return 1 === preg_match('/^(?:[^\p{L}\p{N}\s]{1,3}|[(\[]?\p{L}{1,2}[)\]]|\p{L}\.?)$/uD', $value);
     }
 
     private static function direction(Columns $columns, Profile $profile, bool $isNeeded): ?int
