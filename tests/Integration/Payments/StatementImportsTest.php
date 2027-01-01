@@ -136,6 +136,25 @@ final class StatementImportsTest extends KernelTestCase
         self::assertSame(10, $this->balance($this->anna));
     }
 
+    #[TestWith(['Anna Müller', '2026-05-21'])]
+    #[TestWith(['Anna und Peter Müller', '2026-05-21'])]
+    #[TestWith(['Peter Huber', '2026-05-21'])]
+    #[TestWith(['Anna Müller', '2026-06-07'])]
+    #[TestWith(['Anna und Peter Müller', '2026-03-12'])]
+    #[TestWith(['Peter Huber', '2026-03-12'])]
+    public function test_a_code_paid_and_returned_twice_adds_no_pass(string $payer, string $returned): void
+    {
+        $rf = $this->ask($this->anna);
+        $this->import($this->file()->credit('2026-03-04', '180.00', 'Anna Müller', "$rf Salsa Beginners, Anna M.")->returned('2026-03-06', '180.00', 'Anna Müller', "$rf Salsa Beginners, Anna M."));
+        $again = (new \DateTimeImmutable($returned))->modify('-1 day')->format('Y-m-d');
+
+        $file = $this->file()->debit('2026-03-10', '20.00', 'Laden', 'Kreide')->credit($again, '180.00', $payer, 'Salsa Beginners, Anna M. Referenz: '.chunk_split($rf, 4, ' '))->debit($returned, '180.00', 'Anna Müller', "$rf Salsa Beginners, Anna M.");
+        self::mockTime('2026-06-30 09:00:00');
+
+        $this->import($file);
+        self::assertSame(0, (int) $this->balance($this->anna));
+    }
+
     #[TestWith([false, 1, 10])]
     #[TestWith([true, 0, 0])]
     public function test_a_payment_for_two_waits_for_the_teacher_when_a_part_of_it_went_back(bool $wentBack, int $credited, int $lessons): void

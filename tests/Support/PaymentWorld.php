@@ -306,7 +306,14 @@ final class PaymentWorld
                 if ($this->chance(40)) {
                     // And the family sends it again.
                     $this->pay($s, 'pass');
-                    $this->truth[(int) array_key_last($this->truth)]['day'] = $this->day($back, $this->random->getInt(1, 3));
+                    $id = (int) array_key_last($this->truth);
+                    $payment = $this->truth[$id];
+                    $payment['day'] = $this->day($back, $this->random->getInt(1, 3));
+                    if ($this->chance(30)) {
+                        // It goes back once more.
+                        $payment['returned'] = $this->day($payment['day'], $this->random->getInt(0, 9));
+                    }
+                    $this->truth[$id] = $payment;
                 }
             }
         }
