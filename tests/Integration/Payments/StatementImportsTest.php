@@ -35,6 +35,7 @@ use App\Tests\Integration\DbalRows;
 use App\Tests\Support\CamtFile;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Bridge\Doctrine\Middleware\Debug\DebugDataHolder;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
@@ -133,6 +134,18 @@ final class StatementImportsTest extends KernelTestCase
 
         self::assertSame([0, 1, 1, 0, 0], self::counts($report));
         self::assertSame(10, $this->balance($this->anna));
+    }
+
+    #[TestWith([false, 1, 10])]
+    #[TestWith([true, 0, 0])]
+    public function test_a_payment_for_two_waits_for_the_teacher_when_a_part_of_it_went_back(bool $wentBack, int $credited, int $lessons): void
+    {
+        $anna = $this->ask($this->anna);
+        $marco = $this->ask($this->marco);
+        $file = $this->file()->credit('2026-03-04', '360.00', 'Rosa Beispiel', "$anna $marco");
+
+        self::assertSame($credited, $this->import($wentBack ? $file->returned('2026-03-06', '180.00', 'Rosa Beispiel', $marco) : $file)->credited);
+        self::assertSame([$lessons, $lessons], [(int) $this->balance($this->anna), (int) $this->balance($this->marco)]);
     }
 
     public function test_a_pass_added_by_hand_is_not_added_again(): void

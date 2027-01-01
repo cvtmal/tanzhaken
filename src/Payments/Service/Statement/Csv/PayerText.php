@@ -20,7 +20,7 @@ final class PayerText
     private const RECEIVED = '(?:Gutschrift|Zahlungseingang|Eingang|Virement|Versement|Cr(?:é|e)dit|Accredito|Bonifico)';
 
     /** "Gutschrift QR-Rechnung / Ref.-Nr. 123456," before the address. */
-    private const NUMBER = '/^[^\/\n]{3,60}\/ ?(?:Ref|Transaktions|Buchungs|Beleg)[.-]*(?:Nr|No|N°)?\.?:? *\d+[,\s]*/iu';
+    private const NUMBER = '/^[^\/\n]{3,60}\/ ?(?:\p{L}[\p{L}-]+ )?(?:Ref|Transaktions|Buchungs|Beleg)[.-]*(?:Nr|No|N°)?\.?:? *\d+[,\s]*/iu';
 
     /** A street as the last part of a name without commas: "Hintere Dorfstrasse 7", "Rue du Lac 7". */
     private const STREET = '(?:(?:(?:Alte|Neue|Obere|Untere|Vordere|Hintere|Mittlere|Kleine|Gro(?:ss|ß)e|Lange|St\.|Sankt) )?'

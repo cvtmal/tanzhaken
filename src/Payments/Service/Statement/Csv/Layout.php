@@ -27,7 +27,8 @@ final readonly class Layout
      * @param list<int>       $ownIbans
      * @param string|null     $ownOfPairs        the account in every pair of payer and payee
      * @param list<int>       $kinds
-     * @param list<int>       $texts             in file order, kinds included
+     * @param list<int>       $categories
+     * @param list<int>       $texts             in file order, kinds and categories included
      * @param int             $width             cells further right belong to no column
      * @param bool            $isUnsigned        nothing in the table says which bookings are money out
      * @param bool|null       $debitsAreNegative null when the debit column mixes signs without a majority
@@ -57,6 +58,7 @@ final readonly class Layout
         public array $ownIbans,
         public ?string $ownOfPairs,
         public array $kinds,
+        public array $categories,
         public array $texts,
         public int $width,
         public bool $isSigned,
@@ -97,7 +99,7 @@ final readonly class Layout
             throw new UnreadableStatement(UnreadableStatement::UNKNOWN_FORMAT, 'fewer names than columns');
         }
         $known = array_keys($columns->roles);
-        $texts = $columns->all(Role::Text, Role::Type);
+        $texts = $columns->all(Role::Text, Role::Type, Role::Category);
         $count = max(\count($columns->headers), $width);
         for ($i = 0; $i < $count; ++$i) {
             if (!\in_array($i, $known, true) && $i !== $direction) {
@@ -137,6 +139,7 @@ final readonly class Layout
             $columns->all(Role::OwnIban),
             $columns->has(Role::OwnIban) ? null : $profile->ibans->ownOfPairs(),
             $columns->all(Role::Type),
+            $columns->all(Role::Category),
             $texts,
             max(\count($columns->headers), $width),
             $negatives > 0,

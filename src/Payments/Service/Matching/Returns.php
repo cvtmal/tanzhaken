@@ -95,6 +95,7 @@ final class Returns
                 $this->takenBack[$key] = $stored[(int) substr($found, 7)];
             }
         }
+        $this->doubtTotals($lines, [...$out, ...$elsewhere]);
         $seen = [...array_values($before), ...array_values($out)];
         foreach ($elsewhere as $i => $return) {
             if (!(self::isReturn($others[$i]) || [] !== $return->numbers()) || array_any($seen, static fn (Movement $one): bool => self::isSameReturn($one, $return))) {
@@ -104,6 +105,27 @@ final class Returns
             $found = $this->take($return, true, true);
             if (null !== $found) {
                 $this->undo($found);
+            }
+        }
+    }
+
+    /**
+     * A larger payment with the reference of a return: a part of it went back.
+     *
+     * @param array<int, StatementLine> $lines
+     * @param list<Movement>            $returns
+     */
+    private function doubtTotals(array $lines, array $returns): void
+    {
+        $least = [];
+        foreach ($returns as $return) {
+            foreach ($return->numbers() as $number) {
+                $least[$number] = min($least[$number] ?? \PHP_INT_MAX, -$return->amount);
+            }
+        }
+        foreach ([] === $least ? [] : $lines as $key => $line) {
+            if ($line->amount > 0 && array_any(PaymentMatcher::numbers($line), static fn (string $number): bool => $line->amount > ($least[$number] ?? \PHP_INT_MAX))) {
+                $this->doubtful[$key] = true;
             }
         }
     }

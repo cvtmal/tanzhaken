@@ -48,7 +48,8 @@ final class HeaderGuess
             $isAmount, $has(self::CREDIT.'|'.self::DEBIT) => self::amount($words, $isAmount),
             $has(self::PAYER.'|'.self::PAYEE.'|'.self::OTHER.'|name\b|\bnom\b|\bnome\b') => self::party($words),
             $has('art\b|typ[eo]?\b|\bkind\b|vorgang\b') => Role::Type,
-            $has('text|zweck|beschreib|descr|detail|mitteil|messag|memo|notiz|\bnotes?\b|referen|riferim|libell|motif|causale|comunic|communic|info|betreff|subject|remittance|grund\b|bemerk|comment|narrative|particular|label|kateg|categ') => Role::Text,
+            $has('kateg|categ|\blabels?\b|stichwo') => Role::Category,
+            $has('text|zweck|beschreib|descr|detail|mitteil|messag|memo|notiz|\bnotes?\b|referen|riferim|libell|motif|causale|comunic|communic|info|betreff|subject|remittance|grund\b|bemerk|comment|narrative|particular') => Role::Text,
             default => null,
         };
     }

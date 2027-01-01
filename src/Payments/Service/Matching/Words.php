@@ -24,6 +24,11 @@ final class Words
         'kursbeitrag', 'tanzkursgebuhr',
     ];
 
+    /** The same put together: "Kursblock", "Zehnerkarten", "Tanzkursabo", "Kursverlangerung". */
+    private const PASS_COMPOUND = '/^(?:10er|zehner|10|kurs|tanz|tanzkurs|unterrichts?|lektionen|lektions|stunden|abo)?(?:tanz|kurs|abo)?'
+        .'(?:abos?|abonnements?|abonement|karten?|block|blocks|blocke|blocken|blockli|pass|passe|kurse?|lektion(?:en)?|unterricht|stunden?'
+        .'|(?:kurs|tanz|unterrichts?|lektions|abo)(?:gebuhr(?:en)?|kosten|geld|beitrag|beitrage|verlangerung|erneurung|paket|serie|guthaben))$/';
+
     /**
      * Words that say the money is for something else, or for more than one pass.
      */
@@ -56,8 +61,8 @@ final class Words
         'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'dezember', 'chf', 'eur', 'euro', 'franken',
         'absender', 'referenzen', 'sammelgutschrift', 'inland', 'ausland', 'fremdbank', 'auftrag', 'zahlungsauftrag', 'konto', 'betrag', 'kunde', 'herr', 'frau',
         'familie', 'fam', 'bitte', 'zum', 'zur', 'les', 'des', 'con', 'avec', 'del', 'della', 'mfg', 'freundliche', 'freundlichen', 'herzliche', 'herzlichen', 'viele',
-        'schone', 'schonen', 'kosten', 'spesen', 'gebuhren', 'frais', 'transaktion', 'transaktions', 'sonstiges', 'sonstige', 'kto', 'blz', 'girokonto', 'valuta', 'nachricht',
-        'message', 'motif', 'causale', 'communication', 'comunicazione', 'remarqu', 'zweck', 'grund', 'details',
+        'schone', 'schonen', 'weitere', 'weiter', 'weitern', 'nochmals', 'nochmal', 'wieder', 'folge', 'verlangern', 'erneurn', 'erneut', 'kosten', 'spesen', 'gebuhren', 'frais', 'transaktion', 'transaktions', 'sonstiges', 'sonstige', 'kto', 'blz', 'girokonto', 'valuta', 'nachricht',
+        'message', 'motif', 'causale', 'communication', 'comunicazione', 'remarqu', 'qrr', 'scor', 'zweck', 'grund', 'details',
     ];
 
     /** What banks write before a part of the text: "Zahlungsgrund:", "Kundenreferenz:", "Transaktionsnr.". */
@@ -134,7 +139,7 @@ final class Words
             default => [...self::PASS, ...self::NEUTRAL],
         };
 
-        return \in_array($word, $words, true) || (mb_strlen($word) > 2 && (BankText::isWord($word) || 1 === preg_match(self::LABEL, $word)));
+        return \in_array($word, $words, true) || (mb_strlen($word) > 2 && (self::isOfAPass($word) || BankText::isWord($word) || 1 === preg_match(self::LABEL, $word)));
     }
 
     /**
@@ -142,7 +147,12 @@ final class Words
      */
     public static function isCommon(string $word): bool
     {
-        return \in_array($word, self::PASS, true) || self::isNeutral($word) || \in_array($word, self::OTHER_PURPOSE, true);
+        return self::isOfAPass($word) || self::isNeutral($word) || \in_array($word, self::OTHER_PURPOSE, true);
+    }
+
+    private static function isOfAPass(string $word): bool
+    {
+        return \in_array($word, self::PASS, true) || 1 === preg_match(self::PASS_COMPOUND, $word);
     }
 
     private static function isNeutral(string $word): bool
@@ -158,7 +168,7 @@ final class Words
     public static function special(array $words): array
     {
         return array_values(array_filter($words, static fn (string $word): bool => mb_strlen($word) > 2
-            && !\in_array($word, self::PASS, true) && !self::isNeutral($word) && 1 !== preg_match('/^\d+$/', $word)));
+            && !self::isOfAPass($word) && !self::isNeutral($word) && 1 !== preg_match('/^\d+$/', $word)));
     }
 
     /**
@@ -169,7 +179,7 @@ final class Words
     public static function meaning(array $words): array
     {
         return array_values(array_filter($words, static fn (string $word): bool => mb_strlen($word) > 1
-            && (1 !== preg_match('/\d/', $word) || \in_array($word, self::PASS, true))
+            && (1 !== preg_match('/\d/', $word) || self::isOfAPass($word))
             && !self::isNeutral($word) && !\in_array($word, self::SHORT, true)));
     }
 
@@ -178,7 +188,7 @@ final class Words
      */
     public static function speakOfAPass(array $words): bool
     {
-        return [] !== array_intersect($words, self::PASS);
+        return array_any($words, self::isOfAPass(...));
     }
 
     /**

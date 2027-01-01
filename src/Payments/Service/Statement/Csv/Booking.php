@@ -15,6 +15,9 @@ final class Booking
     /** @var list<array{amount: ?int, currency: ?string, name: ?string, iban: ?string, text: string, bankReference: ?string}> */
     public array $details = [];
 
+    /** @var list<array{list<string>, list<string>}> further rows without an amount where one is expected, and their texts */
+    public array $rows = [];
+
     public ?string $name = null;
     public ?string $iban = null;
     public ?string $bankReference = null;

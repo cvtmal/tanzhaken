@@ -39,6 +39,38 @@ final class CsvTextPartsTest extends TestCase
         self::assertStringNotContainsString('21 00000 00003 13947 14300 09017', $lines[1]->text);
     }
 
+    #[TestWith(['vorgemerkt'])]
+    #[TestWith(['offen'])]
+    public function test_money_without_a_value_date_yet_has_not_arrived(string $valueDate): void
+    {
+        $lines = $this->lines("Buchung ;Valuta;Sender / Empfänger;Verwendungszweck;Betrag;Währung\n"
+            ."06.01.2026;$valueDate;Vera Beispiel;Salsa;95,00;EUR\n05.01.2026;05.01.2026;Otto Muster;Salsa;95,00;EUR\n04.01.2026;04.01.2026;Laden;Einkauf;-20,00;EUR\n");
+
+        self::assertSame(['Otto Muster', 'Laden'], array_map(static fn (StatementLine $line): ?string => $line->payerName, $lines));
+    }
+
+    /**
+     * @param list<string> $parts
+     * @param list<int>    $expected
+     */
+    #[TestWith([['100', '50'], [10000, 5000, -2000]])]
+    #[TestWith([['100', '', '50'], [10000, 5000, -2000]])]
+    #[TestWith([['150'], [15000, -2000]])]
+    #[TestWith([['100', '49'], [15000, -2000]])]
+    #[TestWith([['', '150'], [15000, -2000]])]
+    public function test_amounts_of_a_total_in_a_column_for_text(array $parts, array $expected): void
+    {
+        $rows = '';
+        foreach ($parts as $i => $part) {
+            $rows .= " ; ;Gutschrift / 99900010$i Auftraggeber: Vera Beispiel, Musterweg 4, 3999 Musterwil Mitteilung: Salsa $i;$part; ; ; \n";
+        }
+        $lines = $this->lines("Buchung;Valuta;Buchungstext;Detail;Gutschrift;Belastung;Saldo (CHF)\n"
+            ."05.01.2026;05.01.2026;Sammelgutschrift / 999000100; ;150; ;1150\n$rows"."04.01.2026;04.01.2026;Einkauf; ; ;20;1000\n");
+
+        self::assertSame($expected, array_map(static fn (StatementLine $line): int => $line->amount, $lines));
+        self::assertSame([], array_filter(array_keys($parts), static fn (int $i): bool => !array_any($lines, static fn (StatementLine $line): bool => str_contains($line->text, "Salsa $i"))));
+    }
+
     #[TestWith(['100', '49'])]
     #[TestWith(['100', '5x'])]
     public function test_payments_that_do_not_add_up_leave_the_total(string $first, string $second): void
@@ -52,6 +84,7 @@ final class CsvTextPartsTest extends TestCase
     #[TestWith(['Gutschrift / Ref.-Nr.  999000111 Vera Beispiel Musterweg 4 3999 Musterwil Mitteilung: Salsa, Otto M.', 'Vera Beispiel'])]
     #[TestWith(['Gutschrift / Ref.-Nr.  999000111 Beispiel, Vera Alte Dorfstrasse 4a 3999 Musterwil Mitteilung: Salsa', 'Beispiel, Vera'])]
     #[TestWith(['Gutschrift / Ref.-Nr. 999000111 Tanzverein Musterstrasse 4 3999 Musterwil', 'Tanzverein'])]
+    #[TestWith(['Gutschrift / Ueberweisung Ref.-Nr. 9990001 Vera Beispiel Musterstrasse 4 3999 Musterwil 10er Abo', 'Vera Beispiel'])]
     #[TestWith(['Gutschrift Otto von Muster Rue du Lac 12 3999 Musterwil Salsa', 'Otto von Muster'])]
     #[TestWith(['Gutschrift QR-Rechnung / Ref.-Nr. 999000111, Vera Beispiel, Am Bach 4, 3999 Musterwil, Mitteilung: Salsa, Otto M.', 'Vera Beispiel'])]
     #[TestWith(['Beispiel, Vera, Musterweg 4, 3999 Musterwil, CH2908999100200300401 Salsa', 'Beispiel, Vera'])]
@@ -67,6 +100,14 @@ final class CsvTextPartsTest extends TestCase
 
         self::assertSame($payer, $lines[0]->payerName);
         self::assertSame((string) preg_replace('/\s+/', ' ', $text), $lines[0]->text);
+    }
+
+    public function test_how_the_bank_sorts_a_booking_is_not_what_the_payer_wrote(): void
+    {
+        $lines = $this->lines("Datum;Name;Verwendungszweck;Kategorie;Unterkategorie;Notiz;Betrag;Währung\n"
+            ."05.01.2026;Vera Beispiel;Salsa;Einkommen;Selbstständige Einkünfte;n/a;95,00;EUR\n04.01.2026;Laden;Einkauf;Ausgaben;Haushalt;n/a;-20,00;EUR\n");
+
+        self::assertSame(['Salsa', 'Einkauf'], array_map(static fn (StatementLine $line): string => $line->text, $lines));
     }
 
     private function collective(string $first, string $second): string

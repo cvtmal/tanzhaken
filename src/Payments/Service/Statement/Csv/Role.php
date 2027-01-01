@@ -40,6 +40,8 @@ enum Role
     /** The kind of booking; also a text. */
     case Type;
     case Text;
+    /** How the bank or the owner sorts the booking: "Income", "Salary". Nobody who paid wrote it. */
+    case Category;
     /** Says nothing about the single payment, or repeats it in another currency. */
     case Ignored;
 }

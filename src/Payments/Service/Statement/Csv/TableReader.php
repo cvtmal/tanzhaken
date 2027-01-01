@@ -15,6 +15,9 @@ use App\Payments\Service\Statement\StatementLine;
  */
 final class TableReader
 {
+    /** What a whole cell holds when the bank has nothing to say, or only that money came in. */
+    private const SAYS_NOTHING = '/^(?:null|nil|none|n\/?a|-+|yes|no|ja|nein|true|false|income|einnahmen?|entrate|revenus?)$/iD';
+
     public int $unreadable = 0;
 
     private ?Booking $open = null;
@@ -84,7 +87,7 @@ final class TableReader
             return;
         }
         $status = null === $this->layout->status ? '' : $row[$this->layout->status] ?? '';
-        if (false === Words::isBooked($status) || array_any($this->texts($row), Words::isPending(...))) {
+        if (false === Words::isBooked($status) || $this->isPending($row)) {
             $this->skip();
 
             return;
@@ -147,6 +150,17 @@ final class TableReader
         }
 
         $this->start($row, $date, $amount);
+    }
+
+    /**
+     * Consorsbank writes "vorgemerkt" where the value date comes later: money that may never arrive.
+     *
+     * @param list<string> $row
+     */
+    private function isPending(array $row): bool
+    {
+        return array_any($row, Words::isPending(...))
+            || array_any([...$this->layout->dates, ...$this->layout->orderDates], static fn (int $i): bool => false === Words::isBooked($row[$i] ?? ''));
     }
 
     /**
@@ -267,6 +281,7 @@ final class TableReader
         // Raiffeisen puts such a text into varying columns, a line of it can be nothing but the reference.
         $texts = $this->cells($row, array_keys($row));
         if ([] === $this->open->details) {
+            $this->open->rows[] = [$row, $texts];
             array_push($this->open->texts, ...$texts);
             $this->open->isContinued = true;
         } else {
@@ -299,9 +314,38 @@ final class TableReader
         ];
     }
 
+    /**
+     * LUKB lists the payments of a total with their amounts in a column for text: they are payments when they add up.
+     */
+    private function findDetails(Booking $booking): void
+    {
+        $rows = array_column($booking->rows, 0);
+        foreach ([] === $booking->details ? array_keys($rows[0] ?? []) : [] as $column) {
+            $amounts = array_map(fn (array $row): ?int => $this->profile->amounts->parse($row[$column] ?? ''), $rows);
+            if (null === $amounts[0] || 0 === $amounts[0] || abs($booking->amount) !== abs(array_sum($amounts))) {
+                continue;
+            }
+            array_splice($booking->texts, -\count(array_merge(...array_column($booking->rows, 1))));
+            foreach ($rows as $i => $row) {
+                $last = array_key_last($booking->details);
+                if (null === $amounts[$i] && null !== $last) {
+                    $booking->details[$last]['text'] = $this->join([$booking->details[$last]['text'], ...$booking->rows[$i][1]]);
+                } else {
+                    $row[$column] = '';
+                    $this->addDetail(array_values($row), $amounts[$i]);
+                }
+            }
+
+            return;
+        }
+    }
+
     private function close(): void
     {
         $booking = $this->open;
+        if (null !== $booking) {
+            $this->findDetails($booking);
+        }
         $this->open = null;
         if (null === $booking) {
             return;
@@ -622,7 +666,7 @@ final class TableReader
     }
 
     /**
-     * The texts without what only names the kind of booking, in the column for it.
+     * The texts without how the bank sorts the booking, and without what only names its kind, in the column for it.
      *
      * @param list<string> $row
      *
@@ -630,7 +674,7 @@ final class TableReader
      */
     private function purpose(array $row): array
     {
-        $isKind = fn (int $i): bool => \in_array($i, $this->layout->kinds, true) && BankText::isKind($row[$i] ?? '');
+        $isKind = fn (int $i): bool => \in_array($i, $this->layout->categories, true) || (\in_array($i, $this->layout->kinds, true) && BankText::isKind($row[$i] ?? ''));
 
         return $this->cells($row, array_values(array_filter($this->layout->texts, static fn (int $i): bool => !$isKind($i))));
     }
@@ -666,7 +710,7 @@ final class TableReader
             if (preg_match('/^"([^"]*)"$/D', $cell, $match)) {
                 $cell = $match[1];
             }
-            if ('' !== $cell && 'null' !== $cell) {
+            if ('' !== $cell && 1 !== preg_match(self::SAYS_NOTHING, $cell)) {
                 $cells[] = $cell;
             }
         }
